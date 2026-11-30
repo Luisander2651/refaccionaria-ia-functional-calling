@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-11-29 — Architecture document (branch `docs/odd-arquitectura`)
+
+- **Done:** `/odd:init adoptar` with the updated plugin. Decision 013: new `docs/arquitectura.md` (components, rules A-1 to A-6, four flows in Mermaid, integrations, deployment); "Architecture" section in both spec templates; `CLAUDE.md`, profile and `guia-tecnica.md` point to it. Decisions 011 and 012 hadn't reached `main` (PR #2 was merged before they were pushed); they come in this branch.
+
+**Next:** `/odd:spec 001`, which confirms the folder names and the Google Fonts / CSP choice.
+
 ## 2026-11-29 — Margin or sell price, the other is calculated (branch `docs/diseno-2026-11-29`)
 
 - **Done:** decision 012 answers P-12: no promotions; in manual create/edit and in new-product proposals the admin types the margin or the sell price and the other is calculated. No open question blocks or affects spec 008 now.

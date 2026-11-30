@@ -185,3 +185,14 @@ Decided by: Mario Gutierrez. Answers P-12; completes decisions 006 and 011.
 - **Discarded alternatives:** margin always required as typed input (decision 006 as first written); keeping a hand-typed sell price that doesn't match the margin.
 - **What changes:** closes P-12. Decision 006 (the margin can come from the typed sell price) and decision 011 (in proposals, a typed sell price also recalculates the margin of a new product; in price updates it doesn't change the part's margin). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3, `preguntas-abiertas.md`, the spec index (008) and `diseno/LEEME.md`.
 - **For non-programmers:** when adding a part, write the profit percentage or the sale price; the system calculates the other one.
+
+## 013 — Adopt odd's architecture document (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** the project adopts the new odd version (`/odd:init adoptar`) and its `docs/arquitectura.md`: components, layers with dependency rules **A-1 to A-6**, main flows (login, note → agent → proposals, confirmation, release), integrations and deployment. Specs now state which components they touch.
+  - A-1 routes → services → data access; A-2 one pure price function; A-3 agent tools never call catalog-writing services; A-4 only admin actions write the catalog, batched with the audit log; A-5 public schemas without cost or margin; A-6 shared zod contracts.
+- **Why:** the boundaries that protect prices and the catalog (the agent only proposes, the server calculates) become rules that can be checked in each diff.
+- **Discarded alternatives:** keeping the structure only in `guia-tecnica.md` §2.
+- **What changes:** decision 001 (new plugin version). New `docs/arquitectura.md`; updated `CLAUDE.md` (what to read), `.claude/odd.md` (skills, documents), `guia-tecnica.md` §2 and §7, and both spec templates (Architecture section). Folder names are to be confirmed in spec 001.
+- **For non-programmers:** there is now a map of the system's pieces, with diagrams that GitHub shows directly.
