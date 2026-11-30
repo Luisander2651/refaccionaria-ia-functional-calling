@@ -1,0 +1,105 @@
+# Project profile (odd)
+
+The odd skills (`cambio`, `spec`, `fix`, `seguridad`, `publicar`, `diseno`) read this file before every step. Project-specific rules change here, never in the skills. If a value is missing or says "—", the skill asks for it and proposes adding it.
+
+> **Language note:** this project works in English. File paths (`docs/decisiones.md`, `docs/specs/LEEME.md`…) and the section names below keep the Spanish name the odd skills look for, in parentheses.
+
+## Project (Proyecto)
+
+- **Name:** Refacciones Tortilleras
+- **What it is:** public web catalog of spare parts for tortilla machines, with an admin panel and an AI agent that updates prices from photos of purchase notes using function calling.
+- **Language:** English <!-- docs, code, commits and PRs -->
+
+## People (Personas)
+
+- **Approves:** Mario Gutierrez <!-- approves specs, risky fixes and releases -->
+- **Reads the documents:** nobody else for now
+
+## Commands (Comandos)
+
+- **Tests:** `bun test`
+- **Lint:** — (no linter chosen yet)
+- **Format (check):** — (no formatter chosen yet)
+- **Types:** `bunx tsc --noEmit`
+- **Automatic security:** none yet — spec 015 adds Semgrep, gitleaks, OSV-Scanner and Dependabot (decision 008)
+- **Run locally:** `bunx wrangler dev`
+
+## Documents (Documentos)
+
+- **What the system does:** `docs/funcionamiento.md`
+- **How it is built:** `docs/guia-tecnica.md`
+- **Why (decisions):** `docs/decisiones.md`
+- **Other docs to read before coding:** `docs/seguridad.md`, `docs/preguntas-abiertas.md`
+
+## Design (Diseño)
+
+The reference for screens and flows. Imported and updated with `/odd:diseno`.
+
+- **Folder:** `diseno/`
+- **Main file:** — (not imported yet)
+- **Readable logic:** —
+- **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
+- **Copy from:** — (not imported yet)
+- **How to view it:** —
+- **Colors and font (Colores y fuente):** —
+- **What wins:** if the design and `docs/decisiones.md` disagree, the decision wins. Departing from the design is recorded as a "design change" in `docs/decisiones.md`.
+- **What the design simplifies and is not copied:** — (fill in on import; e.g. sample data, logic that runs in the browser but belongs on the server)
+
+## Risk (Riesgo)
+
+- **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); image uploads; audit log; secrets (model API key).
+- **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React) — not created yet
+- **Migrations:** `migrations/` (D1 migrations with wrangler) — not created yet
+- **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
+- **Technical rules that are never broken:** see "Technical rules" in `CLAUDE.md` and `docs/guia-tecnica.md` §3.
+
+## Lanes (Carriles)
+
+Limits to classify a change (`/odd:cambio`). Adjusted with use.
+
+- **S (fix card):** up to 3 code files, without touching contracts, migrations or high-risk domains.
+- **M (mini-spec):** up to 6 acceptance criteria and a single module.
+- **L (full spec):** more than 6 criteria, several modules, or new functionality in a high-risk domain.
+- **Maximum spec size:** about 12 criteria; more, and it is split.
+
+## Models and delegation (Modelos y delegación)
+
+- **Delegate tasks:** yes
+- **High risk, security and review of every diff:** the main session.
+- **Medium risk:** agent `odd:implementador`.
+- **Low risk:** agent `odd:auxiliar`.
+- **Prepare a worktree for an agent (Preparar un worktree):** `bun install`
+
+## Branches and versions (Ramas y versiones)
+
+- **Main branch:** `main`
+- **Prefixes:** `spec/`, `fix/`, `cambio/`, `publicar/`, `docs/`
+- **Versions:** semver, notes in `docs/versiones.md`.
+- **What breaks compatibility (Qué rompe la compatibilidad)** (forces MAJOR, or MINOR in `0.x`): a D1 migration that is not backward compatible; removing or renaming a public catalog route or a field it returns; a change that invalidates existing admin sessions or pending proposals.
+- **Publication (Publicación):** Action por tag — pushing the tag `vX.Y.Z` triggers the GitHub workflow that applies D1 migrations and deploys the Worker. Never deployed to production from a local machine (spec 016 builds it; decision 007).
+- **Procedure (Procedimiento):** `docs/deploy.md`.
+
+## Additional rules per skill (Reglas adicionales por skill)
+
+Project-specific rules that do not fit above. Each skill reads its subsection and follows it in addition to its steps; if it clashes with the skill, this wins.
+
+### all skills
+
+- Write everything in English, but keep the file paths and the section names the skills expect. Status names: Draft (Borrador), Approved (Aprobado), In progress (En progreso), Done (Terminado), Blocked (Bloqueado), To write (Por redactar); for fixes: Reported (Reportado), Diagnosed (Diagnosticado), Converted (Convertido).
+
+### cambio
+
+### spec
+
+- Any spec that touches the parts table must check open question P-01 (parts table contract) first.
+- Any spec with screens reads the design first; if it is not imported yet, suggest `/odd:diseno importar` with the source link above.
+
+### fix
+
+### seguridad
+
+- Always review by hand, even if no scanner flags them: S-01 (auth on panel/agent routes), S-07 (agent tools cannot modify the catalog), S-08 (confirmations re-validated on the server, sell price recalculated), S-10 (model cost limits) and S-13 (buy price and margin never public).
+
+### publicar
+
+- Before the first release: set the model API key with `bunx wrangler secret put ANTHROPIC_API_KEY`, create the production D1 database and the admin user from the console.

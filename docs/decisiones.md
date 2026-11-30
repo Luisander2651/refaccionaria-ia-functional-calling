@@ -1,0 +1,128 @@
+# Decisions
+
+Record of business and architecture decisions (serves as ADRs). Each one has a number, a date and who made it. A decision is never deleted: if another changes it, the new one says which one it changes.
+
+Format of each decision:
+
+```markdown
+## NNN — Short title (YYYY-MM-DD)
+
+Decided by: …
+
+- **What was decided:** …
+- **Why:** the problem it solves or what it improves.
+- **Discarded alternatives:** which and why.
+- **What changes:** relative to a previous decision (which) and which documents were updated.
+- **For non-programmers:** in plain words, what is noticeable (or "nothing visible").
+```
+
+## 001 — We work with the odd plugin (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** changes go through `/odd:cambio`, which classifies them into four lanes (XS direct, S fix card, M mini-spec, L full spec). Specs are approved before coding; fixes are reproduced with a failing test before being corrected. Documents are written in English; file paths and profile section names keep the Spanish names the odd skills expect.
+- **Why:** document the why of each change without making a small fix pay the ceremony of a full spec.
+- **Discarded alternatives:** full spec for everything (too slow for small fixes); no documents (the cause of bugs and the why of rules gets lost).
+- **What changes:** `docs/`, `.claude/odd.md` and the workflow section of `CLAUDE.md` are created.
+- **For non-programmers:** nothing visible; the repo explains what was done and why.
+
+## 002 — Stack and architecture (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:**
+  - A single Cloudflare Worker (free plan) with Hono + TypeScript serves the API and the React + Vite (TSX) frontend as static assets.
+  - Database: Cloudflare D1 (SQLite). Bun for dependencies, scripts and tests; wrangler for development and deployment.
+  - The agent runs inside the Worker with the Vercel AI SDK and function-calling tools (`buscar_producto`, `proponer_actualizacion`, `proponer_alta`). Model: Claude Haiku 5.5 (`claude-haiku-5-5`), retried with Claude Sonnet 5.5 (`claude-sonnet-5-5`) when the reading comes back with low confidence.
+  - Note photos are processed in memory and not stored; if they are ever stored, they go to Cloudflare R2.
+  - Price and new-product proposals live in tables separate from the catalog; every change is audited (who, when, old value, new value, source note).
+  - Goal: zero infrastructure cost; the only spend is model usage.
+- **Why:** one deployable unit on a free tier, with an agent that cannot touch the catalog without human confirmation.
+- **Discarded alternatives:** —
+- **What changes:** nothing previous; `docs/guia-tecnica.md` and `docs/funcionamiento.md` describe it.
+- **For non-programmers:** the site and the admin panel live on Cloudflare at no infrastructure cost; the AI only suggests changes and the admin approves them.
+
+## 003 — The Claude Design prototype is the screen reference (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** the Claude Design prototype (https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6) is the reference for screens. If it clashes with a decision, the decision wins, and departing from it is a design change. Small improvements are expected as specs are written; each one is recorded as a design change.
+- **Why:** screens follow one agreed reference instead of being reinvented per spec.
+- **Discarded alternatives:** designing each screen inside its spec.
+- **What changes:** `diseno/LEEME.md` is created; the copy is brought in with `/odd:diseno importar`.
+- **For non-programmers:** the screens will look like the prototype, with small improvements.
+
+## 004 — Buy price, profit margin and calculated sell price (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:**
+  - Every part has a **buy price**, a **profit margin percentage** and a **sell price**. The sell price is calculated by the server: `sell = buy × (1 + margin / 100)` (markup on cost, P-09), rounded as P-10 says.
+  - The price on a purchase note is the part's **new buy price**.
+  - New agent tool `calcular_precio_venta(part_id, new_buy_price)`: server code (not model arithmetic) that reads the part's registered margin and returns the new sell price. The agent calls it before `proponer_actualizacion`.
+  - `proponer_actualizacion(part_id, new_buy_price, …)` stores the proposal with old/new buy price, margin used and old/new sell price. The server **recalculates** the sell price itself; the model never sends it.
+  - A proposal is created when the note's buy price differs from the registered buy price.
+  - On confirmation, the buy price and the sell price are updated together and both are audited.
+  - Buy price and margin are internal: the public catalog only shows the sell price.
+- **Why:** prices are set from the supplier's cost plus a known margin per part, instead of copying the note price as the sell price.
+- **Discarded alternatives:** the model calculates the sell price (LLM arithmetic is not reliable and could be manipulated by the note text — S-07); a single global margin (each part has its own).
+- **What changes:** decision 002 (the agent gains a fourth tool). Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §3–§4, `seguridad.md` (S-07, S-08, new S-13), `preguntas-abiertas.md` (P-01, P-09 to P-12) and the technical rules in `CLAUDE.md`.
+- **For non-programmers:** each part stores what it cost and what percentage is added on top; when a new note comes in, the system proposes the new cost and the new sale price, and the admin approves them.
+
+## 005 — No machine models: each part belongs to one brand; public search by name and brand (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:**
+  - Machine models and part–machine compatibility are removed from the system.
+  - Each part belongs to exactly **one brand**, which is also its category (a single entity, "brand"; there is no separate category table).
+  - The public catalog is searched **by name** and filtered **by brand**. The filters by machine model, system, part type and price range, and the public search by code or manufacturer part number, are removed.
+  - The agent's `buscar_producto` still matches by name, code and synonyms / supplier codes, because notes use supplier names and codes; that search is internal to the panel.
+  - `proponer_alta` suggests a brand (no machine).
+- **Why:** simpler catalog that matches how parts are actually organized and searched.
+- **Discarded alternatives:** keeping machine models as optional data (more to maintain with no use for now).
+- **What changes:** the project brief (modules 1–3). The margin stays **per part** (decision 004): two parts of the same brand can have different margins (e.g. 10% and 40%); the brand carries no margin. Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4, `preguntas-abiertas.md` (P-11) and `docs/specs/LEEME.md` (specs 005, 006, 007, 009, 010). The design prototype may show machine or other filters: departing from it is a design change covered by this decision.
+- **For non-programmers:** customers look for a part by typing its name or choosing a brand; parts are no longer linked to specific machine models.
+
+## 006 — No default margin; the admin sets it inside the new-product proposal (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-11.
+
+- **What was decided:**
+  - There is no default margin (neither global nor per brand).
+  - The margin is a required field of every part, so an existing part always has one.
+  - `proponer_alta` stores the proposal without a margin; the agent never suggests one.
+  - In the "Possible new products" table the admin types the margin inside the proposal itself; the sell price is calculated from the buy price and that margin. A proposal without a margin shows "needs margin" and cannot be confirmed. The server validates the margin and recalculates the sell price on confirmation (S-08).
+- **Why:** each part has its own margin (10%, 40%…), so any default would be wrong for most parts; the admin decides it once, when the part enters the catalog.
+- **Discarded alternatives:** global default margin; default per brand; the agent suggesting a margin.
+- **What changes:** closes P-11; completes decision 004. Updated `funcionamiento.md` §5 and §6, `preguntas-abiertas.md` and the spec index (013, 014).
+- **For non-programmers:** when the AI finds a new product on a note, the admin writes its profit percentage right there before approving it.
+
+## 007 — Adopt the new odd version: release by tag Action, CI and release specs (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:**
+  - The project adopts the updated odd plugin (`/odd:init adoptar`).
+  - Production is released by **Action by tag**: pushing `vX.Y.Z` triggers a GitHub workflow that applies D1 migrations and deploys the Worker; never from a local machine.
+  - Two base specs are added to Phase 0, right after 001: **015 CI** (tests, types, `bun audit`, Semgrep, a second scanner per P-13, Dependabot) and **016 Release**.
+  - Spec numbers don't decide order; specs are never renumbered.
+- **Why:** quality and security checks run on every PR without depending on someone remembering them; releases are repeatable and the Cloudflare credentials stay in GitHub, not on a laptop.
+- **Discarded alternatives:** manual release from the local machine (easier to skip a step or use the wrong account).
+- **What changes:** decision 001 (new plugin version). Updated `.claude/odd.md` (Publication), `docs/deploy.md` (release steps), `docs/specs/LEEME.md` (order rule, specs 015 and 016), `docs/preguntas-abiertas.md` (P-13).
+- **For non-programmers:** every change is checked automatically before it is merged, and publishing a version is done by creating a version tag on GitHub.
+
+## 008 — Security scanners in CI: Semgrep, gitleaks and OSV-Scanner (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-13.
+
+- **What was decided:** the CI of spec 015 runs on every PR:
+  - **Semgrep** (community edition): static analysis of the code.
+  - **gitleaks:** secrets committed by mistake (Cloudflare token, Anthropic API key…), over the PR and the history.
+  - **OSV-Scanner:** dependencies with known vulnerabilities, from `bun.lock`.
+  - **Dependabot:** automatic update PRs for dependencies and for the workflow actions.
+  - A critical or high finding fails the CI (same severity table as `seguridad.md`).
+- **Why:** they cover code, secrets and dependencies, and are free for a private repo, keeping infrastructure cost at zero.
+- **Discarded alternatives:** CodeQL (needs a paid GitHub plan on private repos); Snyk (monthly scan limits); SonarQube Cloud (free mainly for public repos); `bun audit` as the CI scanner (OSV-Scanner covers it; it can still be used locally). Free conditions to be confirmed when writing spec 015.
+- **What changes:** closes P-13; completes decision 007. Updated `docs/specs/LEEME.md` (015), `docs/seguridad.md` (Pending) and `.claude/odd.md` (Automatic security).
+- **For non-programmers:** every change is checked automatically for code mistakes, leaked passwords and outdated libraries before it is merged.
