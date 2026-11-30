@@ -46,7 +46,8 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 
 - Local: `bunx wrangler dev` with local D1.
 - Production: Cloudflare Workers + D1.
-- The free plan limits CPU time and subrequests per request, and daily requests and D1 reads/writes. Password hashing and the agent loop must fit (P-07). Check the current numbers in Cloudflare's docs before designing around them.
+- Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and the agent loop must fit (P-07).
+- Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
 
 ## 7. How to document while coding
 

@@ -126,3 +126,13 @@ Decided by: Mario Gutierrez. Answers P-13.
 - **Discarded alternatives:** CodeQL (needs a paid GitHub plan on private repos); Snyk (monthly scan limits); SonarQube Cloud (free mainly for public repos); `bun audit` as the CI scanner (OSV-Scanner covers it; it can still be used locally). Free conditions to be confirmed when writing spec 015.
 - **What changes:** closes P-13; completes decision 007. Updated `docs/specs/LEEME.md` (015), `docs/seguridad.md` (Pending) and `.claude/odd.md` (Automatic security).
 - **For non-programmers:** every change is checked automatically for code mistakes, leaked passwords and outdated libraries before it is merged.
+
+## 009 — Security references updated: LLM Top 10 2026 and Agentic Top 10 (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** `docs/seguridad.md` references OWASP Top 10:2025 and ASVS 5.0.0 (both confirmed as current), the **OWASP Top 10 for LLM Applications 2026** (instead of 2025) and the **OWASP Top 10 for Agentic Applications 2026**. Codes updated: Excessive Agency LLM06 → LLM03:2026, Unbounded Consumption LLM10 → LLM06:2026, Improper Output Handling LLM10:2026 added to S-05, ASI01/ASI02 added to S-07. New threat S-14 (vulnerable or tampered dependencies, A03:2025) with minimum versions from current advisories. Cloudflare free-plan limits written into P-07.
+- **Why:** the 2026 LLM edition renumbered the entries; the agent is exactly the kind of application the Agentic list covers; no threat covered supply chain, the third category of the Top 10:2025.
+- **Discarded alternatives:** staying on the LLM 2025 edition.
+- **What changes:** `docs/seguridad.md` (references, S-01, S-05, S-07, S-09, S-10, new S-14), `docs/preguntas-abiertas.md` (P-07), `docs/guia-tecnica.md` §6. The ASI01/ASI02 names come from secondary summaries; confirm them against the official document when writing spec 011.
+- **For non-programmers:** the security checklist now follows the latest OWASP lists for AI applications and also checks the libraries the project uses.

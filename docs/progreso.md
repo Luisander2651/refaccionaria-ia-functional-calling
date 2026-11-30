@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-11-29 — Security list updated (docs only, `/odd:seguridad actualizar`)
+
+- **Done:** decision 009. OWASP Top 10:2025 and ASVS 5.0.0 confirmed; LLM Top 10 moved to 2026 edition and Agentic Top 10 2026 added; new threat S-14 (dependencies) with minimum versions from advisories (hono, zod, ai, wrangler, vite); Cloudflare free-plan limits in P-07 and `guia-tecnica.md` §6. Next review: 2027-02.
+
+**Untested:** ASI01/ASI02 names come from secondary sources.
+
 ## 2026-11-29 — Adopted new odd version (docs only)
 
 - **Done:** `/odd:init adoptar` with the updated plugin. Decision 007: release by tag Action; specs 015 (CI with Semgrep) and 016 (Release) added to Phase 0 after 001; new order rule in the spec index; P-13 (second code scanner).
