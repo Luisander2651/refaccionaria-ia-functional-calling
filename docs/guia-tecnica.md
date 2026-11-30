@@ -14,7 +14,7 @@ How the system is built in general. Specs cite its sections.
 
 ## 2. Code structure
 
-<!-- Defined in the scaffolding spec. Proposal: src/worker (Hono routes, agent, db), src/web (React), shared/ (zod contracts), migrations/ (D1). -->
+<!-- Defined in the scaffolding spec. Proposal: src/worker (Hono routes, agent, db), src/web (React), shared/ (zod contracts), migrations/ (D1). Components, layers and their dependency rules are in docs/arquitectura.md; here only how they look in the folder tree. -->
 
 ## 3. Technical rules
 
@@ -54,5 +54,6 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 - `docs/decisiones.md`: every business or architecture decision, with number and date.
 - `docs/progreso.md`: what was done and what is next, at the end of every session.
 - `docs/specs/` and `docs/fixes/`: one document per spec or fix, with its index in `LEEME.md`.
+- `docs/arquitectura.md`: components, layers and dependency rules, flows with diagrams and integrations. Updated in the same PR that moves a boundary or adds a component.
 - `docs/seguridad.md`: threats, tools, accepted risks and pending items.
 - `docs/deploy.md` and `docs/versiones.md`: how it is released and what each version brings.

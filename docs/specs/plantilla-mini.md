@@ -11,6 +11,8 @@
 
 <!-- One or two sentences: what someone will be able to do when this is done. Cite the section of funcionamiento.md or the decision that asks for it. -->
 
+**Architecture:** components it touches (`arquitectura.md` §2), or "no changes". <!-- If it adds a component or breaks a rule A-n, the spec becomes L. -->
+
 **Design:** screen "…" of the design reference, or "doesn't touch screens". <!-- If it departs from the design, say so and cite the "design change" decision. -->
 
 ## Out of scope

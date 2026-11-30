@@ -1,6 +1,6 @@
 # Project profile (odd)
 
-The odd skills (`cambio`, `spec`, `fix`, `seguridad`, `publicar`, `diseno`) read this file before every step. Project-specific rules change here, never in the skills. If a value is missing or says "—", the skill asks for it and proposes adding it.
+The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `diseno`) read this file before every step. Project-specific rules change here, never in the skills. If a value is missing or says "—", the skill asks for it and proposes adding it.
 
 > **Language note:** this project works in English. File paths (`docs/decisiones.md`, `docs/specs/LEEME.md`…) and the section names below keep the Spanish name the odd skills look for, in parentheses.
 
@@ -29,6 +29,7 @@ The odd skills (`cambio`, `spec`, `fix`, `seguridad`, `publicar`, `diseno`) read
 - **What the system does:** `docs/funcionamiento.md`
 - **How it is built:** `docs/guia-tecnica.md`
 - **Why (decisions):** `docs/decisiones.md`
+- **Architecture (Arquitectura):** `docs/arquitectura.md`
 - **Other docs to read before coding:** `docs/seguridad.md`, `docs/preguntas-abiertas.md`
 
 ## Design (Diseño)
@@ -86,6 +87,8 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 ### all skills
 
 - Write everything in English, but keep the file paths and the section names the skills expect. Status names: Draft (Borrador), Approved (Aprobado), In progress (En progreso), Done (Terminado), Blocked (Bloqueado), To write (Por redactar); for fixes: Reported (Reportado), Diagnosed (Diagnosticado), Converted (Convertido).
+
+### explorar
 
 ### cambio
 

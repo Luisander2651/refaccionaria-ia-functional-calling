@@ -20,6 +20,10 @@
 - Decisions NNN.
 - Design: screen "…" (main file and, if any, the function in the readable logic; "Diseño" section of the profile).
 
+## Architecture
+
+<!-- Components from docs/arquitectura.md it touches and flows it adds or changes. If it adds a component or an integration, or breaks a dependency rule (A-n), say so and cite the decision. If nothing changes, "Respects A-1 to A-n; no changes to arquitectura.md". -->
+
 ## Scope
 
 ## Out of scope
