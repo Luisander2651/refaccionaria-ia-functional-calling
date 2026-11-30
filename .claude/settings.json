@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "odd-harness": {
+      "source": {
+        "source": "directory",
+        "path": "E:\\odd-harness"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "odd@odd-harness": true
+  }
+}

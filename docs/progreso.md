@@ -1,0 +1,58 @@
+# Progress
+
+At the end of every work session, write here what was done and what is next. Most recent on top. XS changes take a single line.
+
+Format:
+
+```markdown
+## YYYY-MM-DD — What was done (branch `…`)
+
+- **Done:** …
+- **Tests:** how many pass; lint, format and types.
+- **Security:** result of `/odd:seguridad`, or why it was not run.
+
+**Untested:** …
+
+**Next:** …
+```
+
+## 2026-11-29 — Security list updated (docs only, `/odd:seguridad actualizar`)
+
+- **Done:** decision 009. OWASP Top 10:2025 and ASVS 5.0.0 confirmed; LLM Top 10 moved to 2026 edition and Agentic Top 10 2026 added; new threat S-14 (dependencies) with minimum versions from advisories (hono, zod, ai, wrangler, vite); Cloudflare free-plan limits in P-07 and `guia-tecnica.md` §6. Next review: 2027-02.
+
+**Untested:** ASI01/ASI02 names come from secondary sources.
+
+## 2026-11-29 — Adopted new odd version (docs only)
+
+- **Done:** `/odd:init adoptar` with the updated plugin. Decision 007: release by tag Action; specs 015 (CI with Semgrep) and 016 (Release) added to Phase 0 after 001; new order rule in the spec index; P-13 (second code scanner).
+
+**Next:** ~~answer P-13~~ — answered the same day (decision 008: Semgrep, gitleaks, OSV-Scanner, Dependabot). Spec 015 can be written after 001.
+
+## 2026-11-29 — P-11 answered: no default margin (docs only)
+
+- **Done:** decision 006. Margin required on every part, no default; the admin types it inside the new-product proposal. P-11 moved to "Answered"; spec 013 is still blocked by P-01.
+
+## 2026-11-29 — Machine models removed; parts by brand (docs only)
+
+- **Done:** decision 005. Machine models and compatibility removed; each part belongs to one brand (which is also its category); public search by name plus brand filter. Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4, P-11 and specs 005, 006, 007, 009 in the index. Clarified that the margin is per part, never per brand; P-11 assumption is now "no default, admin sets the margin".
+
+**Next:** check the design prototype for machine/system/price filters and record them as design changes when importing it.
+
+## 2026-11-29 — Spec map and blocking questions (docs only)
+
+- **Done:** full spec index by phase in `docs/specs/LEEME.md` (14 specs, phases 0 to 4) and "Blocks" / "Affects (with assumption)" columns in `docs/preguntas-abiertas.md`. Mario decided that P-09 and P-10 block spec 006 and P-11 blocks spec 013; they are answered when those specs come up.
+- **Blocked:** 006, 008, 009, 012 and 013 (P-01; also P-09/P-10 for 006 and P-11 for 013).
+
+**Next:** specs 001 to 005 and 007 can be written now, starting with 001.
+
+## 2026-11-29 — Buy price, margin and calculated sell price (lane L, docs only)
+
+- **Done:** decision 004 recorded; `funcionamiento.md`, `guia-tecnica.md`, `seguridad.md` (S-07, S-08, new S-13), `preguntas-abiertas.md` (P-01, P-09 to P-12) and `CLAUDE.md` updated. Classified as L (prices and agent tools are high risk, modules 1–3); no spec yet because nothing is built and P-01 blocks the parts table — it goes into the Module 2 and Module 3 specs.
+
+**Next:** answer P-09 to P-12 together with P-01.
+
+## 2026-11-29 — Start with odd
+
+- **Done:** `/odd:init` generated the profile (`.claude/odd.md`), the workflow section of `CLAUDE.md` and the base documents in `docs/`. `docs/funcionamiento.md` was pre-filled from the project brief (modules 0–3).
+
+**Next:** import the design with `/odd:diseno importar` (link in `.claude/odd.md`); answer the open questions, P-01 (parts table contract) first, once the purchase notes arrive; review the threat list in `docs/seguridad.md` (and confirm the OWASP references with `/odd:seguridad actualizar`); first spec: project scaffolding (Hono + Vite + D1 + wrangler) and Module 0 (login).
