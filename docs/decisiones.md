@@ -167,3 +167,21 @@ Decided by: Mario Gutierrez. Answers P-09 and P-10; answers P-12 for proposals.
 - **Discarded alternatives:** margin on sale price (P-09 option B); rounding to the cent or to the peso; handling VAT separately.
 - **What changes:** closes P-09 and P-10; P-12 stays open only for typing the sell price from the admin panel (spec 008). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3–§4, `seguridad.md` (S-08), `preguntas-abiertas.md`, the spec index (006, 008, 012, 014) and `diseno/LEEME.md`.
 - **For non-programmers:** the sale price is the cost plus the profit percentage (which already includes VAT), rounded up to the next $5; when reviewing the AI's proposals the admin can still type a different price.
+
+## 012 — Margin or sell price: the admin types one and the other is calculated (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-12; completes decisions 006 and 011.
+
+- **What was decided:**
+  - There are no promotions.
+  - When creating or editing a part by hand in the panel, the admin gives the buy price and **either** the margin **or** the sell price:
+    - margin typed → sell price calculated (decision 011: markup on cost, rounded up to the next $5);
+    - sell price typed → margin calculated: `margin = (sell − buy) / buy × 100`, two decimals, rounded up so that recalculating with it gives at least the typed price. Example: buy $1,237, sell $1,700 → margin 37.43%.
+    - In the form both fields are linked: the last one typed wins and the other is filled in.
+  - The same applies inside a possible-new-product proposal: the admin types the margin or the sell price, and the other is calculated. A row with neither shows "needs margin".
+  - The typed sell price must be greater than zero and not below the buy price (so the margin is never negative).
+  - The stored margin is always the one that matches the stored sell price; the next purchase note recalculates the sell price from that margin.
+- **Why:** sometimes the admin thinks in final price and sometimes in percentage; either way the part keeps a margin for the next note.
+- **Discarded alternatives:** margin always required as typed input (decision 006 as first written); keeping a hand-typed sell price that doesn't match the margin.
+- **What changes:** closes P-12. Decision 006 (the margin can come from the typed sell price) and decision 011 (in proposals, a typed sell price also recalculates the margin of a new product; in price updates it doesn't change the part's margin). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3, `preguntas-abiertas.md`, the spec index (008) and `diseno/LEEME.md`.
+- **For non-programmers:** when adding a part, write the profit percentage or the sale price; the system calculates the other one.

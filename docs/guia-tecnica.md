@@ -19,7 +19,7 @@ How the system is built in general. Specs cite its sections.
 ## 3. Technical rules
 
 - Money is stored as integer cents (MXN); margin as a decimal percentage with two decimals. No floating-point money.
-- The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011), used by the panel, `calcular_precio_venta`, `proponer_actualizacion` and the confirmation. The model never decides a price.
+- The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011) and its inverse for the margin (`(sell − buy) / buy × 100`, two decimals rounded up — decision 012), used by the panel, `calcular_precio_venta`, `proponer_actualizacion` and the confirmation. The model never decides a price.
 - Buy price and margin are never returned by public routes.
 - D1 queries are always parameterized (`prepare(...).bind(...)`).
 - Every input is validated with zod on the server, including agent tool arguments.

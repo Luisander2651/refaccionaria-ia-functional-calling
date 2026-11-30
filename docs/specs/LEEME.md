@@ -59,7 +59,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | 007 | CRUD of brands | M | To write | 002, 005 | — | `funcionamiento.md` §5; decision 005 |
-| 008 | CRUD of parts with buy price, margin and sell price, audited | L | To write | 004, 006, 007 | P-12 | `funcionamiento.md` §5; decision 004 |
+| 008 | CRUD of parts with buy price, margin and sell price, audited | L | To write | 004, 006, 007 | — | `funcionamiento.md` §5; decision 004 |
 
 ### Phase 3 — Public catalog
 

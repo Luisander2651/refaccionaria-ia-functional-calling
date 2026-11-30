@@ -41,7 +41,8 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 - CRUD of parts and brands. A part has only: id (UUID), name, brand, buy price, margin % and sell price (decision 010). Each part belongs to exactly one brand, which is also its category (decision 005). A brand with parts cannot be deleted.
 - Every part has a **buy price**, a **margin %** and a **sell price** (decision 004). The margin belongs to each part, not to its brand: two parts of the same brand can have different margins.
 - The margin is required: a part cannot be created (by hand or from a new-product proposal) without one, and there is no default margin (decision 006).
-- The sell price is calculated by the server as `buy × (1 + margin / 100)` and rounded **up to the next multiple of $5** (decision 011). Example: $1,237 at 35% → $1,669.95 → $1,670. The margin already includes the 16% VAT; the system doesn't add VAT. Editing the buy price or the margin recalculates it (typing the sell price by hand in the panel: P-12).
+- When creating or editing a part, the admin types the buy price and **either the margin or the sell price**; the other is calculated (decision 012). Sell price from margin: rounded up to the next $5. Margin from sell price: `(sell − buy) / buy × 100`, two decimals (buy $1,237 and sell $1,700 → 37.43%). The sell price can't be below the buy price. There are no promotions.
+- The sell price is calculated by the server as `buy × (1 + margin / 100)` and rounded **up to the next multiple of $5** (decision 011). Example: $1,237 at 35% → $1,669.95 → $1,670. The margin already includes the 16% VAT; the system doesn't add VAT. Editing the buy price or the margin recalculates it (or the admin types the sell price and the margin is calculated — decision 012).
 - Manual price editing. Every change is written to the audit log (who, when, old value, new value).
 
 ## 6. Module 3 — AI agent chat
@@ -57,7 +58,7 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 6. If it is not sure about a match, it marks it as **doubtful** and offers the closest options, or sends it to possible new products.
 7. The panel shows two review tables:
    - **Price updates:** product, old → new buy price, margin %, old → new sell price, and match (certain / doubtful). The new sell price is a suggestion the admin can change before confirming (decision 011).
-   - **Possible new products:** extracted and suggested data, editable before approving. The row has a **margin %** field that the admin fills in inside the proposal; the sell price is calculated from the buy price and that margin as it is typed, and the admin can also change it (decision 011). Until it has a margin, the row shows "needs margin" and cannot be confirmed (decision 006).
+   - **Possible new products:** extracted and suggested data, editable before approving. The row has **margin %** and **sell price** fields: the admin types one and the other is calculated (decisions 011 and 012). Until it has one of them, the row shows "needs margin" and cannot be confirmed (decision 006).
 8. The admin confirms, edits or discards each row. **Only on confirmation** are the buy and sell prices updated or the product created, and that change is audited with the source note.
 9. If the reading comes back with low confidence, it is retried with the stronger model (P-05).
 
