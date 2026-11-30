@@ -176,11 +176,11 @@ Decided by: Mario Gutierrez. Answers P-12; completes decisions 006 and 011.
   - There are no promotions.
   - When creating or editing a part by hand in the panel, the admin gives the buy price and **either** the margin **or** the sell price:
     - margin typed → sell price calculated (decision 011: markup on cost, rounded up to the next $5);
-    - sell price typed → margin calculated: `margin = (sell − buy) / buy × 100`, two decimals, rounded up so that recalculating with it gives at least the typed price. Example: buy $1,237, sell $1,700 → margin 37.43%.
+    - sell price typed → margin calculated: `margin = (sell − buy) / buy × 100`, rounded to two decimals; the typed sell price is stored exactly as typed (it is not rounded to $5). Example: buy $1,237, sell $1,700 → margin 37.43%, sell price $1,700.
     - In the form both fields are linked: the last one typed wins and the other is filled in.
   - The same applies inside a possible-new-product proposal: the admin types the margin or the sell price, and the other is calculated. A row with neither shows "needs margin".
   - The typed sell price must be greater than zero and not below the buy price (so the margin is never negative).
-  - The stored margin is always the one that matches the stored sell price; the next purchase note recalculates the sell price from that margin.
+  - The stored margin is the one derived from the stored sell price (to two decimals); the next purchase note with a different buy price recalculates the sell price from that margin, rounded up to $5.
 - **Why:** sometimes the admin thinks in final price and sometimes in percentage; either way the part keeps a margin for the next note.
 - **Discarded alternatives:** margin always required as typed input (decision 006 as first written); keeping a hand-typed sell price that doesn't match the margin.
 - **What changes:** closes P-12. Decision 006 (the margin can come from the typed sell price) and decision 011 (in proposals, a typed sell price also recalculates the margin of a new product; in price updates it doesn't change the part's margin). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3, `preguntas-abiertas.md`, the spec index (008) and `diseno/LEEME.md`.
