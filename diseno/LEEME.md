@@ -35,7 +35,7 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | ------ | ------------- | -------------------- | -------- |
 | Catálogo | Search by name, code or part number; filters by system, brand, model, part type and price range; cards say "Para: Celorio C-60…" | Search by name and filter by brand only; cards show name, brand and sell price — no code, part number, machine line or photo | 005, 010 |
 | Ficha | Code, part number, description, synonyms, measurements, photo, "Máquinas compatibles" and "También para…" | Only name, brand and sell price | 005, 010 |
-| Refacciones | Quick edit "Precio nuevo (MXN)" of the sell price; filters by system | The admin edits buy price and margin; the sell price is calculated; filter by brand | 004, 005, P-12 |
+| Refacciones | Quick edit "Precio nuevo (MXN)" of the sell price; filters by system | The admin edits buy price and margin; the sell price is calculated (rounded up to $5); or the admin types the sell price and the margin is calculated; filter by brand | 004, 005, 011, 012 |
 | Editar refacción | Single "Precio vigente"; system, part type and compatible machines fields | Only name, brand, buy price, margin % (required) and calculated sell price; no code, part number, system, part type, synonyms, measurements, machines or image | 004, 005, 006, 010 |
 | Categorías y máquinas | Systems, part types, brands and models | Only brands (they act as categories); screen and menu become "Marcas" | 005 |
 | Agente de notas | Tool log goes `buscar_producto` → `proponer_actualizacion` with the sell price | Adds the `calcular_precio_venta` step; the note price is the new **buy** price; the lines table has no "Código" column and matching is by name only | 004, 010 |

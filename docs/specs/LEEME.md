@@ -52,14 +52,14 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | 005 | Brands (they also act as categories) | M | To write | 001 | — | Decision 005; not blocked by P-01 |
-| 006 | Parts: table (UUID, name, brand, buy price, margin, sell price) and the shared sell price function | L | Blocked | 005 | **P-09**, **P-10** | Decisions 004, 005 and 010; S-13 |
+| 006 | Parts: table (UUID, name, brand, buy price, margin, sell price) and the shared sell price function | L | To write | 005 | — | Decisions 004, 005, 010 and 011; S-13 |
 
 ### Phase 2 — Admin panel
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | 007 | CRUD of brands | M | To write | 002, 005 | — | `funcionamiento.md` §5; decision 005 |
-| 008 | CRUD of parts with buy price, margin and sell price, audited | L | To write | 004, 006, 007 | P-09, P-10, P-12 | `funcionamiento.md` §5; decision 004 |
+| 008 | CRUD of parts with buy price, margin and sell price, audited | L | To write | 004, 006, 007 | — | `funcionamiento.md` §5; decision 004 |
 
 ### Phase 3 — Public catalog
 
@@ -73,6 +73,6 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | 011 | Note photo upload and line extraction, with retry on the stronger model | L | To write | 002, 003 | P-04, P-05, P-06, P-07 | `funcionamiento.md` §6.1–6.2, 6.9; S-07, S-09, S-10 |
-| 012 | Tools `buscar_producto` and `calcular_precio_venta` | L | To write | 006, 011 | P-09, P-10 | `funcionamiento.md` §6.3–6.4 |
+| 012 | Tools `buscar_producto` and `calcular_precio_venta` | L | To write | 006, 011 | — | `funcionamiento.md` §6.3–6.4 |
 | 013 | `proponer_actualizacion`, `proponer_alta` and doubtful matches | L | To write | 004, 012 | — | `funcionamiento.md` §6.4–6.6; decision 006; S-07, S-08 |
-| 014 | Review tables and audited confirmation | L | To write | 008, 013 | P-12 | `funcionamiento.md` §6.7–6.8; decision 006 (margin typed in the new-product row); S-08, S-12. Waits for 008 and 013 |
+| 014 | Review tables and audited confirmation | L | To write | 008, 013 | — | `funcionamiento.md` §6.7–6.8; decision 006 (margin typed in the new-product row); decision 011 (sell price editable before confirming); S-08, S-12. Waits for 008 and 013 |

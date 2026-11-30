@@ -151,3 +151,48 @@ Decided by: Mario Gutierrez. Answers P-01 and P-08.
 - **Discarded alternatives:** keeping codes, synonyms and measurements as optional fields (no data to fill them); images in R2 (P-08: not needed for now).
 - **What changes:** closes P-01 and P-08 (images no longer apply). Brief and decision 005 (the agent no longer matches by code or synonyms). Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4, `preguntas-abiertas.md`, the spec index (006, 008, 009, 010, 012, 013) and the design departures in `diseno/LEEME.md`.
 - **For non-programmers:** each part is just its name, brand, cost, profit percentage and sale price; the catalog shows the name, brand and price.
+
+## 011 — Sell price formula: markup on cost, VAT inside the margin, rounded up to $5, editable in proposals (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-09 and P-10; answers P-12 for proposals.
+
+- **What was decided:**
+  - **Formula (P-09):** markup on cost. `sell = buy × (1 + margin / 100)`.
+  - **VAT (P-10):** the margin already includes the 16% VAT; the system does not add or split VAT. Example given by Mario: a 40% margin is 24% profit and 16% VAT. The note price is taken as written as the buy price.
+  - **Rounding (P-10):** the result is rounded **up to the next multiple of $5** (a price that already is a multiple of $5 stays). In cents: `ceil(buy_cents × (100 + margin) / 100 / 500) × 500`.
+    - $100 at 30% → $130.00 → **$130**; $1,237 at 35% → $1,669.95 → **$1,670**; $95 at 50% → $142.50 → **$145**.
+  - **Edit in the proposal (P-12, proposals):** in both review tables (price updates and possible new products) the calculated sell price is a suggestion the admin can change before confirming (e.g. when the multiple of $5 is not enough). The typed value must be greater than zero and **not below the buy price**; the server validates it, and the audit log records that the sell price was set by hand and what the calculated value was.
+  - The part's margin is not changed by an edited price; the next note recalculates from the margin again (and the admin can edit it again in that proposal).
+- **Why:** prices end in round amounts, and the admin keeps the last word when the rounding falls short.
+- **Discarded alternatives:** margin on sale price (P-09 option B); rounding to the cent or to the peso; handling VAT separately.
+- **What changes:** closes P-09 and P-10; P-12 stays open only for typing the sell price from the admin panel (spec 008). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3–§4, `seguridad.md` (S-08), `preguntas-abiertas.md`, the spec index (006, 008, 012, 014) and `diseno/LEEME.md`.
+- **For non-programmers:** the sale price is the cost plus the profit percentage (which already includes VAT), rounded up to the next $5; when reviewing the AI's proposals the admin can still type a different price.
+
+## 012 — Margin or sell price: the admin types one and the other is calculated (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-12; completes decisions 006 and 011.
+
+- **What was decided:**
+  - There are no promotions.
+  - When creating or editing a part by hand in the panel, the admin gives the buy price and **either** the margin **or** the sell price:
+    - margin typed → sell price calculated (decision 011: markup on cost, rounded up to the next $5);
+    - sell price typed → margin calculated: `margin = (sell − buy) / buy × 100`, rounded to two decimals; the typed sell price is stored exactly as typed (it is not rounded to $5). Example: buy $1,237, sell $1,700 → margin 37.43%, sell price $1,700.
+    - In the form both fields are linked: the last one typed wins and the other is filled in.
+  - The same applies inside a possible-new-product proposal: the admin types the margin or the sell price, and the other is calculated. A row with neither shows "needs margin".
+  - The typed sell price must be greater than zero and not below the buy price (so the margin is never negative).
+  - The stored margin is the one derived from the stored sell price (to two decimals); the next purchase note with a different buy price recalculates the sell price from that margin, rounded up to $5.
+- **Why:** sometimes the admin thinks in final price and sometimes in percentage; either way the part keeps a margin for the next note.
+- **Discarded alternatives:** margin always required as typed input (decision 006 as first written); keeping a hand-typed sell price that doesn't match the margin.
+- **What changes:** closes P-12. Decision 006 (the margin can come from the typed sell price) and decision 011 (in proposals, a typed sell price also recalculates the margin of a new product; in price updates it doesn't change the part's margin). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3, `preguntas-abiertas.md`, the spec index (008) and `diseno/LEEME.md`.
+- **For non-programmers:** when adding a part, write the profit percentage or the sale price; the system calculates the other one.
+
+## 013 — Adopt odd's architecture document (2026-11-29)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** the project adopts the new odd version (`/odd:init adoptar`) and its `docs/arquitectura.md`: components, layers with dependency rules **A-1 to A-6**, main flows (login, note → agent → proposals, confirmation, release), integrations and deployment. Specs now state which components they touch.
+  - A-1 routes → services → data access; A-2 one pure price function; A-3 agent tools never call catalog-writing services; A-4 only admin actions write the catalog, batched with the audit log; A-5 public schemas without cost or margin; A-6 shared zod contracts.
+- **Why:** the boundaries that protect prices and the catalog (the agent only proposes, the server calculates) become rules that can be checked in each diff.
+- **Discarded alternatives:** keeping the structure only in `guia-tecnica.md` §2.
+- **What changes:** decision 001 (new plugin version). New `docs/arquitectura.md`; updated `CLAUDE.md` (what to read), `.claude/odd.md` (skills, documents), `guia-tecnica.md` §2 and §7, and both spec templates (Architecture section). Folder names are to be confirmed in spec 001.
+- **For non-programmers:** there is now a map of the system's pieces, with diagrams that GitHub shows directly.

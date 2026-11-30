@@ -14,12 +14,12 @@ How the system is built in general. Specs cite its sections.
 
 ## 2. Code structure
 
-<!-- Defined in the scaffolding spec. Proposal: src/worker (Hono routes, agent, db), src/web (React), shared/ (zod contracts), migrations/ (D1). -->
+<!-- Defined in the scaffolding spec. Proposal: src/worker (Hono routes, agent, db), src/web (React), shared/ (zod contracts), migrations/ (D1). Components, layers and their dependency rules are in docs/arquitectura.md; here only how they look in the folder tree. -->
 
 ## 3. Technical rules
 
-- Money is stored as integer cents (MXN); margin as a decimal percentage with fixed precision (P-10). No floating-point money.
-- The sell price is calculated in one shared server function (`buy × (1 + margin / 100)`, P-09/P-10), used by the panel, `calcular_precio_venta`, `proponer_actualizacion` and the confirmation. The model never decides a price.
+- Money is stored as integer cents (MXN); margin as a decimal percentage with two decimals. No floating-point money.
+- The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011) and its inverse for the margin (`(sell − buy) / buy × 100`, two decimals; the typed sell price is kept as typed — decision 012), used by the panel, `calcular_precio_venta`, `proponer_actualizacion` and the confirmation. The model never decides a price.
 - Buy price and margin are never returned by public routes.
 - D1 queries are always parameterized (`prepare(...).bind(...)`).
 - Every input is validated with zod on the server, including agent tool arguments.
@@ -34,7 +34,7 @@ How the system is built in general. Specs cite its sections.
 
 ## 4. Data model
 
-**Parts (decision 010):** `id` (UUID), `name`, `brand_id`, `buy_price` (integer cents), `margin` (percentage, P-10 precision), `sell_price` (integer cents, calculated), plus technical timestamps (`created_at`, `updated_at`). Nothing else: no codes, part numbers, synonyms, measurements or image.
+**Parts (decision 010):** `id` (UUID), `name`, `brand_id`, `buy_price` (integer cents), `margin` (percentage, two decimals), `sell_price` (integer cents, calculated), plus technical timestamps (`created_at`, `updated_at`). Nothing else: no codes, part numbers, synonyms, measurements or image.
 
 Expected entities: admins, sessions, login attempts, brands (also act as categories — decision 005), parts, price update proposals (old/new buy price, margin used, old/new sell price), new product proposals, audit log.
 
@@ -54,5 +54,6 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 - `docs/decisiones.md`: every business or architecture decision, with number and date.
 - `docs/progreso.md`: what was done and what is next, at the end of every session.
 - `docs/specs/` and `docs/fixes/`: one document per spec or fix, with its index in `LEEME.md`.
+- `docs/arquitectura.md`: components, layers and dependency rules, flows with diagrams and integrations. Updated in the same PR that moves a boundary or adds a component.
 - `docs/seguridad.md`: threats, tools, accepted risks and pending items.
 - `docs/deploy.md` and `docs/versiones.md`: how it is released and what each version brings.

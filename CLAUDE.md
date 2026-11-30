@@ -35,7 +35,8 @@ The project profile is in `.claude/odd.md`. Every change goes through `/odd:camb
 
 1. `docs/funcionamiento.md`: what the system does.
 2. `docs/guia-tecnica.md`: stack, code structure and technical rules.
-3. `docs/decisiones.md` and `docs/preguntas-abiertas.md`.
+3. `docs/arquitectura.md`: components, layers and dependency rules, flows and integrations. A change that breaks a dependency rule is not made without a decision.
+4. `docs/decisiones.md` and `docs/preguntas-abiertas.md`.
 
 ## Technical rules
 
