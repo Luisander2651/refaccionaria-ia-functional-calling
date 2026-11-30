@@ -136,3 +136,18 @@ Decided by: Mario Gutierrez.
 - **Discarded alternatives:** staying on the LLM 2025 edition.
 - **What changes:** `docs/seguridad.md` (references, S-01, S-05, S-07, S-09, S-10, new S-14), `docs/preguntas-abiertas.md` (P-07), `docs/guia-tecnica.md` §6. The ASI01/ASI02 names come from secondary summaries; confirm them against the official document when writing spec 011.
 - **For non-programmers:** the security checklist now follows the latest OWASP lists for AI applications and also checks the libraries the project uses.
+
+## 010 — Parts table contract: only id, name, brand and prices (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-01 and P-08.
+
+- **What was decided:**
+  - A part has only: **id** (UUID), **name**, **brand** (decision 005), **buy price**, **margin %** and **sell price** calculated from them (decisions 004 and 006). Technical timestamps are allowed.
+  - No internal code, manufacturer part number, supplier codes, synonyms, measurements, description or image. The purchase notes don't carry codes.
+  - The agent extracts name, quantity and price from each line; `buscar_producto` matches by name only (tolerant to abbreviations and spelling), so doubtful matches are expected to be more common and go to the review table.
+  - The supplier and the source note are kept on the proposal and in the audit log, not on the part.
+  - The public catalog and the product page show name, brand and sell price.
+- **Why:** the real notes only have the product name and price; fewer fields keep the catalog easy to maintain.
+- **Discarded alternatives:** keeping codes, synonyms and measurements as optional fields (no data to fill them); images in R2 (P-08: not needed for now).
+- **What changes:** closes P-01 and P-08 (images no longer apply). Brief and decision 005 (the agent no longer matches by code or synonyms). Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4, `preguntas-abiertas.md`, the spec index (006, 008, 009, 010, 012, 013) and the design departures in `diseno/LEEME.md`.
+- **For non-programmers:** each part is just its name, brand, cost, profit percentage and sale price; the catalog shows the name, brand and price.

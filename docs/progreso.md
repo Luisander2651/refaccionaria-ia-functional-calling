@@ -16,13 +16,19 @@ Format:
 **Next:** …
 ```
 
+## 2026-11-29 — Parts contract decided (branch `docs/diseno-2026-11-29`)
+
+- **Done:** decision 010 answers P-01 and P-08: a part is only id (UUID), name, brand, buy price, margin % and calculated sell price. Specs 008, 009, 012 and 013 unblocked; 006 still waits for P-09 and P-10. Design departures updated (no codes, synonyms, measurements or photos).
+
+**Next:** answer P-09 (formula) and P-10 (rounding) to unblock spec 006.
+
 ## 2026-11-29 — Design imported (branch `docs/diseno-2026-11-29`)
 
 - **Done:** `/odd:diseno importar` from the Claude Design prototype. 9 screens (desktop 1440 + mobile 390) and `canvas.json` copied to `diseno/prototipo/`; `diseno/LEEME.md` has the screen table (mapped to specs), the departures from decisions 004–006, what the design simplifies and the copy history; profile "Diseño" section filled (fonts Baloo 2 + Nunito Sans, color palette).
 
 **Untested:** the `.dc.html` files don't render locally (they need the Claude Design runtime); view the design through the link.
 
-**Next:** items not covered by any decision (CSV export in Bitácora, bulk confirm in Propuestas, remaining-attempts message in Acceso, public code/part number) are settled in their specs. Then `/odd:spec 001`.
+**Next:** items not covered by any decision (CSV export in Bitácora, bulk confirm in Propuestas, remaining-attempts message in Acceso) are settled in their specs. Then `/odd:spec 001`.
 
 ## 2026-11-29 — Security list updated (docs only, `/odd:seguridad actualizar`)
 

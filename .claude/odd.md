@@ -47,7 +47,7 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 
 ## Risk (Riesgo)
 
-- **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); image uploads; audit log; secrets (model API key).
+- **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); note photo uploads; audit log; secrets (model API key).
 - **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React) — not created yet
 - **Migrations:** `migrations/` (D1 migrations with wrangler) — not created yet
 - **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
@@ -91,7 +91,7 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 
 ### spec
 
-- Any spec that touches the parts table must check open question P-01 (parts table contract) first.
+- Any spec that touches the parts table follows its contract in decision 010 (id UUID, name, brand, buy price, margin, sell price; nothing else).
 - Any spec with screens reads its screen in `diseno/prototipo/` and the "departs from the decisions" table in `diseno/LEEME.md` first.
 
 ### fix

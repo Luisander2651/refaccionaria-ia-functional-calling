@@ -33,14 +33,14 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 
 | Screen | In the design | What the system does | Decision |
 | ------ | ------------- | -------------------- | -------- |
-| Catálogo | Search by name, code or part number; filters by system, brand, model, part type and price range; cards say "Para: Celorio C-60…" | Search by name and filter by brand only; no machine line on the cards | 005 |
-| Ficha | "Máquinas compatibles" section and "También para…" | No machines; the page shows the brand | 005 |
+| Catálogo | Search by name, code or part number; filters by system, brand, model, part type and price range; cards say "Para: Celorio C-60…" | Search by name and filter by brand only; cards show name, brand and sell price — no code, part number, machine line or photo | 005, 010 |
+| Ficha | Code, part number, description, synonyms, measurements, photo, "Máquinas compatibles" and "También para…" | Only name, brand and sell price | 005, 010 |
 | Refacciones | Quick edit "Precio nuevo (MXN)" of the sell price; filters by system | The admin edits buy price and margin; the sell price is calculated; filter by brand | 004, 005, P-12 |
-| Editar refacción | Single "Precio vigente"; system, part type and compatible machines fields | Buy price, margin % (required) and calculated sell price; one brand; no system, part type or machines | 004, 005, 006 |
+| Editar refacción | Single "Precio vigente"; system, part type and compatible machines fields | Only name, brand, buy price, margin % (required) and calculated sell price; no code, part number, system, part type, synonyms, measurements, machines or image | 004, 005, 006, 010 |
 | Categorías y máquinas | Systems, part types, brands and models | Only brands (they act as categories); screen and menu become "Marcas" | 005 |
-| Agente de notas | Tool log goes `buscar_producto` → `proponer_actualizacion` with the sell price | Adds the `calcular_precio_venta` step; the note price is the new **buy** price | 004 |
+| Agente de notas | Tool log goes `buscar_producto` → `proponer_actualizacion` with the sell price | Adds the `calcular_precio_venta` step; the note price is the new **buy** price; the lines table has no "Código" column and matching is by name only | 004, 010 |
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
-| Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Buy price, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then | 005, 006 |
+| Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
 
 Not covered by any decision yet, to settle in the spec that builds the screen:
@@ -48,14 +48,13 @@ Not covered by any decision yet, to settle in the spec that builds the screen:
 - **Bitácora:** "Exportar CSV" is not in `funcionamiento.md` (spec 004; a CSV export must escape formulas — CSV injection).
 - **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" and "Ver conversación" (spec 014).
 - **Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists (S-02, spec 002).
-- **Ficha / Catálogo:** code and manufacturer part number are still shown on public cards and pages, even though they are no longer searchable (specs 009, 010).
 
 ## What the design simplifies and is not copied
 
 - All data is sample data: parts, prices, counts ("248 refacciones"), dates, the admin "Andrea Prueba", the supplier "Distribuidora Prueba", the note file and the match percentages.
 - Brands Celorio, Verdugo and Lenin and their models are examples; real brands come from the catalog.
 - Lists are filled by small scripts in the browser; in the system, search, filters, pagination, match scores and prices come from the server.
-- "Foto de la pieza" boxes are placeholders for the real product image (P-08).
+- "Foto de la pieza" boxes: parts have no image (decision 010); not built.
 - The agent screen shows a finished conversation; the real one streams the agent's progress.
 
 ## Copies

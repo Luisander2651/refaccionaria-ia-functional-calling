@@ -32,13 +32,13 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 
 - Search by part name.
 - Filter by brand. Search and filter can be combined (decision 005).
-- Product page: details, measurements, brand, current sell price and image.
+- Product page: name, brand and current sell price. No codes, measurements or image (decision 010).
 - The public catalog is read only: no public route modifies data.
 - The public catalog shows only the **sell price**; buy price and margin never appear in any public response (decision 004).
 
 ## 5. Module 2 — Admin panel
 
-- CRUD of parts and brands. Each part belongs to exactly one brand, which is also its category (decision 005). A brand with parts cannot be deleted.
+- CRUD of parts and brands. A part has only: id (UUID), name, brand, buy price, margin % and sell price (decision 010). Each part belongs to exactly one brand, which is also its category (decision 005). A brand with parts cannot be deleted.
 - Every part has a **buy price**, a **margin %** and a **sell price** (decision 004). The margin belongs to each part, not to its brand: two parts of the same brand can have different margins.
 - The margin is required: a part cannot be created (by hand or from a new-product proposal) without one, and there is no default margin (decision 006).
 - The sell price is calculated by the server as `buy × (1 + margin / 100)` (P-09), rounded per P-10. Editing the buy price or the margin recalculates it (manual override: P-12).
@@ -47,13 +47,13 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 ## 6. Module 3 — AI agent chat
 
 1. The admin uploads a photo of a purchase note to the chat (JPEG, PNG or WebP, limited size — P-06). The photo is processed in memory and not stored.
-2. The agent extracts each line: product, code, quantity and price. The note price is the **new buy price** (decision 004).
-3. For each line it calls `buscar_producto`, which searches by name, code and synonyms/supplier codes (internal to the panel; the public catalog only searches by name — decision 005).
+2. The agent extracts each line: product name, quantity and price (notes don't carry codes — decision 010). The note price is the **new buy price** (decision 004).
+3. For each line it calls `buscar_producto`, which searches parts by name, tolerating abbreviations and spelling differences (e.g. "Rodillo masa 8 inox" vs "Rodillo de masa 8\" acero inoxidable"), and returns the closest candidates with a match score (decision 010).
 4. If it finds the product and the new buy price differs from the registered buy price:
    1. it calls `calcular_precio_venta(part_id, new_buy_price)`, which reads the part's registered margin and returns the new sell price (server code, not model arithmetic);
    2. it calls `proponer_actualizacion(part_id, new_buy_price, …)`. The server recalculates the sell price with the same function and stores the proposal: old/new buy price, margin used, old/new sell price, source note. The real prices do not change.
    3. Every part in the catalog has a margin (required field, decision 006), so the calculation always applies.
-5. If it doesn't find the product, it calls `proponer_alta`, which stores the possible new product with the extracted data (name, code, buy price, supplier, source note), a suggested brand, and **no margin**: the agent never suggests one and there is no default (decision 006).
+5. If it doesn't find the product, it calls `proponer_alta`, which stores the possible new product with the extracted data (name, buy price, supplier and source note — supplier and note stay on the proposal and the audit log, not on the part), a suggested brand, and **no margin**: the agent never suggests one and there is no default (decision 006).
 6. If it is not sure about a match, it marks it as **doubtful** and offers the closest options, or sends it to possible new products.
 7. The panel shows two review tables:
    - **Price updates:** product, old → new buy price, margin %, old → new sell price, and match (certain / doubtful).
