@@ -2,25 +2,63 @@
 
 Reference for screens, texts, flows and colors of Refacciones Tortilleras. New screens follow it; whatever departs from it is recorded as a "design change" in `docs/decisiones.md`, and where they disagree, **`docs/decisiones.md` wins** (decision 003).
 
-- **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
-- **Main file:** — (not imported yet; run `/odd:diseno importar <link>`)
-- **Readable logic:** —
-- **How to view it:** —
+- **Original source:** Claude Design prototype "Refacciones Juquilita · vistas" — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
+- **Main file:** `diseno/prototipo/Main.dc.html` (layout of all boards: `diseno/prototipo/canvas.json`)
+- **Readable logic:** — (the screens are static markup with inline styles; their `DCLogic` scripts are tiny and only fill sample lists)
+- **How to view it:** open the Claude Design link. The local `.dc.html` files need the Claude Design runtime (`support.js`, not exported), so locally they are read as markup, not rendered.
 
 Not edited by hand: replaced with `/odd:diseno importar` or `/odd:diseno actualizar`, which record each copy here.
 
 ## Screens
 
-<!-- One row per screen or view of the design, with the name the specs use. -->
+Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-movil.dc.html`, which embeds the desktop one at 390 px).
 
 | Screen | Where it is in the design | Specs |
 | ------ | ------------------------- | ----- |
+| Catálogo (public search and results) | `prototipo/Main.dc.html` | 009 |
+| Ficha de refacción (product page) | `prototipo/Ficha.dc.html` | 010 |
+| Inicio de sesión (login, error, lockout) | `prototipo/Acceso.dc.html` | 002 |
+| Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
+| Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
+| Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 |
+| Agente de notas (chat, lines read, tool calls log) | `prototipo/Agente.dc.html` | 011, 012, 013 |
+| Propuestas por revisar (price updates, doubtful, possible new products) | `prototipo/Propuestas.dc.html` | 014 |
+| Bitácora (audit log, filters, CSV export) | `prototipo/Bitacora.dc.html` | 004 |
+
+Shared parts: public header (yellow bar with red border, "Juquilita" logo, "Acceso admin"), public footer, and the admin header + side navigation (Refacciones, Categorías y máquinas, Agente de notas, Propuestas with counter, Bitácora, Ver catálogo público).
+
+## Where the design departs from the decisions (the decision wins)
+
+Recorded on import (2026-11-29). Each spec applies these when it builds the screen.
+
+| Screen | In the design | What the system does | Decision |
+| ------ | ------------- | -------------------- | -------- |
+| Catálogo | Search by name, code or part number; filters by system, brand, model, part type and price range; cards say "Para: Celorio C-60…" | Search by name and filter by brand only; cards show name, brand and sell price — no code, part number, machine line or photo | 005, 010 |
+| Ficha | Code, part number, description, synonyms, measurements, photo, "Máquinas compatibles" and "También para…" | Only name, brand and sell price | 005, 010 |
+| Refacciones | Quick edit "Precio nuevo (MXN)" of the sell price; filters by system | The admin edits buy price and margin; the sell price is calculated; filter by brand | 004, 005, P-12 |
+| Editar refacción | Single "Precio vigente"; system, part type and compatible machines fields | Only name, brand, buy price, margin % (required) and calculated sell price; no code, part number, system, part type, synonyms, measurements, machines or image | 004, 005, 006, 010 |
+| Categorías y máquinas | Systems, part types, brands and models | Only brands (they act as categories); screen and menu become "Marcas" | 005 |
+| Agente de notas | Tool log goes `buscar_producto` → `proponer_actualizacion` with the sell price | Adds the `calcular_precio_venta` step; the note price is the new **buy** price; the lines table has no "Código" column and matching is by name only | 004, 010 |
+| Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
+| Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
+| Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
+
+Not covered by any decision yet, to settle in the spec that builds the screen:
+
+- **Bitácora:** "Exportar CSV" is not in `funcionamiento.md` (spec 004; a CSV export must escape formulas — CSV injection).
+- **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" and "Ver conversación" (spec 014).
+- **Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists (S-02, spec 002).
 
 ## What the design simplifies and is not copied
 
-<!-- Sample data, logic that runs in the browser but belongs on the server, etc. -->
+- All data is sample data: parts, prices, counts ("248 refacciones"), dates, the admin "Andrea Prueba", the supplier "Distribuidora Prueba", the note file and the match percentages.
+- Brands Celorio, Verdugo and Lenin and their models are examples; real brands come from the catalog.
+- Lists are filled by small scripts in the browser; in the system, search, filters, pagination, match scores and prices come from the server.
+- "Foto de la pieza" boxes: parts have no image (decision 010); not built.
+- The agent screen shows a finished conversation; the real one streams the agent's progress.
 
 ## Copies
 
 | Date | What changed | Affected specs | Decision |
 | ---- | ------------ | -------------- | -------- |
+| 2026-11-29 | First import: 9 screens (desktop + mobile) and `canvas.json` | 002, 004, 007–014 | 003 (reference); departures under 004, 005, 006 |

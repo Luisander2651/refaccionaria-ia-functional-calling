@@ -34,9 +34,9 @@ How the system is built in general. Specs cite its sections.
 
 ## 4. Data model
 
-<!-- Tentative; the parts table contract is pending (P-01). -->
+**Parts (decision 010):** `id` (UUID), `name`, `brand_id`, `buy_price` (integer cents), `margin` (percentage, P-10 precision), `sell_price` (integer cents, calculated), plus technical timestamps (`created_at`, `updated_at`). Nothing else: no codes, part numbers, synonyms, measurements or image.
 
-Expected entities: admins, sessions, login attempts, brands (also act as categories — decision 005), parts (one brand each; buy price, margin % and sell price — decision 004), part synonyms / supplier codes, price update proposals (old/new buy price, margin used, old/new sell price), new product proposals, audit log.
+Expected entities: admins, sessions, login attempts, brands (also act as categories — decision 005), parts, price update proposals (old/new buy price, margin used, old/new sell price), new product proposals, audit log.
 
 ## 5. Tests
 
