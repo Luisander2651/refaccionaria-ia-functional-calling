@@ -36,14 +36,14 @@ The odd skills (`cambio`, `spec`, `fix`, `seguridad`, `publicar`, `diseno`) read
 The reference for screens and flows. Imported and updated with `/odd:diseno`.
 
 - **Folder:** `diseno/`
-- **Main file:** — (not imported yet)
-- **Readable logic:** —
+- **Main file:** `diseno/prototipo/Main.dc.html` (all boards in `diseno/prototipo/canvas.json`; screen list in `diseno/LEEME.md`)
+- **Readable logic:** — (static markup; the small scripts only fill sample lists)
 - **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
-- **Copy from:** — (not imported yet)
-- **How to view it:** —
-- **Colors and font (Colores y fuente):** —
+- **Copy from:** 2026-11-29
+- **How to view it:** the Claude Design link (local `.dc.html` files need the Claude Design runtime, not exported; read them as markup)
+- **Colors and font (Colores y fuente):** fonts Baloo 2 (600–800, titles and logo) and Nunito Sans (400–800, text), from Google Fonts. Colors: background `#FFFAEB`, text `#1B1B1B`, secondary text `#5C5346` / `#8A7F6A`, borders `#EADFC0`, surface `#FFFFFF`, brand yellow `#F6D10F` (header) and `#FFF4BF`, brand red `#C8102E` (logo, header border, errors) and `#FDE8EB`, green `#2E7D32` / `#E7F3E7` (success, high match), amber `#D99A2B` / `#7A4E00` / `#FCEFD2` (doubtful, warnings), links `#1F5FAD` (hover `#16467F`) and `#E6EEF9`. Focus: 3 px `#1B1B1B` outline.
 - **What wins:** if the design and `docs/decisiones.md` disagree, the decision wins. Departing from the design is recorded as a "design change" in `docs/decisiones.md`.
-- **What the design simplifies and is not copied:** — (fill in on import; e.g. sample data, logic that runs in the browser but belongs on the server)
+- **What the design simplifies and is not copied:** sample data (parts, prices, counts, "Andrea Prueba", "Distribuidora Prueba"), lists filled in the browser, image placeholders, a finished agent conversation. Departures already decided (machines, system/type/price filters, single sell price) are listed in `diseno/LEEME.md`.
 
 ## Risk (Riesgo)
 
@@ -92,7 +92,7 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 ### spec
 
 - Any spec that touches the parts table must check open question P-01 (parts table contract) first.
-- Any spec with screens reads the design first; if it is not imported yet, suggest `/odd:diseno importar` with the source link above.
+- Any spec with screens reads its screen in `diseno/prototipo/` and the "departs from the decisions" table in `diseno/LEEME.md` first.
 
 ### fix
 

@@ -1,0 +1,202 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-29T18:42:43Z"
+ },
+ "title": "Refacciones Juquilita · vistas",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main-movil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 3300,
+   "title": "Catálogo · móvil 390"
+  },
+  "Main.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 1440,
+   "h": 1720,
+   "title": "Catálogo · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ficha-movil.dc.html": {
+   "x": 2110,
+   "y": 0,
+   "w": 390,
+   "h": 3500,
+   "title": "Ficha de refacción · móvil 390"
+  },
+  "Ficha.dc.html": {
+   "x": 2580,
+   "y": 0,
+   "w": 1440,
+   "h": 1980,
+   "title": "Ficha de refacción · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Acceso-movil.dc.html": {
+   "x": 4220,
+   "y": 0,
+   "w": 390,
+   "h": 860,
+   "title": "Inicio de sesión · móvil 390"
+  },
+  "Acceso.dc.html": {
+   "x": 4690,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Inicio de sesión · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Refacciones-movil.dc.html": {
+   "x": 0,
+   "y": 3920,
+   "w": 390,
+   "h": 2900,
+   "title": "Refacciones · móvil 390"
+  },
+  "Refacciones.dc.html": {
+   "x": 470,
+   "y": 3920,
+   "w": 1440,
+   "h": 1700,
+   "title": "Refacciones · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RefaccionForm-movil.dc.html": {
+   "x": 2110,
+   "y": 3920,
+   "w": 390,
+   "h": 3500,
+   "title": "Editar refacción · móvil 390"
+  },
+  "RefaccionForm.dc.html": {
+   "x": 2580,
+   "y": 3920,
+   "w": 1440,
+   "h": 2050,
+   "title": "Editar refacción · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Catalogos-movil.dc.html": {
+   "x": 4220,
+   "y": 3920,
+   "w": 390,
+   "h": 1700,
+   "title": "Categorías y máquinas · móvil 390"
+  },
+  "Catalogos.dc.html": {
+   "x": 4690,
+   "y": 3920,
+   "w": 1440,
+   "h": 1150,
+   "title": "Categorías y máquinas · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Agente-movil.dc.html": {
+   "x": 0,
+   "y": 7840,
+   "w": 390,
+   "h": 2900,
+   "title": "Agente de notas · móvil 390"
+  },
+  "Agente.dc.html": {
+   "x": 470,
+   "y": 7840,
+   "w": 1440,
+   "h": 2000,
+   "title": "Agente de notas · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Propuestas-movil.dc.html": {
+   "x": 2110,
+   "y": 7840,
+   "w": 390,
+   "h": 3200,
+   "title": "Propuestas por revisar · móvil 390"
+  },
+  "Propuestas.dc.html": {
+   "x": 2580,
+   "y": 7840,
+   "w": 1440,
+   "h": 1750,
+   "title": "Propuestas por revisar · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Bitacora-movil.dc.html": {
+   "x": 4220,
+   "y": 7840,
+   "w": 390,
+   "h": 2000,
+   "title": "Bitácora · móvil 390"
+  },
+  "Bitacora.dc.html": {
+   "x": 4690,
+   "y": 7840,
+   "w": 1440,
+   "h": 1200,
+   "title": "Bitácora · escritorio 1440",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main-movil.dc.html",
+  "Main.dc.html",
+  "Ficha-movil.dc.html",
+  "Ficha.dc.html",
+  "Acceso-movil.dc.html",
+  "Acceso.dc.html",
+  "Refacciones-movil.dc.html",
+  "Refacciones.dc.html",
+  "RefaccionForm-movil.dc.html",
+  "RefaccionForm.dc.html",
+  "Catalogos-movil.dc.html",
+  "Catalogos.dc.html",
+  "Agente-movil.dc.html",
+  "Agente.dc.html",
+  "Propuestas-movil.dc.html",
+  "Propuestas.dc.html",
+  "Bitacora-movil.dc.html",
+  "Bitacora.dc.html"
+ ],
+ "notes": {
+  "publico": {
+   "x": 0,
+   "y": -260,
+   "text": "Sitio público",
+   "kind": "title1",
+   "maxW": 6130
+  },
+  "panel": {
+   "x": 0,
+   "y": 3660,
+   "text": "Panel de administración",
+   "kind": "title1",
+   "maxW": 6130
+  },
+  "agente": {
+   "x": 0,
+   "y": 7580,
+   "text": "Agente de IA y registro",
+   "kind": "title1",
+   "maxW": 6130
+  }
+ },
+ "designSystems": []
+}

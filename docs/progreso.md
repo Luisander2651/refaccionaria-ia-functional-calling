@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-11-29 — Design imported (branch `docs/diseno-2026-11-29`)
+
+- **Done:** `/odd:diseno importar` from the Claude Design prototype. 9 screens (desktop 1440 + mobile 390) and `canvas.json` copied to `diseno/prototipo/`; `diseno/LEEME.md` has the screen table (mapped to specs), the departures from decisions 004–006, what the design simplifies and the copy history; profile "Diseño" section filled (fonts Baloo 2 + Nunito Sans, color palette).
+
+**Untested:** the `.dc.html` files don't render locally (they need the Claude Design runtime); view the design through the link.
+
+**Next:** items not covered by any decision (CSV export in Bitácora, bulk confirm in Propuestas, remaining-attempts message in Acceso, public code/part number) are settled in their specs. Then `/odd:spec 001`.
+
 ## 2026-11-29 — Security list updated (docs only, `/odd:seguridad actualizar`)
 
 - **Done:** decision 009. OWASP Top 10:2025 and ASVS 5.0.0 confirmed; LLM Top 10 moved to 2026 edition and Agentic Top 10 2026 added; new threat S-14 (dependencies) with minimum versions from advisories (hono, zod, ai, wrangler, vite); Cloudflare free-plan limits in P-07 and `guia-tecnica.md` §6. Next review: 2027-02.
