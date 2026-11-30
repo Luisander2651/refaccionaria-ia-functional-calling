@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-11-29 — Sell price formula decided (branch `docs/diseno-2026-11-29`)
+
+- **Done:** decision 011 answers P-09 and P-10: markup on cost, VAT inside the margin, rounded up to the next $5; the admin can edit the sell price inside proposals (not below the buy price, audited). P-12 narrowed to typing the price from the panel. Spec 006 unblocked: **no spec is blocked now**.
+
+**Next:** `/odd:spec 001` after merging PR #2.
+
 ## 2026-11-29 — Parts contract decided (branch `docs/diseno-2026-11-29`)
 
 - **Done:** decision 010 answers P-01 and P-08: a part is only id (UUID), name, brand, buy price, margin % and calculated sell price. Specs 008, 009, 012 and 013 unblocked; 006 still waits for P-09 and P-10. Design departures updated (no codes, synonyms, measurements or photos).

@@ -151,3 +151,19 @@ Decided by: Mario Gutierrez. Answers P-01 and P-08.
 - **Discarded alternatives:** keeping codes, synonyms and measurements as optional fields (no data to fill them); images in R2 (P-08: not needed for now).
 - **What changes:** closes P-01 and P-08 (images no longer apply). Brief and decision 005 (the agent no longer matches by code or synonyms). Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4, `preguntas-abiertas.md`, the spec index (006, 008, 009, 010, 012, 013) and the design departures in `diseno/LEEME.md`.
 - **For non-programmers:** each part is just its name, brand, cost, profit percentage and sale price; the catalog shows the name, brand and price.
+
+## 011 — Sell price formula: markup on cost, VAT inside the margin, rounded up to $5, editable in proposals (2026-11-29)
+
+Decided by: Mario Gutierrez. Answers P-09 and P-10; answers P-12 for proposals.
+
+- **What was decided:**
+  - **Formula (P-09):** markup on cost. `sell = buy × (1 + margin / 100)`.
+  - **VAT (P-10):** the margin already includes the 16% VAT; the system does not add or split VAT. Example given by Mario: a 40% margin is 24% profit and 16% VAT. The note price is taken as written as the buy price.
+  - **Rounding (P-10):** the result is rounded **up to the next multiple of $5** (a price that already is a multiple of $5 stays). In cents: `ceil(buy_cents × (100 + margin) / 100 / 500) × 500`.
+    - $100 at 30% → $130.00 → **$130**; $1,237 at 35% → $1,669.95 → **$1,670**; $95 at 50% → $142.50 → **$145**.
+  - **Edit in the proposal (P-12, proposals):** in both review tables (price updates and possible new products) the calculated sell price is a suggestion the admin can change before confirming (e.g. when the multiple of $5 is not enough). The typed value must be greater than zero and **not below the buy price**; the server validates it, and the audit log records that the sell price was set by hand and what the calculated value was.
+  - The part's margin is not changed by an edited price; the next note recalculates from the margin again (and the admin can edit it again in that proposal).
+- **Why:** prices end in round amounts, and the admin keeps the last word when the rounding falls short.
+- **Discarded alternatives:** margin on sale price (P-09 option B); rounding to the cent or to the peso; handling VAT separately.
+- **What changes:** closes P-09 and P-10; P-12 stays open only for typing the sell price from the admin panel (spec 008). Updated `funcionamiento.md` §5–§6, `guia-tecnica.md` §3–§4, `seguridad.md` (S-08), `preguntas-abiertas.md`, the spec index (006, 008, 012, 014) and `diseno/LEEME.md`.
+- **For non-programmers:** the sale price is the cost plus the profit percentage (which already includes VAT), rounded up to the next $5; when reviewing the AI's proposals the admin can still type a different price.

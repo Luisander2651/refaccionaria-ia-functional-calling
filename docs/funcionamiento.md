@@ -41,7 +41,7 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 - CRUD of parts and brands. A part has only: id (UUID), name, brand, buy price, margin % and sell price (decision 010). Each part belongs to exactly one brand, which is also its category (decision 005). A brand with parts cannot be deleted.
 - Every part has a **buy price**, a **margin %** and a **sell price** (decision 004). The margin belongs to each part, not to its brand: two parts of the same brand can have different margins.
 - The margin is required: a part cannot be created (by hand or from a new-product proposal) without one, and there is no default margin (decision 006).
-- The sell price is calculated by the server as `buy × (1 + margin / 100)` (P-09), rounded per P-10. Editing the buy price or the margin recalculates it (manual override: P-12).
+- The sell price is calculated by the server as `buy × (1 + margin / 100)` and rounded **up to the next multiple of $5** (decision 011). Example: $1,237 at 35% → $1,669.95 → $1,670. The margin already includes the 16% VAT; the system doesn't add VAT. Editing the buy price or the margin recalculates it (typing the sell price by hand in the panel: P-12).
 - Manual price editing. Every change is written to the audit log (who, when, old value, new value).
 
 ## 6. Module 3 — AI agent chat
@@ -56,15 +56,15 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 5. If it doesn't find the product, it calls `proponer_alta`, which stores the possible new product with the extracted data (name, buy price, supplier and source note — supplier and note stay on the proposal and the audit log, not on the part), a suggested brand, and **no margin**: the agent never suggests one and there is no default (decision 006).
 6. If it is not sure about a match, it marks it as **doubtful** and offers the closest options, or sends it to possible new products.
 7. The panel shows two review tables:
-   - **Price updates:** product, old → new buy price, margin %, old → new sell price, and match (certain / doubtful).
-   - **Possible new products:** extracted and suggested data, editable before approving. The row has a **margin %** field that the admin fills in inside the proposal; the sell price is calculated from the buy price and that margin as it is typed. Until it has a margin, the row shows "needs margin" and cannot be confirmed (decision 006).
+   - **Price updates:** product, old → new buy price, margin %, old → new sell price, and match (certain / doubtful). The new sell price is a suggestion the admin can change before confirming (decision 011).
+   - **Possible new products:** extracted and suggested data, editable before approving. The row has a **margin %** field that the admin fills in inside the proposal; the sell price is calculated from the buy price and that margin as it is typed, and the admin can also change it (decision 011). Until it has a margin, the row shows "needs margin" and cannot be confirmed (decision 006).
 8. The admin confirms, edits or discards each row. **Only on confirmation** are the buy and sell prices updated or the product created, and that change is audited with the source note.
 9. If the reading comes back with low confidence, it is retried with the stronger model (P-05).
 
 Rules:
 
 - Agent tools only read the catalog, calculate, or create proposals; none can modify the catalog.
-- The sell price in a proposal is always the one the server calculates; a value sent by the model is ignored.
+- The sell price in a proposal is always the one the server calculates; a value sent by the model is ignored. Only the admin can change it, when confirming: it must be greater than zero and not below the buy price, and the audit log records it as set by hand next to the calculated value (decision 011).
 - If the margin of a part changes between the proposal and the confirmation, the proposal is shown as outdated and its sell price recalculated before confirming (assumption until the Module 3 spec).
 - Text extracted by the agent is shown as plain text, never interpreted as HTML.
 - Agent use has a stricter rate limit; when exceeded it responds **429** (P-04).

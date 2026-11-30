@@ -71,8 +71,8 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-08 — Confirmation tampering (client sets the outcome).** OWASP A01, A06 · ASVS V2, V8.
 
 - **Risk:** the confirm request sends another product id or price than the proposal, or confirms twice, or confirms an already discarded proposal.
-- **Required:** confirm takes a proposal id; the server reads the proposal from D1, checks its state is pending, recalculates the sell price from the buy price and the current margin, applies buy and sell price in one transaction/batch with the audit entry, and marks it confirmed; edits before approving are validated with zod; idempotent on repeat.
-- **Tested:** confirming twice changes the price once and writes one audit entry; confirming a discarded proposal fails; fields not allowed in the schema are ignored/rejected; a proposal whose stored sell price was tampered with is applied with the recalculated value.
+- **Required:** confirm takes a proposal id; the server reads the proposal from D1, checks its state is pending, recalculates the sell price from the buy price and the current margin (or, if the admin typed one, validates it: > 0 and ≥ buy price — decision 011), applies buy and sell price in one transaction/batch with the audit entry, and marks it confirmed; edits before approving are validated with zod; idempotent on repeat.
+- **Tested:** confirming twice changes the price once and writes one audit entry; confirming a discarded proposal fails; fields not allowed in the schema are ignored/rejected; a proposal whose stored sell price was tampered with is applied with the recalculated value; a typed sell price below the buy price is rejected; a typed price is audited next to the calculated one.
 
 **S-13 — Exposure of buy prices and margins.** OWASP A01 · ASVS V8, V14.
 
