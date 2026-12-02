@@ -1,0 +1,34 @@
+{
+  "_fecha": "2026-12-02",
+  "_fuente": "https://platform.claude.com/docs/en/about-claude/pricing (USD per million tokens; cache write = 5-minute write; Haiku 5.5 at the price for prompts up to 100,000 tokens)",
+  "claude-opus-5-5": {
+    "entrada": 4,
+    "escrituraCache": 5,
+    "lecturaCache": 0.2,
+    "salida": 20
+  },
+  "claude-opus-5": {
+    "entrada": 5,
+    "escrituraCache": 6.25,
+    "lecturaCache": 0.5,
+    "salida": 25
+  },
+  "claude-sonnet-5-5": {
+    "entrada": 2,
+    "escrituraCache": 2.5,
+    "lecturaCache": 0.1,
+    "salida": 10
+  },
+  "claude-sonnet-5": {
+    "entrada": 2,
+    "escrituraCache": 2.5,
+    "lecturaCache": 0.2,
+    "salida": 10
+  },
+  "claude-haiku-5-5": {
+    "entrada": 0.1,
+    "escrituraCache": 0.125,
+    "lecturaCache": 0.01,
+    "salida": 0.5
+  }
+}

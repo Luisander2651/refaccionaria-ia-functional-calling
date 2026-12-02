@@ -196,3 +196,13 @@ Decided by: Mario Gutierrez.
 - **Discarded alternatives:** keeping the structure only in `guia-tecnica.md` §2.
 - **What changes:** decision 001 (new plugin version). New `docs/arquitectura.md`; updated `CLAUDE.md` (what to read), `.claude/odd.md` (skills, documents), `guia-tecnica.md` §2 and §7, and both spec templates (Architecture section). Folder names are to be confirmed in spec 001.
 - **For non-programmers:** there is now a map of the system's pieces, with diagrams that GitHub shows directly.
+
+## 014 — Measure the consumption of each command, spec and fix (2026-12-02)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:** the project adopts odd 0.2.0 (`/odd:init adoptar`). Its hooks record, with no manual step, the tokens per model, who used them (main session or each agent), active minutes and estimated cost in USD: per odd command in `docs/consumo.md`, and per `spec/…` or `fix/…` branch in a "Consumption" section of its document. Prices come from `.claude/odd-precios.json`, taken from the official Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing) on 2026-12-02.
+- **Why:** to know what each spec costs in model usage and whether delegating to cheaper agents pays off; the project's only spend is model usage.
+- **Discarded alternatives:** tokens and minutes only, without cost.
+- **What changes:** decision 001 (new plugin version). New "Consumption" section in `.claude/odd.md`; "Consumption" section at the end of both spec templates and of the fix template; new `.claude/odd-precios.json`. When Anthropic changes its prices, that file is updated with the new date. The cost is an estimate at API prices and only counts sessions on the computer where the work was done.
+- **For non-programmers:** each spec will now say how much model usage it took and roughly how much it cost.

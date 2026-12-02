@@ -80,6 +80,16 @@ Limits to classify a change (`/odd:cambio`). Adjusted with use.
 - **Publication (Publicación):** Action por tag — pushing the tag `vX.Y.Z` triggers the GitHub workflow that applies D1 migrations and deploys the Worker. Never deployed to production from a local machine (spec 016 builds it; decision 007).
 - **Procedure (Procedimiento):** `docs/deploy.md`.
 
+## Consumption (Consumo)
+
+Measured automatically by the plugin's hooks; nothing has to be run.
+
+- **Every odd command** that is not a spec or fix (init with its exploration, explorar, spec mapa, diseno, publicar…): one table in `docs/consumo.md`.
+- **Every `spec/…` or `fix/…` branch:** the **Consumption** section of its document.
+- **Estimated cost:** `.claude/odd-precios.json` exists (USD per million tokens, per model; format in the plugin's `scripts/odd-precios.ejemplo.json`), so tables show the cost besides tokens and minutes. Prices are checked against the official Anthropic pricing page; the file says when (`_fecha`).
+- Only counts the sessions on this computer.
+- The cost is an estimate at API prices; it is not what a Claude subscription actually charges.
+
 ## Additional rules per skill (Reglas adicionales por skill)
 
 Project-specific rules that do not fit above. Each skill reads its subsection and follows it in addition to its steps; if it clashes with the skill, this wins.

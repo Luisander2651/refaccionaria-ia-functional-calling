@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-02 — Consumption measurement (branch `docs/odd-consumo`)
+
+- **Done:** `/odd:init adoptar` with odd 0.2.0. Decision 014: the plugin's hooks record tokens, minutes and estimated USD cost per odd command (`docs/consumo.md`) and per spec or fix branch ("Consumption" section, added to the spec and fix templates). New "Consumption" section in `.claude/odd.md` and `.claude/odd-precios.json` with prices checked on the official Anthropic pricing page today.
+
+**Untested:** the Consumption section of a spec branch (first one with spec 001). The `docs/consumo.md` table for this command was written correctly (~$0.74).
+
+**Next:** `/odd:spec 001`, which confirms the folder names and the Google Fonts / CSP choice.
+
 ## 2026-11-29 — Architecture document (branch `docs/odd-arquitectura`)
 
 - **Done:** `/odd:init adoptar` with the updated plugin. Decision 013: new `docs/arquitectura.md` (components, rules A-1 to A-6, four flows in Mermaid, integrations, deployment); "Architecture" section in both spec templates; `CLAUDE.md`, profile and `guia-tecnica.md` point to it. Decisions 011 and 012 hadn't reached `main` (PR #2 was merged before they were pushed); they come in this branch.
