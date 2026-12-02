@@ -21,7 +21,7 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 - **Lint:** `bunx biome lint .` (decision 016)
 - **Format (check):** `bunx biome format .` (fix: `bunx biome format --write .`)
 - **Types:** `bun run typecheck`
-- **Automatic security:** none yet — spec 015 adds Semgrep, gitleaks, OSV-Scanner and Dependabot (decision 008)
+- **Automatic security:** GitHub Actions `CI` on every PR and push to `main` (`.github/workflows/ci.yml`): jobs `quality`, `semgrep`, `gitleaks`, `osv-scanner`; Dependabot weekly (decision 008, spec 015). Locally: `bun audit`.
 - **Run locally:** `bun run dev` (build + `wrangler dev`)
 
 ## Documents (Documentos)

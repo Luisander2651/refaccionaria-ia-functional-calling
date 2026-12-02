@@ -126,6 +126,7 @@ Decided by: Mario Gutierrez. Answers P-13.
 - **Discarded alternatives:** CodeQL (needs a paid GitHub plan on private repos); Snyk (monthly scan limits); SonarQube Cloud (free mainly for public repos); `bun audit` as the CI scanner (OSV-Scanner covers it; it can still be used locally). Free conditions to be confirmed when writing spec 015.
 - **What changes:** closes P-13; completes decision 007. Updated `docs/specs/LEEME.md` (015), `docs/seguridad.md` (Pending) and `.claude/odd.md` (Automatic security).
 - **For non-programmers:** every change is checked automatically for code mistakes, leaked passwords and outdated libraries before it is merged.
+- **Note (2026-12-02):** the repo turned out to be public, where CodeQL is free. When approving spec 015, Mario kept this decision as it is.
 
 ## 009 — Security references updated: LLM Top 10 2026 and Agentic Top 10 (2026-11-29)
 
