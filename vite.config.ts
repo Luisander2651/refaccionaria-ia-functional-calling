@@ -8,11 +8,15 @@ const outDir = resolve(import.meta.dirname, 'dist');
 
 /** Writes dist/_headers from the shared constant, so static assets get the same headers (CA-6). */
 function securityHeadersFile(): Plugin {
+  let dir = outDir;
   return {
     name: 'security-headers-file',
     apply: 'build',
+    configResolved(config) {
+      dir = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      writeFileSync(resolve(outDir, '_headers'), headersFile());
+      writeFileSync(resolve(dir, '_headers'), headersFile());
     },
   };
 }

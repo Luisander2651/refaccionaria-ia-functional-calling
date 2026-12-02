@@ -1,0 +1,54 @@
+import { expect, test } from 'bun:test';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
+
+const root = resolve(import.meta.dirname, '../..');
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+const rel = (path: string) => relative(root, path).split(sep).join('/');
+
+test('CA-8 / A-1: routes never touch D1 directly', () => {
+  for (const file of sourceFiles(resolve(root, 'src/worker/routes'))) {
+    const code = readFileSync(file, 'utf8');
+    expect({ file: rel(file), usesDb: /env\.DB|\.prepare\(/.test(code) }).toEqual({
+      file: rel(file),
+      usesDb: false,
+    });
+  }
+});
+
+test('CA-8 / A-1: only src/worker/db runs SQL', () => {
+  const offenders = sourceFiles(resolve(root, 'src'))
+    .filter(
+      (f) => !rel(f).startsWith('src/worker/db/') && !rel(f).startsWith('src/worker/testing/'),
+    )
+    .filter((f) => /\.prepare\(|\.exec\(/.test(readFileSync(f, 'utf8')))
+    .map(rel);
+  expect(offenders).toEqual([]);
+});
+
+test('CA-9 / A-6: zod schemas are declared only in shared/', () => {
+  const offenders = sourceFiles(resolve(root, 'src'))
+    .filter((f) => /from 'zod'|from "zod"/.test(readFileSync(f, 'utf8')))
+    .map(rel);
+  expect(offenders).toEqual([]);
+});
+
+test('CA-9 / A-6: HealthResponse is imported from shared/ by both the Worker and the web app', () => {
+  const importers = sourceFiles(resolve(root, 'src'))
+    .filter((f) =>
+      /import (type )?\{[^}]*HealthResponse[^}]*\} from '[./]*shared\/health'/.test(
+        readFileSync(f, 'utf8'),
+      ),
+    )
+    .map(rel);
+  expect(importers.some((f) => f.startsWith('src/worker/'))).toBe(true);
+  expect(importers.some((f) => f.startsWith('src/web/'))).toBe(true);
+});

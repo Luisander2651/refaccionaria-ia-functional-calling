@@ -43,14 +43,14 @@ src/
     db/                 parameterized D1 access (health.ts now)
     middleware/         security headers (securityHeaders.ts) and errors (errors.ts)
     testing/            createLocalEnv(), the local D1 used by tests
-  web/                  React app, built by Vite (written by spec 001, task T2)
+  web/                  React app, built by Vite
     index.html
     main.tsx, App.tsx   empty home page
     styles/tokens.css   design colors and fonts as CSS variables
     fonts               Baloo 2 and Nunito Sans, self-hosted through @fontsource (decision 015)
 ```
 
-The `scripts/` folder (repo checks such as the bundle and version checks) arrives with task T4 of spec 001.
+`scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions).
 
 What goes where:
 
@@ -97,6 +97,8 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 
 - Local: `bun run dev`, which builds the web app with Vite and starts `wrangler dev` with a local D1.
 - Production: Cloudflare Workers + D1.
+- Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and the agent loop must fit (P-07).
+- Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
 
 Local commands (from the root of the repo, after `bun install`):
 
@@ -106,8 +108,6 @@ Local commands (from the root of the repo, after `bun install`):
 - `bun test`, `bun run typecheck`, `bun run lint`, `bunx biome format .`: the checks described in `README.md`.
 
 Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed; for now the only secret is the model key (`ANTHROPIC_API_KEY`). Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
-- Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and the agent loop must fit (P-07).
-- Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
 
 ## 7. How to document while coding
 

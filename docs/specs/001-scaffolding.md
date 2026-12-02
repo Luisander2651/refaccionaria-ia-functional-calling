@@ -206,9 +206,13 @@ Rama `spec/001-scaffolding` en este equipo (plugin odd 0.2.0). Lo actualizan sol
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 8 | 14,942 | 1,460,761 | 8,667 | 9 | $0.54 |
-| **Total** | claude-opus-5-5 | 8 | 14,942 | 1,460,761 | 8,667 |  | $0.54 |
+| Sesión principal | claude-opus-5-5 | 40 | 63,034 | 8,226,944 | 37,504 | 19 | $2.71 |
+| odd:implementador: T2 web app shell | claude-sonnet-5-5 | 9 | 30,595 | 192,426 | 7,570 | 2 | $0.17 |
+| odd:auxiliar: T3 docs for spec 001 | claude-haiku-5-5 | 19 | 49,896 | 685,628 | 13,034 | 2 | $0.02 |
+| **Total** | claude-opus-5-5 | 40 | 63,034 | 8,226,944 | 37,504 |  | $2.71 |
+| **Total** | claude-sonnet-5-5 | 9 | 30,595 | 192,426 | 7,570 |  | $0.17 |
+| **Total** | claude-haiku-5-5 | 19 | 49,896 | 685,628 | 13,034 |  | $0.02 |
 
-**Costo estimado total:** $0.54 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/001-scaffolding","carril":null,"version":"0.2.0","desde":"2026-12-02T23:11:31.722Z","respuestas":8,"entrada":16,"escrituraCache":14926,"lecturaCache":1460761,"salida":8667,"minutos":9,"costo":0.5401862,"porModelo":{"claude-opus-5-5":{"respuestas":8,"entrada":16,"escrituraCache":14926,"lecturaCache":1460761,"salida":8667}}} -->
+**Costo estimado total:** $2.90 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/001-scaffolding","carril":null,"version":"0.2.0","desde":"2026-12-02T23:11:31.722Z","respuestas":68,"entrada":140,"escrituraCache":143385,"lecturaCache":9104998,"salida":58108,"minutos":19,"costo":2.9015852300000002,"porModelo":{"claude-opus-5-5":{"respuestas":40,"entrada":84,"escrituraCache":62950,"lecturaCache":8226944,"salida":37504},"claude-sonnet-5-5":{"respuestas":9,"entrada":18,"escrituraCache":30577,"lecturaCache":192426,"salida":7570},"claude-haiku-5-5":{"respuestas":19,"entrada":38,"escrituraCache":49858,"lecturaCache":685628,"salida":13034}}} -->
 <!-- /odd-consumo:rama:spec/001-scaffolding -->

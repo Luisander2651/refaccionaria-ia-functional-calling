@@ -41,3 +41,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Agent worktrees (odd delegation)
+.claude/worktrees/
