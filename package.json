@@ -29,5 +29,8 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "db:migrate:local": "wrangler d1 migrations apply DB --local"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

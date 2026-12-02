@@ -166,7 +166,7 @@ S-01 to S-04, S-07 to S-10, S-12 and S-13 don't apply: this spec has no session,
 | CA-6 | `shared/securityHeaders.test.ts` (generated `_headers` equals the constant) |
 | CA-7 | `shared/securityHeaders.test.ts` (CSP directives); browser console checked manually |
 | CA-8 | `src/worker/architecture.test.ts` (no `env.DB` in routes) + health test |
-| CA-9 | `tsc` + `src/worker/architecture.test.ts` |
+| CA-9 | `tsc` + `src/worker/architecture.test.ts` (`HealthResponse` imported by `src/worker/routes/health.ts` and `src/web/api/health.ts`) |
 | CA-10 | `scripts/check-bundle.test.ts` (searches `dist/`) + `.gitignore` check |
 | CA-11 | `scripts/min-versions.test.ts` |
 | CA-12 | `src/web/styles/tokens.test.ts` (variables present, `@font-face` from own origin); focus outline checked manually |
@@ -189,15 +189,36 @@ Approved by Mario Gutierrez, 2026-12-02.
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
+- **Changes from the plan:**
+  - Three tsconfig files (`tsconfig.worker.json`, `tsconfig.web.json` and `tsconfig.node.json`, sharing `tsconfig.base.json`), because Worker types, DOM types and Bun types clash in one config. `bun run typecheck` runs all three, and the profile's Types command now points to it.
+  - The web app gets `src/web/api/health.ts` (`fetchHealth`), so the app really imports `HealthResponse` from `shared/` (CA-9). Nothing calls it yet.
+  - `.gitattributes` forces LF line endings. With `core.autocrlf=true` on Windows, Biome was rewriting every file.
+  - `.claude/worktrees/` goes into `.gitignore`.
+  - `package.json` gets an `overrides` entry for `ws` (see Security).
+- **Tests:** D1 tests use `createLocalEnv()`, which wraps wrangler's `getPlatformProxy` in `bun test`, with an in-memory D1 and the migrations applied. 53 tests pass. `bun run typecheck` and `bunx biome check .` pass too.
+- **Manual checks with `bunx wrangler dev`** (`curl`):
+  - `/api/health` → 200 `{status:"ok",db:"ok"}`;
+  - `/api/nope` → 404 JSON;
+  - `/` and `/marcas/abc` → the app's `index.html`;
+  - all four carry the security headers, and `/_headers` isn't served.
+- **Left untested (manual):** the browser console with no CSP violation (CA-7) and the focus outline (CA-12). The Chrome extension wasn't connected, so Mario checks them with `bun run dev`.
+- **Architecture:** respects A-1 and A-6; A-2 to A-5 don't apply yet. `arquitectura.md` §1, §2 and §5 are updated: folders confirmed and Google Fonts removed.
+- **P-07:** the Worker bundle is 832 KiB (136 KiB gzip), mostly zod, well under the 3 MiB free limit. The frontend JS is 219 KiB.
+- **Security (`/odd:seguridad`):**
+  - Found a **high** advisory: `ws` 8.21.0 (GHSA-37g9-w4hg-h9qr), pulled in by wrangler → miniflare. It only affects local dev and tests. Fixed with `overrides: { ws: "^8.23.0" }`, and `bun audit` is now clean.
+  - Found a **medium**: there is no `Strict-Transport-Security` header. It was added to Pending in `seguridad.md` for spec 016, which sets the domain.
+  - S-05, S-06, S-11 and S-14 were checked without findings. Semgrep, gitleaks and OSV-Scanner don't run yet (spec 015).
+- **Agents:**
+  - T2 (`odd:implementador`): built the web app shell. It reported that `tsconfig.web.json` type-checked `shared/` tests (a T1 bug), and that was fixed in T4.
+  - T3 (`odd:auxiliar`): wrote the docs. Its §6 of `guia-tecnica.md` split a bullet list in two; fixed when merging. It signed its commit with its own model (Haiku 5.5) instead of the trailer in the brief, which is correct.
 
 ### Consumption
 
 <!-- The table is written automatically by odd's hooks at the end of each answer on the spec branch (tokens per model and per who, active minutes and, since .claude/odd-precios.json exists, estimated cost). If work was done on another computer, that computer's table is added at merge time. Below, by hand: -->
 
-- **Parallel tasks:** which ones, and how long the longest took against the sum of all (or "not delegated").
-- **Main-session corrections to delegated work:** how many and which.
-- **Rework rounds:** how many times something was sent back to an agent.
+- **Parallel tasks:** T2 and T3 in parallel, in separate worktrees: T2 took 2.4 min and T3 1.8 min, against 4.2 min for the two in sequence.
+- **Main-session corrections to delegated work:** 2. The list split in `guia-tecnica.md` §6 (T3) and the "arrives with T4" note (T3). T2 needed none; the tsconfig fix was a T1 bug it reported.
+- **Rework rounds:** 0.
 
 ### Consumo
 
