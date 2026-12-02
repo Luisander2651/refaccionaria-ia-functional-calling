@@ -22,7 +22,6 @@ flowchart LR
   end
   worker --> d1
   worker -->|AI SDK, tools| anthropic[(Anthropic API<br/>Haiku 5.5 / Sonnet 5.5)]
-  browser[Browser] -.->|fonts| gfonts[(Google Fonts)]
   gh[GitHub Actions] -->|migrations + deploy on tag| cf
 ```
 
@@ -155,7 +154,6 @@ sequenceDiagram
 | Cloudflare D1 | All data | Worker binding | — (binding) | Free plan quotas (check D1 docs) | API returns a generic error; no partial writes (batches) |
 | Cloudflare Workers | Runtime and static assets | `wrangler` | Cloudflare API token and account id (GitHub secrets, for deploy) | 10 ms CPU, 50 subrequests, 100,000 requests/day, 128 MB (P-07) | Site down; roll back with `wrangler rollback` |
 | GitHub Actions | CI (Semgrep, gitleaks, OSV-Scanner, tests, types) and release | Workflows | Deploy secrets | Free minutes for private repos | PR can't merge / release doesn't run |
-| Google Fonts | Baloo 2 and Nunito Sans (design) | `<link>` from the browser | — | — | Fallback to system fonts; CSP must allow `fonts.googleapis.com` and `fonts.gstatic.com` (or the fonts are self-hosted — to decide in spec 001) |
 
 ## 6. Deployment
 
