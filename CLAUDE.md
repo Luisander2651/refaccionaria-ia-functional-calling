@@ -19,12 +19,12 @@ Public web catalog of spare parts for tortilla machines, with an admin panel and
 
 The project profile is in `.claude/odd.md`. Every change goes through `/odd:cambio`, which classifies it:
 
-| Lane | What goes in                                             | How                                        |
-| ---- | -------------------------------------------------------- | ------------------------------------------ |
-| XS   | Text, formatting, documentation                          | Directly; one line in `progreso.md`        |
-| S    | Bug against a written rule, small and not high risk      | Fix card in `docs/fixes/` (`/odd:fix`)     |
-| M    | Small feature or bounded rule change                     | Mini-spec in `docs/specs/` (`/odd:spec`)   |
-| L    | Large feature or high-risk feature                       | Full spec (`/odd:spec`)                    |
+| Lane | What goes in                                        | How                                      |
+| ---- | --------------------------------------------------- | ---------------------------------------- |
+| XS   | Text, formatting, documentation                     | Directly; one line in `progreso.md`      |
+| S    | Bug against a written rule, small and not high risk | Fix card in `docs/fixes/` (`/odd:fix`)   |
+| M    | Small feature or bounded rule change                | Mini-spec in `docs/specs/` (`/odd:spec`) |
+| L    | Large feature or high-risk feature                  | Full spec (`/odd:spec`)                  |
 
 - **A spec (M or L) is not coded until it is approved.**
 - Before the PR of a spec, or of a fix that touches high risk, run `/odd:seguridad`. A critical or high finding blocks the PR.

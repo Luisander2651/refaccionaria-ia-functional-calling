@@ -1,6 +1,6 @@
 # Spec 001 — Scaffolding
 
-- **Status:** Approved
+- **Status:** In progress
 - **Size:** L
 - **Branch:** `spec/001-scaffolding`
 - **Depends on:** none
@@ -174,7 +174,14 @@ S-01 to S-04, S-07 to S-10, S-12 and S-13 don't apply: this spec has no session,
 
 ## Task plan
 
-<!-- Filled when implementation starts. -->
+Approved by Mario Gutierrez, 2026-12-02.
+
+| Task | Files | Criteria | Risk | Done by | Depends on |
+| ---- | ----- | -------- | ---- | ------- | ---------- |
+| T1 | Dependencies, `wrangler.jsonc`, `tsconfig*`, `biome.json`, `.gitignore`, `.dev.vars.example`, `shared/`, `src/worker/` (app, middleware, health route/service/db), `migrations/0001_init.sql`, `_headers` generation in `vite.config.ts` | CA-1 to CA-9, CA-10 (config) | High | Main session | — |
+| T2 | `src/web/` (index.html, main.tsx, App.tsx, styles/tokens.css, fonts) and `tokens.test.ts` | CA-12 | Medium | `odd:implementador` (worktree) | T1 |
+| T3 | `guia-tecnica.md` §2 and §5, `arquitectura.md` §2, `README.md`, `.claude/odd.md` | — | Low | `odd:auxiliar` (worktree, parallel to T2) | T1 |
+| T4 | `src/worker/architecture.test.ts`, `scripts/min-versions.test.ts`, `scripts/check-bundle.test.ts`, Biome over the repo, final review | CA-9 to CA-11, CA-13 | High | Main session | T1, T2 |
 
 ## Open questions that affect it
 
@@ -191,3 +198,17 @@ S-01 to S-04, S-07 to S-10, S-12 and S-13 don't apply: this spec has no session,
 - **Parallel tasks:** which ones, and how long the longest took against the sum of all (or "not delegated").
 - **Main-session corrections to delegated work:** how many and which.
 - **Rework rounds:** how many times something was sent back to an agent.
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/001-scaffolding -->
+Rama `spec/001-scaffolding` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 8 | 14,942 | 1,460,761 | 8,667 | 9 | $0.54 |
+| **Total** | claude-opus-5-5 | 8 | 14,942 | 1,460,761 | 8,667 |  | $0.54 |
+
+**Costo estimado total:** $0.54 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/001-scaffolding","carril":null,"version":"0.2.0","desde":"2026-12-02T23:11:31.722Z","respuestas":8,"entrada":16,"escrituraCache":14926,"lecturaCache":1460761,"salida":8667,"minutos":9,"costo":0.5401862,"porModelo":{"claude-opus-5-5":{"respuestas":8,"entrada":16,"escrituraCache":14926,"lecturaCache":1460761,"salida":8667}}} -->
+<!-- /odd-consumo:rama:spec/001-scaffolding -->
