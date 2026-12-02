@@ -1,0 +1,49 @@
+:root {
+  --color-bg: #fffaeb;
+  --color-text: #1b1b1b;
+  --color-text-secondary: #5c5346;
+  --color-text-muted: #8a7f6a;
+  --color-border: #eadfc0;
+  --color-surface: #ffffff;
+  --color-brand-yellow: #f6d10f;
+  --color-brand-yellow-soft: #fff4bf;
+  --color-brand-red: #c8102e;
+  --color-brand-red-soft: #fde8eb;
+  --color-success: #2e7d32;
+  --color-success-soft: #e7f3e7;
+  --color-warning: #d99a2b;
+  --color-warning-text: #7a4e00;
+  --color-warning-soft: #fcefd2;
+  --color-link: #1f5fad;
+  --color-link-hover: #16467f;
+  --color-link-soft: #e6eef9;
+  --focus-outline: 3px solid #1b1b1b;
+  --font-title: "Baloo 2", system-ui, sans-serif;
+  --font-text: "Nunito Sans", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-text);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+}
+
+a {
+  color: var(--color-link);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}

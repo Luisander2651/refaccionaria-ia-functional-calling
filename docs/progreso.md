@@ -16,6 +16,23 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-02 — Spec 001 scaffolding implemented (branch `spec/001-scaffolding`)
+
+- **Done:**
+  - Spec 001 approved by Mario. Decision 015: the fonts are self-hosted. Decision 016: Biome.
+  - Implemented in four tasks: T1 and T4 by the main session, T2 by `odd:implementador` and T3 by `odd:auxiliar`, the last two in parallel.
+  - Worker with Hono: `GET /api/health` on local D1, a generic 404 and 500, and security headers defined once for the API and for the static files (`_headers`).
+  - React app with design tokens and self-hosted fonts.
+  - Three tsconfig files, Biome, `.gitattributes` with LF line endings, and the docs (`guia-tecnica.md` §2, §5 and §6; `arquitectura.md`; `README.md`; profile).
+- **Tests:** 53 pass. `bun run typecheck` and `bunx biome check .` pass.
+- **Security:** `/odd:seguridad` found:
+  - a high advisory, fixed with an `overrides` for `ws`;
+  - a medium (HSTS), added to Pending for spec 016.
+
+**Untested:** the CSP console check in the browser (CA-7) and the focus outline (CA-12). Mario checks them by hand with `bun run dev`.
+
+**Next:** Mario reviews the PR and the two manual checks; merging it closes 001 (Done). Then spec 015 (CI).
+
 ## 2026-12-02 — Consumption measurement (branch `docs/odd-consumo`)
 
 - **Done:** `/odd:init adoptar` with odd 0.2.0. Decision 014: the plugin's hooks record tokens, minutes and estimated USD cost per odd command (`docs/consumo.md`) and per spec or fix branch ("Consumption" section, added to the spec and fix templates). New "Consumption" section in `.claude/odd.md` and `.claude/odd-precios.json` with prices checked on the official Anthropic pricing page today.

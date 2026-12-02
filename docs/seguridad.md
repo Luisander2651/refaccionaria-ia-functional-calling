@@ -130,3 +130,4 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
 | No automatic scanners yet: Semgrep (code), gitleaks (secrets), OSV-Scanner (dependencies) and Dependabot chosen (decision 008) | Low | S-05, S-06, S-11 | Spec 015 |
+| `Strict-Transport-Security` header missing (found in the spec 001 review, 2026-12-02); not needed on `*.workers.dev`, which forces HTTPS | Medium | S-05 | Spec 016 (domain and environments) |

@@ -14,7 +14,54 @@ How the system is built in general. Specs cite its sections.
 
 ## 2. Code structure
 
-<!-- Defined in the scaffolding spec. Proposal: src/worker (Hono routes, agent, db), src/web (React), shared/ (zod contracts), migrations/ (D1). Components, layers and their dependency rules are in docs/arquitectura.md; here only how they look in the folder tree. -->
+Components, layers and their dependency rules are in `docs/arquitectura.md`; this section only shows how they look in the folder tree (decided in spec 001).
+
+```text
+wrangler.jsonc          Worker entry, D1 binding DB, static assets from dist/
+package.json            scripts: dev, build, test, typecheck, lint, format, db:migrate:local
+vite.config.ts          builds src/web into dist/ and writes dist/_headers
+biome.json              lint and format (decision 016)
+tsconfig.json           only references the three tsconfig files below
+tsconfig.base.json      strict options shared by all three
+tsconfig.worker.json    Worker code: Cloudflare Worker types and Bun types, no DOM
+tsconfig.web.json       React app: DOM and Vite client types, no Node or Bun types
+tsconfig.node.json      tooling (vite.config.ts and web tests): Bun types, no DOM
+.dev.vars.example       names of the local secrets; copied to .dev.vars (never committed)
+shared/                 zod contracts and shared constants, imported by Worker and web app
+  errors.ts             generic API error body
+  health.ts             HealthResponse
+  securityHeaders.ts    security headers, defined once (see below)
+migrations/             D1 migrations, applied in file-name order
+  0001_init.sql         empty on purpose; tables start in 0002
+src/
+  worker/               the Cloudflare Worker (Hono)
+    index.ts            Worker entry: exports the app built by createApp()
+    app.ts              createApp(): middleware, routes, 404 and error handlers
+    env.ts              Env type: the bindings from wrangler.jsonc (DB)
+    routes/             one file per route group (health.ts now)
+    services/           use cases (health.ts now)
+    db/                 parameterized D1 access (health.ts now)
+    middleware/         security headers (securityHeaders.ts) and errors (errors.ts)
+    testing/            createLocalEnv(), the local D1 used by tests
+  web/                  React app, built by Vite
+    index.html
+    main.tsx, App.tsx   empty home page
+    styles/tokens.css   design colors and fonts as CSS variables
+    fonts               Baloo 2 and Nunito Sans, self-hosted through @fontsource (decision 015)
+```
+
+`scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions).
+
+What goes where:
+
+- **Routes** (`routes/`) receive and answer HTTP. They validate input with zod, call a service and return a contract from `shared/`. They never query D1 (A-1; `docs/arquitectura.md` §3). A test checks it.
+- **Services** (`services/`) hold the use cases. They call `db/` and, later, the price rules and the agent.
+- **Data access** (`db/`) is the only place that runs SQL, always with `prepare(...).bind(...)` (S-06).
+- **Middleware** (`middleware/`) applies to every request: the security headers, and the generic JSON 404 and 500 responses (S-11).
+- **Contracts** (`shared/`) are the zod schemas that both the Worker and the web app import. No copy of a type lives anywhere else (A-6).
+- **Security headers** are defined once, in `shared/securityHeaders.ts`. The Worker middleware applies them to every `/api/*` response. The build (`vite.config.ts`) writes the same constant to `dist/_headers`, so static files get them too (CA-6).
+- **Routing:** `wrangler.jsonc` sets `run_worker_first` to `/api/*`. Only API requests start the Worker; static files and the single-page-app fallback (unknown paths return `index.html`, so deep links work) are served by Cloudflare. Static files therefore don't count against the Worker's request quota.
+- **Three tsconfig files** because the code runs in three places with different globals: the Worker (Cloudflare types, no DOM), the browser app (DOM, no Node), and the tooling (Bun and Node, no DOM). `tsconfig.base.json` holds the options they share. `bun run typecheck` checks all three.
 
 ## 3. Technical rules
 
@@ -40,14 +87,27 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 
 ## 5. Tests
 
-<!-- `bun test`. Where tests live and how D1 is tested locally: defined in the scaffolding spec. -->
+- Run all tests with `bun test` (or `bun run test`).
+- Tests sit next to the code they check, as `*.test.ts` (for example `src/worker/routes/health.test.ts` next to `health.ts`).
+- Worker routes are tested without starting a server: Hono's `app.request(path, init, env)` builds the request, runs the app and returns the `Response`. Pass the bindings as the third argument.
+- Tests that need D1 use `createLocalEnv()` from `src/worker/testing/localEnv.ts`. It starts wrangler's `getPlatformProxy` with an in-memory D1, applies every file in `migrations/` in order and returns `env` and `dispose()`. Call `dispose()` when the tests of that file finish, for example in `afterAll`.
+- Each spec has a test table (see "Tests" in the spec) that maps every acceptance criterion to a test file. Whatever can't run automatically is listed there as a manual check: for example, the CSP violations in the browser console, or the single-page-app fallback with `wrangler dev`, where Cloudflare serves the static files and Hono doesn't see them.
 
 ## 6. Environments and limits
 
-- Local: `bunx wrangler dev` with local D1.
+- Local: `bun run dev`, which builds the web app with Vite and starts `wrangler dev` with a local D1.
 - Production: Cloudflare Workers + D1.
 - Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and the agent loop must fit (P-07).
 - Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
+
+Local commands (from the root of the repo, after `bun install`):
+
+- `bun run dev`: builds the web app, then starts `wrangler dev` (the Worker, the static files and a local D1). Open the URL that wrangler prints.
+- `bun run db:migrate:local`: applies the migrations in `migrations/` to the local D1. Run it once after cloning, and again after pulling a new migration.
+- `bun run build`: builds only the web app into `dist/` (and `dist/_headers`).
+- `bun test`, `bun run typecheck`, `bun run lint`, `bunx biome format .`: the checks described in `README.md`.
+
+Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed; for now the only secret is the model key (`ANTHROPIC_API_KEY`). Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
 
 ## 7. How to document while coding
 

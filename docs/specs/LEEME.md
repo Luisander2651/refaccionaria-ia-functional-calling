@@ -40,7 +40,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| 001 | Scaffolding: Worker with Hono, React + Vite, local D1, `bun test`, shared zod and security headers | L | To write | — | P-07 | Defines `guia-tecnica.md` §2 and §5 |
+| [001](001-scaffolding.md) | Scaffolding: Worker with Hono, React + Vite, local D1, `bun test`, shared zod and security headers | L | In progress | — | P-07 | Defines `guia-tecnica.md` §2 and §5 |
 | 015 | CI: quality and security on every PR (tests, types, Semgrep, gitleaks, OSV-Scanner, Dependabot) | M | To write | 001 | — | Fills "Automatic security" in the profile and the tools table in `seguridad.md`; decisions 007 and 008 |
 | 016 | Release: Action by tag (D1 migrations + `wrangler deploy`), environments, deploy secrets and `deploy.md` steps | L | To write | 001, 015 | P-07 | High risk: secrets and remote database; decision 007 |
 | 002 | Admin login and sessions | L | To write | 001 | P-02, P-03, P-04, P-07 | `funcionamiento.md` §3; S-01 to S-04 |

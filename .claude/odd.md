@@ -18,11 +18,11 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 ## Commands (Comandos)
 
 - **Tests:** `bun test`
-- **Lint:** — (no linter chosen yet)
-- **Format (check):** — (no formatter chosen yet)
-- **Types:** `bunx tsc --noEmit`
+- **Lint:** `bunx biome lint .` (decision 016)
+- **Format (check):** `bunx biome format .` (fix: `bunx biome format --write .`)
+- **Types:** `bun run typecheck`
 - **Automatic security:** none yet — spec 015 adds Semgrep, gitleaks, OSV-Scanner and Dependabot (decision 008)
-- **Run locally:** `bunx wrangler dev`
+- **Run locally:** `bun run dev` (build + `wrangler dev`)
 
 ## Documents (Documentos)
 
@@ -42,15 +42,15 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 - **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
 - **Copy from:** 2026-11-29
 - **How to view it:** the Claude Design link (local `.dc.html` files need the Claude Design runtime, not exported; read them as markup)
-- **Colors and font (Colores y fuente):** fonts Baloo 2 (600–800, titles and logo) and Nunito Sans (400–800, text), from Google Fonts. Colors: background `#FFFAEB`, text `#1B1B1B`, secondary text `#5C5346` / `#8A7F6A`, borders `#EADFC0`, surface `#FFFFFF`, brand yellow `#F6D10F` (header) and `#FFF4BF`, brand red `#C8102E` (logo, header border, errors) and `#FDE8EB`, green `#2E7D32` / `#E7F3E7` (success, high match), amber `#D99A2B` / `#7A4E00` / `#FCEFD2` (doubtful, warnings), links `#1F5FAD` (hover `#16467F`) and `#E6EEF9`. Focus: 3 px `#1B1B1B` outline.
+- **Colors and font (Colores y fuente):** fonts Baloo 2 (600–800, titles and logo) and Nunito Sans (400–800, text), self-hosted as static assets (decision 015; not loaded from Google Fonts). Colors: background `#FFFAEB`, text `#1B1B1B`, secondary text `#5C5346` / `#8A7F6A`, borders `#EADFC0`, surface `#FFFFFF`, brand yellow `#F6D10F` (header) and `#FFF4BF`, brand red `#C8102E` (logo, header border, errors) and `#FDE8EB`, green `#2E7D32` / `#E7F3E7` (success, high match), amber `#D99A2B` / `#7A4E00` / `#FCEFD2` (doubtful, warnings), links `#1F5FAD` (hover `#16467F`) and `#E6EEF9`. Focus: 3 px `#1B1B1B` outline.
 - **What wins:** if the design and `docs/decisiones.md` disagree, the decision wins. Departing from the design is recorded as a "design change" in `docs/decisiones.md`.
 - **What the design simplifies and is not copied:** sample data (parts, prices, counts, "Andrea Prueba", "Distribuidora Prueba"), lists filled in the browser, image placeholders, a finished agent conversation. Departures already decided (machines, system/type/price filters, single sell price) are listed in `diseno/LEEME.md`.
 
 ## Risk (Riesgo)
 
 - **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); note photo uploads; audit log; secrets (model API key).
-- **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React) — not created yet
-- **Migrations:** `migrations/` (D1 migrations with wrangler) — not created yet
+- **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React)
+- **Migrations:** `migrations/` (D1 migrations with wrangler)
 - **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
 - **Technical rules that are never broken:** see "Technical rules" in `CLAUDE.md` and `docs/guia-tecnica.md` §3.
 

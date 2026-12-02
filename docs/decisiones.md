@@ -206,3 +206,23 @@ Decided by: Mario Gutierrez.
 - **Discarded alternatives:** tokens and minutes only, without cost.
 - **What changes:** decision 001 (new plugin version). New "Consumption" section in `.claude/odd.md`; "Consumption" section at the end of both spec templates and of the fix template; new `.claude/odd-precios.json`. When Anthropic changes its prices, that file is updated with the new date. The cost is an estimate at API prices and only counts sessions on the computer where the work was done.
 - **For non-programmers:** each spec will now say how much model usage it took and roughly how much it cost.
+
+## 015 — Design fonts are self-hosted (2026-12-02)
+
+Decided by: Mario Gutierrez (approving spec 001).
+
+- **What was decided:** Baloo 2 and Nunito Sans are installed as npm packages (`@fontsource/…`) and served from the Worker's static assets, not loaded from Google Fonts. The CSP allows only `'self'` for fonts and styles.
+- **Why:** a strict CSP with no third-party origins, no visitor IPs sent to Google, one less external service, and it stays at zero cost.
+- **Discarded alternatives:** `<link>` to Google Fonts (CSP must allow two Google domains; depends on an outside service).
+- **What changes:** profile "Colors and font"; `arquitectura.md` §1 and §5 (Google Fonts removed). It is a technical departure from how the design loads the fonts, not from how the screens look.
+- **For non-programmers:** the site looks the same; the fonts come from our own server.
+
+## 016 — Biome for lint and format (2026-12-02)
+
+Decided by: Mario Gutierrez (approving spec 001).
+
+- **What was decided:** Biome is the project's linter and formatter, configured in spec 001 so all code starts formatted; spec 015 runs it in CI.
+- **Why:** one fast tool for both jobs, with little configuration.
+- **Discarded alternatives:** ESLint + Prettier (two tools, more configuration); leaving the choice to spec 015 (code written before it would need a mass reformat).
+- **What changes:** profile commands (Lint and Format); spec 001 gains CA-13.
+- **For non-programmers:** nothing visible; the code follows one consistent style.
