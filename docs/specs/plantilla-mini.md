@@ -34,3 +34,7 @@
 ## Implementation notes
 
 <!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+
+### Consumption
+
+<!-- Written automatically by odd's hooks on the spec branch. -->

@@ -48,3 +48,7 @@
 ## Fix notes
 
 <!-- When done: what changed from the proposal and what was left untested. -->
+
+### Consumption
+
+<!-- Written automatically by odd's hooks on the fix branch. On a card it is added at the end. -->

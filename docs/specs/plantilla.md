@@ -84,3 +84,11 @@
 ## Implementation notes
 
 <!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
+
+### Consumption
+
+<!-- The table is written automatically by odd's hooks at the end of each answer on the spec branch (tokens per model and per who, active minutes and, since .claude/odd-precios.json exists, estimated cost). If work was done on another computer, that computer's table is added at merge time. Below, by hand: -->
+
+- **Parallel tasks:** which ones, and how long the longest took against the sum of all (or "not delegated").
+- **Main-session corrections to delegated work:** how many and which.
+- **Rework rounds:** how many times something was sent back to an agent.
