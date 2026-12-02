@@ -20,9 +20,9 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 - **Tests:** `bun test`
 - **Lint:** `bunx biome lint .` (decision 016)
 - **Format (check):** `bunx biome format .` (fix: `bunx biome format --write .`)
-- **Types:** `bunx tsc --noEmit`
+- **Types:** `bun run typecheck`
 - **Automatic security:** none yet — spec 015 adds Semgrep, gitleaks, OSV-Scanner and Dependabot (decision 008)
-- **Run locally:** `bunx wrangler dev`
+- **Run locally:** `bun run dev` (build + `wrangler dev`)
 
 ## Documents (Documentos)
 
@@ -49,8 +49,8 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 ## Risk (Riesgo)
 
 - **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); note photo uploads; audit log; secrets (model API key).
-- **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React) — not created yet
-- **Migrations:** `migrations/` (D1 migrations with wrangler) — not created yet
+- **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React)
+- **Migrations:** `migrations/` (D1 migrations with wrangler)
 - **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
 - **Technical rules that are never broken:** see "Technical rules" in `CLAUDE.md` and `docs/guia-tecnica.md` §3.
 

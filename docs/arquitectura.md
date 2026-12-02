@@ -6,7 +6,7 @@ How Refacciones Tortilleras is split into pieces, what each one does, what may u
 - Specs cite its sections (`arquitectura.md §3`) and say in "Architecture" which components they touch. A change that breaks a dependency rule (§3) is not made without a decision.
 - Diagrams are in Mermaid, so they render on GitHub and are edited as text.
 
-> Written before any code exists (2026-11-29), from decisions 002–012. Folder names are **to be confirmed** in spec 001.
+> Written before any code exists (2026-11-29), from decisions 002–012. The folder names were confirmed in spec 001 (2026-12-02).
 
 ## 1. Overview
 
@@ -27,12 +27,12 @@ flowchart LR
 
 ## 2. Components
 
-| Component | What it does | Where it lives (to be confirmed) | Data it owns | `funcionamiento.md` modules |
-| --------- | ------------ | -------------------------------- | ------------ | --------------------------- |
+| Component | What it does | Where it lives | Data it owns | `funcionamiento.md` modules |
+| --------- | ------------ | -------------- | ------------ | --------------------------- |
 | Web app (React + Vite) | Public catalog, product page, login, admin panel, agent chat, review tables, audit log screen | `src/web/` → built static assets | None (only UI state) | §3–§6 |
-| API routes (Hono) | HTTP endpoints: public (GET only), auth, admin, agent; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` | None | §3–§6 |
+| API routes (Hono) | HTTP endpoints: public (GET only), auth, admin, agent; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (headers, errors) | None | §3–§6 |
 | Services | Use cases: sessions, brands, parts, proposals, confirmation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
-| Price rules | Pure functions: sell price from buy + margin (rounded up to $5) and margin from buy + sell (decisions 011, 012) | `shared/` or `src/worker/rules/` | None | §5, §6 |
+| Price rules | Pure functions: sell price from buy + margin (rounded up to $5) and margin from buy + sell (decisions 011, 012) | `shared/` or `src/worker/rules/` (decided in spec 006) | None | §5, §6 |
 | Agent | Reads the note photo, runs the model with the tools `buscar_producto`, `calcular_precio_venta`, `proponer_actualizacion`, `proponer_alta`; retry on the stronger model | `src/worker/agent/` | None (writes only proposals, through services) | §6 |
 | Data access | Parameterized D1 queries and batches | `src/worker/db/` | admins, sessions, login attempts, brands, parts, price proposals, new-product proposals, audit log | all |
 | Contracts | zod schemas shared by the Worker and the web app; public schemas separate from admin ones | `shared/` | None | all |
