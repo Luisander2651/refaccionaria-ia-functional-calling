@@ -16,6 +16,24 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-02 — Spec 015 CI implemented (branch `spec/015-ci`)
+
+- **Done:**
+  - Spec 001 closed: Done, merged in PR #5.
+  - Spec 015 approved by Mario, who kept decision 008 even though the repo is public (a note was added to 008).
+  - New `.github/workflows/ci.yml` with the jobs `quality`, `semgrep`, `gitleaks` and `osv-scanner`.
+  - New `.github/dependabot.yml` for bun and github-actions.
+  - `scripts/osv-gate.ts` and the workflow tests.
+  - Profile and `seguridad.md` (tools table) updated.
+- **Tests:** 68 pass. The first CI run is all green with 0 findings. The throwaway PR #7 confirmed that a format error turns `quality` red.
+- **Security:** no findings. The known limit (the gate and the tests come from the same PR) is written down in the spec.
+
+**Untested:** gitleaks with a fake key (to keep a key-shaped value out of a public repo). Dependabot appears after the merge.
+
+**Next:**
+- Mario merges PR #6 and turns on branch protection with the four checks.
+- Then spec 016 (Release).
+
 ## 2026-12-02 — Spec 001 scaffolding implemented (branch `spec/001-scaffolding`)
 
 - **Done:**
