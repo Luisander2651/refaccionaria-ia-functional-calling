@@ -42,7 +42,7 @@ flowchart LR
 | Data access | Parameterized D1 queries and batches | `src/worker/db/` | admins, sessions, login attempts, brands, parts (with `active`), proposal batches, proposals (price change, new product, deactivation), audit log | all |
 | Contracts | zod schemas shared by the Worker and the web app; public schemas separate from admin ones | `shared/` | None | all |
 | D1 database | Storage; schema by migrations | `migrations/` | All of the above | all |
-| CI / Release workflows | Checks on every PR (decision 008); migrations + deploy on tag (decision 007) | `.github/workflows/` | Deploy secrets (GitHub) | — |
+| CI / Release workflows | Checks on every PR (decision 008); on a tag, after approval: restore point, migrations, deploy and health check (decisions 007, 021) | `.github/workflows/` (`ci.yml`, `release.yml`), `scripts/health-check.ts` | Deploy secrets (GitHub environment `production`) | — |
 
 ## 3. Layers and dependency rules
 
@@ -158,16 +158,26 @@ sequenceDiagram
 
 ### 4.5 Release (decision 007; `docs/deploy.md`)
 
+Spec 016, decision 021. Workflow `.github/workflows/release.yml`.
+
 ```mermaid
 sequenceDiagram
   participant Dev as Mario
   participant G as GitHub
   participant W as Release workflow
   participant C as Cloudflare
-  Dev->>G: push tag vX.Y.Z
+  Dev->>G: push tag vX.Y.Z (only admins: tag ruleset)
   G->>W: trigger
+  W->>W: checks job: tag on main? install, types, Biome, tests, build
+  W->>Dev: deploy job waits (environment "production")
+  Dev->>W: approve
+  W->>C: d1 time-travel info (bookmark → run summary)
   W->>C: d1 migrations apply --remote
-  W->>C: wrangler deploy
+  W->>C: wrangler deploy --tag vX.Y.Z
+  W->>C: GET /api/health (status, body, security headers)
+  alt any step fails
+    W->>G: summary with rollback and restore commands
+  end
 ```
 
 ## 5. Integrations
@@ -179,15 +189,15 @@ sequenceDiagram
 | Cloudflare KV | OAuth grants and tokens (hashed) | Worker binding | — (binding) | Free plan: 1,000 writes/day (to confirm, P-14) | Claude Desktop can't connect; the panel keeps working |
 | Cloudflare D1 | All data | Worker binding | — (binding) | Free plan quotas (check D1 docs) | API returns a generic error; no partial writes (batches) |
 | Cloudflare Workers | Runtime and static assets | `wrangler` | Cloudflare API token and account id (GitHub secrets, for deploy) | 10 ms CPU, 50 subrequests, 100,000 requests/day, 128 MB (P-07) | Site down; roll back with `wrangler rollback` |
-| GitHub Actions | CI (Semgrep, gitleaks, OSV-Scanner, tests, types) and release | Workflows | Deploy secrets | Free minutes for private repos | PR can't merge / release doesn't run |
+| GitHub Actions | CI (Semgrep, gitleaks, OSV-Scanner, tests, types) and release | Workflows | Cloudflare API token and account id, only in the environment `production` | Free minutes for private repos | PR can't merge / release doesn't run |
 
 ## 6. Deployment
 
 | Environment | Worker + assets + `/mcp` | Database | MCP client |
 | ----------- | ------------------------ | -------- | ---------- |
 | Local | `bunx wrangler dev` | Local D1 (and local KV) | MCP Inspector or Claude Desktop against the local URL (steps in `docs/mcp-instalacion.md`) |
-| Staging | — (none yet; spec 016) | — | — |
-| Production | Cloudflare Workers, deployed by the release workflow on tag | D1 remote, KV | The admin's Claude Desktop |
+| Staging | — (none: decision 021) | — | — |
+| Production | Cloudflare Workers on `refacciones-tortilleras.<account>.workers.dev`, deployed by the release workflow on tag after Mario's approval | D1 remote `refacciones` (Time Travel, 7 days), KV | The admin's Claude Desktop |
 
 Steps: `docs/deploy.md`.
 
@@ -205,3 +215,4 @@ Steps: `docs/deploy.md`.
 - 018 — Proposal types, batches and superseding.
 - 019 — Deactivating instead of deleting parts.
 - 020 — MCP access by OAuth with the admin login; proposal limits.
+- 021 — Release: Time Travel restore point, approval in GitHub, no staging, workers.dev with HSTS.

@@ -51,7 +51,7 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 - **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; MCP tools (prompt injection through Claude Desktop; they only read or create proposals); MCP OAuth (tokens, authorization flow); proposal approval and rejection; audit log; secrets (OAuth signing secret, deploy credentials).
 - **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React)
 - **Migrations:** `migrations/` (D1 migrations with wrangler)
-- **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
+- **Remote database (Base remota):** Cloudflare D1 production `refacciones`. Restore point before touching it: `bunx wrangler d1 time-travel info refacciones` (the release workflow records it in the run summary; restore with `bunx wrangler d1 time-travel restore refacciones --bookmark=<bookmark>`, with Mario's approval; 7 days on the free plan — decision 021). Never export it to a file in the public repo or as a workflow artifact.
 - **Technical rules that are never broken:** see "Technical rules" in `CLAUDE.md` and `docs/guia-tecnica.md` §3.
 
 ## Lanes (Carriles)
@@ -77,7 +77,7 @@ Limits to classify a change (`/odd:cambio`). Adjusted with use.
 - **Prefixes:** `spec/`, `fix/`, `cambio/`, `publicar/`, `docs/`
 - **Versions:** semver, notes in `docs/versiones.md`.
 - **What breaks compatibility (Qué rompe la compatibilidad)** (forces MAJOR, or MINOR in `0.x`): a D1 migration that is not backward compatible; removing or renaming a public catalog route or a field it returns; a change that invalidates existing admin sessions or pending proposals.
-- **Publication (Publicación):** Action por tag — pushing the tag `vX.Y.Z` triggers the GitHub workflow that applies D1 migrations and deploys the Worker. Never deployed to production from a local machine (spec 016 builds it; decision 007).
+- **Publication (Publicación):** Action por tag — pushing the tag `vX.Y.Z` triggers `.github/workflows/release.yml`: checks, Mario's approval in the environment `production`, restore point, D1 migrations, deploy and health check. Never deployed to production from a local machine (decisions 007 and 021; spec 016).
 - **Procedure (Procedimiento):** `docs/deploy.md`.
 
 ## Consumption (Consumo)
@@ -115,4 +115,4 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 
 ### publicar
 
-- Before the first release: create the production D1 database (and the KV namespace if spec 017 uses one), set the OAuth secret if spec 017 needs one (`bunx wrangler secret put …`), and create the admin user from the console. There is no model API key (decision 017).
+- Before the first release: follow "One-time setup" in `docs/deploy.md` (D1 database id in `wrangler.jsonc`, API token, environment `production` with its secrets and reviewer, tag ruleset, `PRODUCTION_URL` variable). Later: the KV namespace and the OAuth secret if spec 017 needs them, and the admin user from the console (spec 002). There is no model API key (decision 017).

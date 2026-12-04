@@ -7,8 +7,8 @@ How Refacciones Tortilleras is released. The `odd:publicar` skill follows this d
 | Environment | Where | When it is released |
 | ----------- | ----- | ------------------- |
 | Local       | `bunx wrangler dev` with local D1 | Always |
-| Staging     | — (none yet) | — |
-| Production  | Cloudflare Workers + D1 | Only with `/odd:publicar` |
+| Staging     | — (none: decision 021) | — |
+| Production  | Cloudflare Workers (`workers.dev`) + D1 `refacciones` | Only with `/odd:publicar`: tag `vX.Y.Z` → release workflow, approved by Mario |
 
 ## Versions (semver)
 
@@ -26,7 +26,7 @@ Each production release has a version `MAJOR.MINOR.PATCH` and a tag `vMAJOR.MINO
 ## Before releasing
 
 1. The main branch is clean and up to date.
-2. What is going to be released was already checked in staging (if there is staging).
+2. There is no staging (decision 021): what is released was checked locally with `bun run dev`.
 3. Tests, lint, format and `/odd:seguridad` without critical or high findings.
 4. New migrations since the last tag are backward compatible (below).
 5. Release notes are in `docs/versiones.md`.
@@ -36,23 +36,52 @@ Each production release has a version `MAJOR.MINOR.PATCH` and a tag `vMAJOR.MINO
 - **Allowed:** adding a table, a column that accepts `NULL` or has a default, an index.
 - **Not allowed in a single version:** dropping or renaming a column or table, changing its type, adding a `NOT NULL` without a default. It's done in two versions: first the code stops using it; then the migration drops it.
 
+## One-time setup (before the first release)
+
+Done once by Mario, in this order (spec 016, decision 021). Nothing here goes in the repo except the database id.
+
+1. **Production database.** `bunx wrangler login`, then `bunx wrangler d1 create refacciones`. Copy the `database_id` it prints into `wrangler.jsonc` (`d1_databases[0].database_id`), in a PR. The id is not a secret.
+2. **Cloudflare API token.** Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token:
+   - Permissions: **Account · Workers Scripts · Edit** and **Account · D1 · Edit**. Nothing else; if wrangler asks for another permission, add only that one and write it down here.
+   - Account resources: only this account. No IP filter (GitHub runners change IP). An expiry date is recommended (for example, one year); write it down to renew it.
+   - Copy the token once; it is not shown again. Also copy the **account id** (dashboard → Workers & Pages → right column).
+3. **GitHub environment.** Repo → Settings → Environments → New environment `production`:
+   - Required reviewers: Mario. Enable "Prevent self-review" only if someone else ever releases.
+   - Deployment branches and tags: "Selected branches and tags" → add the tag rule `v*`.
+   - Environment secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. **Not** as repository secrets.
+4. **Tag ruleset.** Repo → Settings → Rules → Rulesets → New tag ruleset `release tags`: target `v*`, enforcement Active, rules "Restrict creations", "Restrict updates" and "Restrict deletions", bypass list only Repository admin. A published tag can't be moved or deleted.
+5. **Production URL.** Repo → Settings → Secrets and variables → Actions → **Variables** → `PRODUCTION_URL` = `https://refacciones-tortilleras.<account subdomain>.workers.dev` (no trailing slash). It is a variable, not a secret. The subdomain appears in Workers & Pages → the account's `workers.dev` subdomain.
+6. **Branch protection on `main`** (if not done after spec 015): Settings → Branches → rule for `main` → "Require status checks to pass" with `quality`, `semgrep`, `gitleaks` and `osv-scanner`.
+7. **Admin user:** created from the console when spec 002 exists (not needed for the first release).
+
 ## Steps to release to production
 
-<!-- Mode: Action by tag (decision 007). The workflow, its secrets (Cloudflare API token and account id as GitHub secrets) and the database name are defined in spec 016. -->
+Mode: Action by tag (decisions 007 and 021). The workflow is `.github/workflows/release.yml`.
 
-1. Remote database backup: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<YYYY-MM-DD>.sql` (backups are not committed). Spec 016 decides whether the workflow does it as its first step.
-2. Pending migrations: check with `bunx wrangler d1 migrations list <DB_NAME> --remote`; the workflow applies them (`wrangler d1 migrations apply <DB_NAME> --remote`) before deploying.
-3. Tag `vX.Y.Z` on the release commit and push the tag. **Pushing the tag triggers the workflow that builds and deploys; production is never deployed from a local machine.**
-4. Follow-up: the workflow run on GitHub Actions, then `bunx wrangler tail` for a few minutes looking for errors.
+1. `main` is up to date and its CI is green; `docs/versiones.md` has the notes for the version (`/odd:publicar` writes them).
+2. Check the pending migrations: `bunx wrangler d1 migrations list refacciones --remote`. They must be backward compatible (above).
+3. Create and push the tag on the release commit of `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. **Pushing the tag starts the workflow; production is never deployed from a local machine.**
+4. The `checks` job runs: the tag must be on `main`, then install, types, Biome, tests and build.
+5. The `deploy` job waits for approval: GitHub → Actions → the run → "Review deployments" → approve `production`.
+6. The `deploy` job, in order:
+   1. records the D1 **Time Travel bookmark** (the restore point) in the run summary;
+   2. applies the migrations (`wrangler d1 migrations apply refacciones --remote`);
+   3. deploys the Worker, labeled with the tag (`wrangler deploy --tag vX.Y.Z`);
+   4. calls `GET $PRODUCTION_URL/api/health` and checks 200, the body and the security headers (`scripts/health-check.ts`).
+7. Follow-up: `bunx wrangler tail` for a few minutes looking for errors.
+
+If a step fails, the following ones don't run: a failed migration doesn't deploy, and a failed check leaves the summary with the way back.
 
 ## Verify after releasing
 
+- The workflow run is green and its summary shows the restore point.
 - The public catalog loads and search works.
-- Login works and the panel without a session responds 401.
-- Security headers are present on the response.
+- Login works and the panel without a session responds 401 (once spec 002 exists).
+- Security headers, including `Strict-Transport-Security`, are present on the response (the health check already verifies them on `/api/health`).
 
 ## Revert
 
-- Code: `bunx wrangler rollback` to the previous Worker version (emergency), then release the fix as the next tag.
-- Database: migrations are backward compatible, so the previous code works with the new schema. If data was damaged, restore from the backup of step 1 (with Mario Gutierrez's approval).
-- A published tag is never deleted or moved: if a version goes wrong, revert and release the next one.
+- **Code:** `bunx wrangler rollback` to the previous Worker version (emergency; `bunx wrangler deployments list` shows the versions with their tag). Then fix and release the next tag.
+- **Database:** migrations are backward compatible, so the previous code works with the new schema; rolling back the code doesn't need a restore.
+- **Damaged data:** only with Mario's approval, restore the bookmark from the release summary: `bunx wrangler d1 time-travel restore refacciones --bookmark=<bookmark>`. It overwrites the database in place and cancels queries in flight; anything written after the bookmark is lost. The restore prints the previous bookmark, so it can itself be undone. Bookmarks are kept **7 days** on the free plan (decision 021).
+- A published tag is never deleted or moved (the ruleset blocks it): if a version goes wrong, revert and release the next one.

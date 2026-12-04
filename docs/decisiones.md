@@ -285,3 +285,17 @@ Decided by: Mario Gutierrez, in the exploration of 2026-12-04.
 - **Discarded alternatives:** a long token generated in the panel and pasted into the configuration (stays in plain text on the PC); per-call limit only; no limits.
 - **What changes:** P-04 (the agent's rate limit becomes these MCP limits). Updated `funcionamiento.md` §2 and §6, `arquitectura.md`, `seguridad.md` (S-01, S-10, new S-15) and the profile (high-risk domains).
 - **For non-programmers:** to connect Claude Desktop the admin logs in once with their panel password; access can be cut from the panel at any time.
+
+## 021 — Release details: Time Travel restore point, approval in GitHub, no staging, workers.dev with HSTS (2026-12-04)
+
+Decided by: Mario Gutierrez (approving spec 016).
+
+- **What was decided:**
+  - **Restore point:** before applying migrations, the release workflow records the D1 Time Travel bookmark of the production database and writes it to the run summary. Restoring is `wrangler d1 time-travel restore refacciones --bookmark=<bookmark>`, with Mario's approval. Time Travel is always on, keeps 7 days on the free plan and costs nothing.
+  - **Approval:** the deploy job uses the GitHub environment `production`, whose secrets are the Cloudflare API token and account id, with Mario as required reviewer. Only admins can create `v*` tags (tag ruleset).
+  - **No staging** for now: local and production only.
+  - **Address:** production lives on `refacciones-tortilleras.<account>.workers.dev`; every response carries `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`, no `preload`).
+- **Why:** the repo is public, so a database export uploaded as a workflow artifact could be downloaded by anyone (it holds password hashes and buy prices); Time Travel keeps the data inside Cloudflare. The approval step means a tag pushed by mistake, or by a stolen account, doesn't deploy alone. A staging copy adds secrets and upkeep with no real data to protect yet. A custom domain costs money (zero-cost rule).
+- **Discarded alternatives:** exporting the database in the workflow as an encrypted artifact (a key to look after); manual export before the tag (depends on remembering it); staging deployed on every push to `main`; deploying on the tag with no approval; a custom domain now.
+- **What changes:** decision 007 (completes how the release runs). `docs/deploy.md` (release and revert steps), `arquitectura.md` §4.5 and §6, `seguridad.md` (new S-16; the HSTS item leaves "Pending"), profile (Remote database, publicar rules). Staging and a custom domain each come with their own decision.
+- **For non-programmers:** to publish, Mario creates a version tag and then approves the release on GitHub. Before touching the database, the release notes a point to go back to, kept for 7 days.

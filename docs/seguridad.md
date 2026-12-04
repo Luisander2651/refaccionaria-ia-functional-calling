@@ -53,7 +53,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-05 — Stored XSS from catalog data or agent-extracted text.** OWASP A05 · LLM10:2026 · ASVS V1, V3.
 
 - **Risk:** a product name, a reason or an origin sent through the MCP tools (perhaps copied by Claude from a note photo) contains `<script>` or HTML that runs in the admin's browser or in the public catalog.
-- **Required:** no `dangerouslySetInnerHTML`; agent text rendered as plain text; headers `Content-Security-Policy` (no `unsafe-inline` scripts), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` on every response.
+- **Required:** no `dangerouslySetInnerHTML`; text from the MCP tools rendered as plain text; headers `Content-Security-Policy` (no `unsafe-inline` scripts), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000` (decision 021) on every response.
 - **Tested:** a product/proposal named `<img src=x onerror=alert(1)>` renders as text; headers present on HTML and API responses; grep for `dangerouslySetInnerHTML` finds nothing.
 
 **S-06 — SQL injection in D1.** OWASP A05 · ASVS V1.
@@ -116,6 +116,12 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Required:** authorization code with PKCE; the authorize step requires an admin login with the §3 rules (lockout, rate limit); redirect URIs validated exactly against the registered client; short-lived access tokens with refresh (P-16); tokens stored hashed; every grant listed in the panel and revocable, with immediate effect; the admin id comes only from the token (A-7); tokens never logged.
 - **Tested:** a revoked or expired token → 401; an authorization request with a redirect URI that doesn't match → rejected; a code reused or without the right PKCE verifier → rejected; the stored token value is not the token; no token appears in logs.
 
+**S-16 — Release pipeline or deploy credentials misused.** OWASP A08, A02 · ASVS V13, V15. *(Added by spec 016, decision 021.)*
+
+- **Risk:** someone pushes a tag (or a compromised account or action does) and deploys their own code, or the Cloudflare token leaks and is used to change the Worker or the production database.
+- **Required:** only admins can create, move or delete `v*` tags (tag ruleset); the deploy job runs in the GitHub environment `production`, which needs Mario's approval and only accepts `v*` tags; a tag whose commit is not on `main` stops before any step with secrets; the Cloudflare token has only Workers Scripts edit and D1 edit on one account, lives only as an environment secret, is passed only to the wrangler steps as an environment variable and is never printed; workflows keep read-only `GITHUB_TOKEN` permissions and actions pinned by SHA (S-14); no other workflow uses secrets.
+- **Tested:** `scripts/workflows.test.ts` checks the trigger, the ancestry check before the deploy job, `environment: production`, that only the two Cloudflare secrets appear and only in the env of wrangler steps of `deploy`, and that no other workflow uses secrets. Manual: the environment's reviewer and the tag ruleset in GitHub settings (`docs/deploy.md`, one-time setup).
+
 ## Automatic tools
 
 | Tool | What it checks | How it runs |
@@ -124,7 +130,8 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 | gitleaks 8.30.1 | Secrets committed anywhere in the history | CI job `gitleaks` (full history); fails on any finding |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in `bun.lock` | CI job `osv-scanner`; `scripts/osv-gate.ts` fails on high or critical (CVSS ≥ 7.0 or GHSA HIGH/CRITICAL) |
 | Dependabot | Outdated dependencies and GitHub actions | Weekly update PRs (`.github/dependabot.yml`), minor and patch grouped |
-| `scripts/workflows.test.ts` | Workflows: actions pinned by SHA, images by digest, read-only permissions, no `pull_request_target`, no secrets | `bun test` (job `quality`) |
+| `scripts/workflows.test.ts` | Workflows: actions pinned by SHA, images by digest, read-only permissions, no `pull_request_target`; no secrets except the two Cloudflare ones in the release `deploy` job (S-16) | `bun test` (job `quality`) |
+| `scripts/health-check.ts` | After each release: `/api/health` answers 200 with every security header, HSTS included | Release workflow, job `deploy` |
 | `bun audit` | Same as OSV-Scanner, faster | Locally, by hand |
 
 ## How it is updated
@@ -140,4 +147,3 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
-| `Strict-Transport-Security` header missing (found in the spec 001 review, 2026-12-02); not needed on `*.workers.dev`, which forces HTTPS | Medium | S-05 | Spec 016 (domain and environments) |

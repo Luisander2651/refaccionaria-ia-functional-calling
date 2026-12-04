@@ -34,14 +34,16 @@ test('CA-5: a 500 API response carries the security headers', async () => {
   log.mockRestore();
 });
 
-test('CA-5: the expected headers are the four required ones', () => {
+test('CA-5 (spec 001) and CA-9 (spec 016): the expected headers are the five required ones', () => {
   expect(Object.keys(expected).sort()).toEqual([
     'Content-Security-Policy',
     'Referrer-Policy',
+    'Strict-Transport-Security',
     'X-Content-Type-Options',
     'X-Frame-Options',
   ]);
   expect(expected['X-Content-Type-Options']).toBe('nosniff');
   expect(expected['X-Frame-Options']).toBe('DENY');
   expect(expected['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+  expect(expected['Strict-Transport-Security']).toBe('max-age=31536000');
 });
