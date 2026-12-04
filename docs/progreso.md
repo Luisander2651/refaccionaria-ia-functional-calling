@@ -16,6 +16,27 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-04 — Version 0.1.0 released to production (`/odd:publicar`)
+
+- **Done:**
+  - One-time setup finished; checked with `gh api`.
+    - Mario created the API token, the `production` environment with its two secrets, `PRODUCTION_URL` (as an environment variable) and the branch protection of `main` with the four CI checks.
+    - The session added, with Mario's OK: Mario as the required reviewer of `production`; the deployment rule `v*` changed from branch to **tag** type (a branch-type rule would have refused the tag); the tag ruleset `release tags` (create, update and delete of `refs/tags/v*` limited to admins).
+  - PR #10 "Version 0.1.0" merged. Tag `v0.1.0` on `a9df082`.
+  - Release run [47433356123](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/47433356123):
+    - `checks` passed;
+    - `deploy` waited for Mario's approval;
+    - restore point recorded; `0001_init.sql` applied; Worker version `eb0f8ccc-4315-4dae-88da-a16696aa703f`;
+    - the health check passed.
+- **Restore point:** D1 bookmark `00000001-00000000-00005137-c77f79ec89500bd2c54dd9b8cdc3ed93`, before migrating (21:5x UTC). Kept 7 days.
+- **Verified by hand at 21:58 UTC:**
+  - `GET /api/health` → 200 `{"status":"ok","db":"ok"}` with every security header, HSTS included;
+  - home page → 200 with HSTS.
+  - The catalog and login checks of `deploy.md` don't apply yet (specs 002 and 009).
+- **Spec 016:** all its manual criteria were checked in this release: CA-3 approval, CA-5 summary, CA-6, CA-7 against production, CA-11 setup. CA-1 with a tag off `main` was not tried, so as not to create a throwaway `v*` tag (the ruleset doesn't allow deleting it).
+
+**Next:** specs 002 (admin login) and 003 (rate limits), which spec 017 (MCP) needs.
+
 ## 2026-12-04 — Spec 016 Release implemented (branch `spec/016-release`)
 
 - **Done:**
