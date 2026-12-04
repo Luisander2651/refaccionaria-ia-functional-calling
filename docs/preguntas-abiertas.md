@@ -14,6 +14,7 @@ A question that neither blocks nor affects any spec says "—" and why it is sti
 | P-14 | Does the remote MCP + OAuth setup work as assumed? (a) Claude Desktop custom connectors with OAuth are available on the admin's Claude plan; (b) which libraries (official MCP SDK in stateless Streamable HTTP, Cloudflare `workers-oauth-provider`) and whether they need KV or Durable Objects, and whether those fit the free plan (KV free: 1,000 writes/day, to confirm). | Mario Gutierrez (a); checked in spec 017 (b) | — | 017 | (a) yes on the admin's current plan; (b) stateless MCP without Durable Objects, OAuth grants in KV, all within the free plan. If (a) fails, fall back to the local stdio option of decision 017 and record a new decision. |
 | P-15 | `proponer_alta` suggests a brand that doesn't exist: does the tool refuse, or is it kept as text? | Mario Gutierrez | — | 019, 014 | Kept as text; the admin picks an existing brand or creates it when approving. |
 | P-16 | OAuth token lifetimes for Claude Desktop. | Mario Gutierrez | — | 017 | Access token 1 h, refresh token 30 days, rotated on use; revocable from the panel. |
+| P-17 | Brand name on the public site and the panel: the login says "Refaccionaria Gutiérrez" (decision 023), the first design copy shows "Juquilita" on the other screens, and the app is called "Refacciones Tortilleras". Which name goes on the header and the page title? | Mario Gutierrez | — | 007, 008, 009, 010 | "Refaccionaria Gutiérrez" on the login only; the other screens keep the brand of their design until their spec asks. |
 
 ## Answered
 

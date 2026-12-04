@@ -16,7 +16,7 @@ The admin logs in to the panel with email and password, stays logged in for a wo
 - `arquitectura.md` §4.1 (login flow), A-1, A-6.
 - `seguridad.md`: S-01, S-02, S-03, S-04, S-05, S-06, S-11.
 - Open questions P-02, P-03 and P-07 (answered when this spec is approved, decision 022); P-04 (the login rate limit is spec 003).
-- Design: screen "Inicio de sesión" (`diseno/prototipo/Acceso.dc.html`; login, error with remaining attempts, lockout).
+- Design: screen "Inicio de sesión" (`diseno/prototipo/Acceso.dc.html`, "Sello pintado" copy of 2026-12-04; login, error with remaining attempts, lockout). Decision 023.
 
 ## Architecture
 
@@ -78,18 +78,31 @@ Contracts in `shared/auth.ts`. `ApiError` gains `invalid_request`, `invalid_cred
 
 ## Screens
 
-**"Acceso al panel" (`/admin/login`),** following `Acceso.dc.html`:
-- texts: title "Acceso al panel", "Solo para administradores del catálogo.", fields "Correo" and "Contraseña", button "Iniciar sesión", the note "¿Olvidaste tu contraseña? Por ahora la restablece el administrador desde la consola." and the link "Volver al catálogo";
-- error (red): "Correo o contraseña incorrectos." plus "Te quedan N intentos antes de un bloqueo de 15 minutos.";
-- lockout (amber): "Acceso bloqueado por 15 minutos." plus "Hubo demasiados intentos fallidos. Podrás intentar de nuevo a las HH:MM." in the browser's local time;
-- design colors and fonts from the profile; focus outline.
+**"Acceso al panel" (`/admin/login`),** following `Acceso.dc.html`, "Sello pintado" copy of 2026-12-04 (decision 023):
+- **Layout:**
+  - cream background (`#FFFAEB`) with a light grain;
+  - left: the painted seal (yellow ring, white center, the arcs "POR SU COLOR Y SABOR" and "SIEMPRE SERÁ LA MEJOR", the checkered cloth and tortillas inside);
+  - right: a white card with a 3 px black border, 20 px radius and an 8 px yellow offset shadow;
+  - bottom: a blue checkered strip.
+  - On mobile (390 px) the seal goes above the card.
+- **Card texts:**
+  - red brand tag "Refaccionaria Gutiérrez" (the design says "Gutiérrez");
+  - title "Acceso al panel" (the design says "¡Qué gusto verte!");
+  - "Entra al panel para mantener al día el catálogo de refacciones.";
+  - fields "Correo" and "Contraseña", with a button to show or hide the password;
+  - red button "Entrar al panel" with an arrow;
+  - the note "Tu sesión se cierra sola tras un rato sin uso. ¿Olvidaste tu contraseña? Por ahora la restablece el administrador desde la consola.";
+  - outside the card, the link "Volver al catálogo".
+- **Error** (red box with icon): "Correo o contraseña incorrectos." plus "Te quedan N intentos antes de un bloqueo de 15 minutos.".
+- **Lockout** (amber box with icon): "Acceso bloqueado por 15 minutos." plus "Hubo demasiados intentos fallidos. Podrás intentar de nuevo a las HH:MM." in the browser's local time.
+- The design's inline styles become classes, because the CSP blocks inline styles. The seal and the icons are inline SVG with presentation attributes. The design's fonts and colors come from the profile; focus outline as usual.
 
 **`/admin`:**
 - with a session, it shows the brand header, the admin's email and "Cerrar sesión";
 - without a session (`/api/auth/me` → 401), it goes to `/admin/login`;
 - after logging in, it returns to `/admin`.
 
-No differences from the design. The design's sample data (the "13:05" time) is not copied.
+Differences from the design: only the title and the brand tag (decision 023). The design's sample data ("2 intentos", the "13:05" time) is not copied.
 
 ## Rules the server validates
 
@@ -142,7 +155,7 @@ No differences from the design. The design's sample data (the "13:05" time) is n
   - With an existing email, it resets the password and revokes that admin's sessions.
   - An invalid email is refused before touching the database.
 - **CA-11: Screens.**
-  - `/admin/login` shows the texts of the design.
+  - `/admin/login` shows the texts of the "Sello pintado" design, with the title "Acceso al panel" and the tag "Refaccionaria Gutiérrez" (decision 023); the password can be shown and hidden.
   - A wrong login shows the error and the remaining attempts; a lockout shows the time to retry.
   - Messages are rendered as text.
   - A successful login goes to `/admin`. `/admin` without a session goes to `/admin/login`. "Cerrar sesión" logs out and returns to `/admin/login`.
@@ -197,8 +210,14 @@ Contracts (`shared/auth.ts`, `shared/errors.ts`) and the migration go first, in 
 - **T4 (agent):**
   - It added `src/web/admin/navigate.ts`.
   - The tooling tsconfig gained `DOM` and `vite/client`, so the web tests can render components; documented in `guia-tecnica.md` §2.
-  - Left out of the design: the show-password button and the alert icons; the logo is simplified.
+  - The first version left out the show-password button and the icons; the redesign above added them.
   - Reviewed in the main session: responses are validated with the shared contracts, no `dangerouslySetInnerHTML`, no inline styles (they would break the CSP), and texts match the design.
+- **New login design (2026-12-04, during the PR):**
+  - Mario brought a new copy of "Inicio de sesión" ("Sello pintado") with `/odd:diseno actualizar` and asked to adopt it in this spec.
+  - Two departures from it: the title "Acceso al panel" and the tag "Refaccionaria Gutiérrez" (decision 023).
+  - The screen was redone in the main session: the seal is `src/web/admin/Seal.tsx` (inline SVG, presentation attributes only); icons, the show-password button, grain and the checkered strip are in `admin.css` with classes, because of the CSP.
+  - The show-password button and the icons, which T4 had left out, are now in.
+  - Checked with headless Chrome screenshots of the build at 1440 px and at a real 390 px width (in an iframe). That check caught an email field shorter than 44 px, fixed.
 - **End-to-end check in `wrangler dev` (workerd):**
   - local migration and `create-admin --local`;
   - a wrong password and an unknown email give the same 401 with 4 attempts left; no `Origin` → 403;
@@ -228,9 +247,13 @@ Rama `spec/002-admin-login` en este equipo (plugin odd 0.2.0). Lo actualizan sol
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 8,272 | 882,993 | 6,950 | 0 | $0.36 |
-| **Total** | claude-opus-5-5 | 3 | 8,272 | 882,993 | 6,950 |  | $0.36 |
+| Sesión principal | claude-opus-5-5 | 58 | 449,254 | 19,591,952 | 63,294 | 30 | $7.43 |
+| web-fetch: Read new login design page | claude-haiku-5-5 | 2 | 6,884 | 4,801 | 1,016 | 0 | $0.00 |
+| odd:implementador: T4 login screens spec 002 | claude-sonnet-5-5 | 12 | 53,015 | 397,727 | 21,011 | 3 | $0.38 |
+| **Total** | claude-opus-5-5 | 58 | 449,254 | 19,591,952 | 63,294 |  | $7.43 |
+| **Total** | claude-haiku-5-5 | 2 | 6,884 | 4,801 | 1,016 |  | $0.00 |
+| **Total** | claude-sonnet-5-5 | 12 | 53,015 | 397,727 | 21,011 |  | $0.38 |
 
-**Costo estimado total:** $0.36 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/002-admin-login","carril":null,"version":"0.2.0","desde":"2026-12-04T22:03:28.682Z","respuestas":3,"entrada":6,"escrituraCache":8266,"lecturaCache":882993,"salida":6950,"minutos":0,"costo":0.3569526,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":8266,"lecturaCache":882993,"salida":6950}}} -->
+**Costo estimado total:** $7.81 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/002-admin-login","carril":null,"version":"0.2.0","desde":"2026-12-04T22:03:28.682Z","respuestas":72,"entrada":162,"escrituraCache":508991,"lecturaCache":19994480,"salida":85321,"minutos":30,"costo":7.81423101,"porModelo":{"claude-opus-5-5":{"respuestas":58,"entrada":134,"escrituraCache":449120,"lecturaCache":19591952,"salida":63294},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":6880,"lecturaCache":4801,"salida":1016},"claude-sonnet-5-5":{"respuestas":12,"entrada":24,"escrituraCache":52991,"lecturaCache":397727,"salida":21011}}} -->
 <!-- /odd-consumo:rama:spec/002-admin-login -->

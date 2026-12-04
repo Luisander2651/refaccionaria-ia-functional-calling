@@ -314,3 +314,24 @@ Decided by: Mario Gutierrez (approving spec 002). Answers P-02 and P-03; answers
 - **Discarded alternatives:** lockout by account and by IP (the previous P-02 assumption); hiding the remaining attempts; 100,000 iterations and the paid plan if needed; 12 h / 2 h sessions; building SQL text in the admin script.
 - **What changes:** closes P-02 and P-03. Updated `funcionamiento.md` §3, `arquitectura.md` §4.1, `preguntas-abiertas.md` and the spec index (002).
 - **For non-programmers:** the admin logs in with a long password the system generates; after 5 mistakes from the same place, that place waits 15 minutes; the session lasts a work day.
+
+## 023 — Design change: the login follows the "Sello pintado" design, with two departures (2026-12-04)
+
+Decided by: Mario Gutierrez.
+
+- **What was decided:**
+  - The "Inicio de sesión" screen follows the new copy of the design (`diseno/prototipo/Acceso.dc.html`, "Sello pintado", brought in on 2026-12-04):
+    - the painted seal "Por su color y sabor · Siempre será la mejor";
+    - the card with a black border and a yellow shadow;
+    - the red brand tag;
+    - the button "Entrar al panel" and the show-password button;
+    - the note "Tu sesión se cierra sola tras un rato sin uso…";
+    - the checkered strip.
+  - Two departures from that design:
+    - the title stays **"Acceso al panel"** (the design says "¡Qué gusto verte!");
+    - the brand tag says **"Refaccionaria Gutiérrez"** (the design says "Gutiérrez").
+  - The behavior doesn't change (decision 022): remaining attempts and the 15-minute lockout are shown as before.
+- **Why:** Mario prefers the new look; the title keeps saying plainly what the page is, and the tag carries the business's full name.
+- **Discarded alternatives:** keeping the first design; taking the new design word for word.
+- **What changes:** decision 003 (one screen of the reference changed). Updated `diseno/LEEME.md` (screens, departures, copies), the profile's design copy date and spec 002 (Screens, CA-11). The other screens still show the "Juquilita" brand of the first copy; the brand on the rest of the site is decided when their specs come (P-17).
+- **For non-programmers:** the login page has the new look, with the title "Acceso al panel" and the name "Refaccionaria Gutiérrez".

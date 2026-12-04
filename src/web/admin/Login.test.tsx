@@ -21,16 +21,28 @@ describe('render', () => {
   const html = renderToStaticMarkup(<LoginForm />);
   test('static texts', () => {
     for (const t of [
+      'Refaccionaria Gutiérrez',
       'Acceso al panel',
-      'Solo para administradores del catálogo.',
+      'Entra al panel para mantener al día el catálogo de refacciones.',
       'Correo',
       'Contraseña',
-      'Iniciar sesión',
-      '¿Olvidaste tu contraseña? Por ahora la restablece el administrador desde la consola.',
+      'placeholder="tu@correo.com"',
+      'placeholder="Tu contraseña"',
+      'aria-label="Mostrar contraseña"',
+      'Entrar al panel',
+      'Tu sesión se cierra sola tras un rato sin uso. ¿Olvidaste tu contraseña? Por ahora',
+      'la restablece el administrador desde la consola.',
       'Volver al catálogo',
+      'aria-label="Sello: Por su color y sabor, siempre será la mejor"',
+      'POR SU COLOR Y SABOR',
+      'SIEMPRE SERÁ LA MEJOR',
     ]) {
       expect(html).toContain(t);
     }
+    // Decision 023: the two departures from the design's words.
+    expect(html).not.toContain('¡Qué gusto verte!');
+    expect(html).not.toContain('>Gutiérrez<');
+    expect(html).toContain('type="password"');
     // react-dom/server in this runtime prints the attribute in camelCase.
     expect(html.toLowerCase()).toContain('autocomplete="username"');
     expect(html.toLowerCase()).toContain('autocomplete="current-password"');

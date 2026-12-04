@@ -32,6 +32,13 @@ Format:
   - One fixed: the clean-up of old login attempts now runs on every attempt.
   - One in Pending for spec 003: login has no rate limit yet.
 
+- **Same day, new login design:**
+  - `/odd:diseno actualizar` brought "Inicio de sesión — Sello pintado" from Claude Design. It was read with the artifacts tool once the session was on the account that owns the design.
+  - The other 16 boards are unchanged.
+  - Decision 023: the login follows it, keeping the title "Acceso al panel" and showing the tag "Refaccionaria Gutiérrez".
+  - New P-17: which brand name goes on the rest of the site.
+  - The screen was redone in the PR of spec 002.
+
 **Untested:** the browser clicks of the login screen; the CPU of a production login (CA-12).
 
 **Next:**
