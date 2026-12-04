@@ -335,3 +335,17 @@ Decided by: Mario Gutierrez.
 - **Discarded alternatives:** keeping the first design; taking the new design word for word.
 - **What changes:** decision 003 (one screen of the reference changed). Updated `diseno/LEEME.md` (screens, departures, copies), the profile's design copy date and spec 002 (Screens, CA-11). The other screens still show the "Juquilita" brand of the first copy; the brand on the rest of the site is decided when their specs come (P-17).
 - **For non-programmers:** the login page has the new look, with the title "Acceso al panel" and the name "Refaccionaria Gutiérrez".
+
+## 024 — Drizzle ORM for D1 data access; drizzle-kit generates migrations, wrangler applies them (2026-12-04)
+
+Decided by: Mario Gutierrez (approving spec 020).
+
+- **What was decided:**
+  - **Queries:** every D1 query uses Drizzle ORM's query builder (`drizzle-orm` ≥ 0.45.2) inside `src/worker/db/`. Raw SQL is allowed only through Drizzle's `sql` template tag, which binds values as parameters. `sql.raw()`, `sql.identifier()` and SQL built from strings with any input are never used. Dynamic sorting and filters map to schema columns through allow-lists.
+  - **Schema and migrations:** the schema lives in `src/worker/db/schema.ts`. `drizzle-kit generate` writes the migration `.sql` files into `migrations/`, and `wrangler d1 migrations apply` keeps applying them, locally and in the release workflow (decision 021 doesn't change). drizzle-kit never connects to a database (`migrate`, `push` and Studio are not used).
+  - **Contracts:** the zod contracts in `shared/` stay hand-written (A-6); no drizzle-zod, so public schemas keep listing allowed fields one by one (S-13).
+  - **Existing code:** the data access of spec 002 and `scripts/create-admin.ts` move to Drizzle in spec 020, with no change in behavior.
+- **Why:** typed queries and row types that come from one schema, and generated migrations, before the catalog tables (spec 006 and later) multiply the queries; wrangler keeps applying the files so the release and its restore point stay as they are.
+- **Discarded alternatives:** keeping hand-written `prepare().bind()` (no types from the schema, hand-written migrations); `drizzle-kit migrate` (the release workflow would change and drizzle-kit would need the Cloudflare token); Drizzle only for new tables (two styles side by side); drizzle-zod (easy to leak the buy price in a public schema).
+- **What changes:** decision 002 (stack: data access with Drizzle). The technical rule "always `prepare(...).bind(...)`" in `CLAUDE.md`, `guia-tecnica.md` §3 and `seguridad.md` S-06 is replaced by the rule above. Also updated: `guia-tecnica.md` §1, §2 and §6, `arquitectura.md` §2, `seguridad.md` S-14 (minimum version), the profile (Migrations) and the spec index (020).
+- **For non-programmers:** nothing visible; the code talks to the database through a library that checks the queries' types and writes the database changes.
