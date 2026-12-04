@@ -166,9 +166,9 @@ Rama `spec/020-drizzle` en este equipo (plugin odd 0.2.0). Lo actualizan solos l
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 5,641 | 1,435,134 | 5,999 | 1 | $0.44 |
-| **Total** | claude-opus-5-5 | 3 | 5,641 | 1,435,134 | 5,999 |  | $0.44 |
+| Sesión principal | claude-opus-5-5 | 47 | 62,580 | 24,011,454 | 50,551 | 17 | $6.13 |
+| **Total** | claude-opus-5-5 | 47 | 62,580 | 24,011,454 | 50,551 |  | $6.13 |
 
-**Costo estimado total:** $0.44 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/020-drizzle","carril":null,"version":"0.2.0","desde":"2026-12-04T22:50:58.544Z","respuestas":3,"entrada":6,"escrituraCache":5635,"lecturaCache":1435134,"salida":5999,"minutos":1,"costo":0.4352058,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":5635,"lecturaCache":1435134,"salida":5999}}} -->
+**Costo estimado total:** $6.13 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/020-drizzle","carril":null,"version":"0.2.0","desde":"2026-12-04T22:50:58.544Z","respuestas":47,"entrada":94,"escrituraCache":62486,"lecturaCache":24011454,"salida":50551,"minutos":17,"costo":6.1261168,"porModelo":{"claude-opus-5-5":{"respuestas":47,"entrada":94,"escrituraCache":62486,"lecturaCache":24011454,"salida":50551}}} -->
 <!-- /odd-consumo:rama:spec/020-drizzle -->
