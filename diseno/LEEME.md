@@ -21,7 +21,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
 | Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
 | Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 |
-| Agente de notas (chat, lines read, tool calls log) | `prototipo/Agente.dc.html` | 011, 012, 013 |
+| Agente de notas (chat, lines read, tool calls log) | `prototipo/Agente.dc.html` | — (not built: decision 017) |
 | Propuestas por revisar (price updates, doubtful, possible new products) | `prototipo/Propuestas.dc.html` | 014 |
 | Bitácora (audit log, filters, CSV export) | `prototipo/Bitacora.dc.html` | 004 |
 
@@ -38,7 +38,8 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Refacciones | Quick edit "Precio nuevo (MXN)" of the sell price; filters by system | The admin edits buy price and margin; the sell price is calculated (rounded up to $5); or the admin types the sell price and the margin is calculated; filter by brand | 004, 005, 011, 012 |
 | Editar refacción | Single "Precio vigente"; system, part type and compatible machines fields | Only name, brand, buy price, margin % (required) and calculated sell price; no code, part number, system, part type, synonyms, measurements, machines or image | 004, 005, 006, 010 |
 | Categorías y máquinas | Systems, part types, brands and models | Only brands (they act as categories); screen and menu become "Marcas" | 005 |
-| Agente de notas | Tool log goes `buscar_producto` → `proponer_actualizacion` with the sell price | Adds the `calcular_precio_venta` step; the note price is the new **buy** price; the lines table has no "Código" column and matching is by name only | 004, 010 |
+| Agente de notas | Chat screen in the panel where the note photo is uploaded and the agent works | **Not built.** The conversation and the photo happen in Claude Desktop through the MCP server; the panel only reviews and approves. The menu item "Agente de notas" is replaced by "Conexiones MCP" (list and revoke Claude Desktop connections). *(Before decision 017 the departure was: adds `calcular_precio_venta`, note price is the buy price, no "Código" column — decisions 004, 010.)* | 017, 020 |
+| Propuestas — batches, deactivations, origin | Rows come from one note, with "Ver conversación" | Pending proposals grouped by **batch** (approve or reject whole or row by row); a third kind, **deactivation**; each row shows reason and origin (Claude's text + server stamp) instead of "Ver conversación"; superseded and outdated rows marked | 018, 019 |
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
 | Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
@@ -46,7 +47,7 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 Not covered by any decision yet, to settle in the spec that builds the screen:
 
 - **Bitácora:** "Exportar CSV" is not in `funcionamiento.md` (spec 004; a CSV export must escape formulas — CSV injection).
-- **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" and "Ver conversación" (spec 014).
+- **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" (spec 014; batch approval is decided — decision 018 — but approving by match level is not). "Ver conversación" no longer applies (decision 017).
 - **Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists (S-02, spec 002).
 
 ## What the design simplifies and is not copied
@@ -55,7 +56,7 @@ Not covered by any decision yet, to settle in the spec that builds the screen:
 - Brands Celorio, Verdugo and Lenin and their models are examples; real brands come from the catalog.
 - Lists are filled by small scripts in the browser; in the system, search, filters, pagination, match scores and prices come from the server.
 - "Foto de la pieza" boxes: parts have no image (decision 010); not built.
-- The agent screen shows a finished conversation; the real one streams the agent's progress.
+- The agent screen shows a finished conversation; since decision 017 there is no agent screen (the conversation is in Claude Desktop).
 
 ## Copies
 

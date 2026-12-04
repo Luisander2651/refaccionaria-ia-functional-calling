@@ -16,6 +16,24 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-04 — AI module redesigned: MCP server for Claude Desktop (branch `docs/ia-mcp`, `/odd:explorar` + `/odd:spec mapa`)
+
+- **Done:**
+  - PR #6 (spec 015) was merged; spec 015 marked Done in the index.
+  - Explored the AI module again. Decisions 017–020:
+    - 017: an MCP server at `/mcp` in the same Worker, used from Claude Desktop with the admin's subscription, replaces the agent on the Anthropic API (no API key, no AI SDK, no model spend).
+    - 018: three proposal types (price change single or batch, new product, deactivation), with current/proposed value, reason and origin; batches approved whole or row by row; a new proposal supersedes the pending one; the tool says buy or sell price and the server does the arithmetic. Stock and a supplier-list import tool were asked for and left out.
+    - 019: removing a part deactivates it (`active` flag).
+    - 020: OAuth with the admin login; 200 lines per call, 1,000 proposals per day per admin.
+  - Updated `funcionamiento.md` (§1, §2, §4, §5, §6 rewritten, §7), `arquitectura.md` (overview, components, A-2, A-3, new A-7, flows 4.2–4.4, integrations, deployment), `guia-tecnica.md`, `seguridad.md` (S-01, S-05, S-07, S-10, S-11, S-12 changed; S-09 no longer applies; new S-15), `preguntas-abiertas.md` (P-05, P-06 answered as no longer applying; new P-14, P-15, P-16), profile, `CLAUDE.md` and `diseno/LEEME.md` (the "Agente de notas" screen is not built).
+  - Spec map: Phase 4 is now 017 (MCP base + OAuth + install doc), 018 (read tools), 019 (proposal tools), 014 (review and approval); 011–013 no longer apply; 006, 008, 009 and 010 carry the `active` flag.
+- **Tests:** docs only.
+- **Security:** not run (no code). The threat list was updated for the new design.
+
+**Open:** P-14 (does the admin's Claude plan allow remote connectors with OAuth; which libraries, and do they fit the free plan) is checked in the first task of spec 017. The stash `spec/015-ci consumption tables (odd hooks)` holds the consumption tables written on the 015 branch after its merge; apply it or drop it.
+
+**Next:** Mario reviews this branch's PR. The build order doesn't change: spec 016 (Release) next, then 002 and 003, which 017 needs.
+
 ## 2026-12-02 — Spec 015 CI implemented (branch `spec/015-ci`)
 
 - **Done:**

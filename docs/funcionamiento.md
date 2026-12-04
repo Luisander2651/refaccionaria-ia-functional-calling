@@ -8,17 +8,17 @@ Rules are written so they can be checked with a test: "a proposal never changes 
 
 ## 1. What it is and for whom
 
-A web catalog of spare parts for tortilla machines. Anyone can browse it without logging in. An admin maintains the catalog and uses an AI agent that reads photos of purchase notes to propose price updates and new products.
+A web catalog of spare parts for tortilla machines. Anyone can browse it without logging in. An admin maintains the catalog and, from Claude Desktop, uses an MCP server that lets Claude look up parts and propose price changes, new products and removals (for example from photos of purchase notes); the admin approves or rejects each proposal in the panel (decision 017).
 
 ## 2. Users, roles and permissions
 
 | Role              | Can                                                                 | Cannot                          |
 | ----------------- | ------------------------------------------------------------------- | ------------------------------- |
-| Visitor / customer | Search and view the catalog (read only)                            | Anything in the panel or agent  |
-| Admin             | Everything in the panel: catalog CRUD, prices, agent, review tables | —                               |
+| Visitor / customer (also employees) | Search and view the catalog (read only, no AI) | Anything in the panel or the MCP server |
+| Admin             | Everything in the panel: catalog CRUD, prices, review and approval of proposals; connecting Claude Desktop to the MCP server | — |
 
-- There is only one role with access to the panel: admin. Admins are created from the console; there is no sign-up.
-- Every panel and agent endpoint without a valid session responds **401**.
+- There is only one role with access to the panel and the MCP server: admin. Admins are created from the console; there is no sign-up.
+- Every panel endpoint without a valid session responds **401**. The MCP endpoint without a valid OAuth token bound to an admin responds **401** (decision 020).
 
 ## 3. Module 0 — Login
 
@@ -35,6 +35,7 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 - Product page: name, brand and current sell price. No codes, measurements or image (decision 010).
 - The public catalog is read only: no public route modifies data.
 - The public catalog shows only the **sell price**; buy price and margin never appear in any public response (decision 004).
+- Inactive parts (decision 019) don't appear in search, brand filter or product page (the product page of an inactive part answers 404).
 
 ## 5. Module 2 — Admin panel
 
@@ -44,34 +45,94 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 - When creating or editing a part, the admin types the buy price and **either the margin or the sell price**; the other is calculated (decision 012). Sell price from margin: rounded up to the next $5. Margin from sell price: `(sell − buy) / buy × 100`, two decimals, and the typed sell price is kept as typed (buy $1,237 and sell $1,700 → 37.43%, sell $1,700). The sell price can't be below the buy price. There are no promotions.
 - The sell price is calculated by the server as `buy × (1 + margin / 100)` and rounded **up to the next multiple of $5** (decision 011). Example: $1,237 at 35% → $1,669.95 → $1,670. The margin already includes the 16% VAT; the system doesn't add VAT. Editing the buy price or the margin recalculates it (or the admin types the sell price and the margin is calculated — decision 012).
 - Manual price editing. Every change is written to the audit log (who, when, old value, new value).
+- A part can be **deactivated** and **reactivated** (decision 019); both are audited. Parts are never deleted from the panel once they have audit history.
+- MCP access: the panel lists the admin's connected Claude Desktop sessions (OAuth grants) and can revoke them; after revoking, `/mcp` answers 401 to that token (decision 020).
 
-## 6. Module 3 — AI agent chat
+## 6. Module 3 — AI through an MCP server (Claude Desktop)
 
-1. The admin uploads a photo of a purchase note to the chat (JPEG, PNG or WebP, limited size — P-06). The photo is processed in memory and not stored.
-2. The agent extracts each line: product name, quantity and price (notes don't carry codes — decision 010). The note price is the **new buy price** (decision 004).
-3. For each line it calls `buscar_producto`, which searches parts by name, tolerating abbreviations and spelling differences (e.g. "Rodillo masa 8 inox" vs "Rodillo de masa 8\" acero inoxidable"), and returns the closest candidates with a match score (decision 010).
-4. If it finds the product and the new buy price differs from the registered buy price:
-   1. it calls `calcular_precio_venta(part_id, new_buy_price)`, which reads the part's registered margin and returns the new sell price (server code, not model arithmetic);
-   2. it calls `proponer_actualizacion(part_id, new_buy_price, …)`. The server recalculates the sell price with the same function and stores the proposal: old/new buy price, margin used, old/new sell price, source note. The real prices do not change.
-   3. Every part in the catalog has a margin (required field, decision 006), so the calculation always applies.
-5. If it doesn't find the product, it calls `proponer_alta`, which stores the possible new product with the extracted data (name, buy price, supplier and source note — supplier and note stay on the proposal and the audit log, not on the part), a suggested brand, and **no margin**: the agent never suggests one and there is no default (decision 006).
-6. If it is not sure about a match, it marks it as **doubtful** and offers the closest options, or sends it to possible new products.
-7. The panel shows two review tables:
-   - **Price updates:** product, old → new buy price, margin %, old → new sell price, and match (certain / doubtful). The new sell price is a suggestion the admin can change before confirming (decision 011).
-   - **Possible new products:** extracted and suggested data, editable before approving. The row has **margin %** and **sell price** fields: the admin types one and the other is calculated (decisions 011 and 012). Until it has one of them, the row shows "needs margin" and cannot be confirmed (decision 006).
-8. The admin confirms, edits or discards each row. **Only on confirmation** are the buy and sell prices updated or the product created, and that change is audited with the source note.
-9. If the reading comes back with low confidence, it is retried with the stronger model (P-05).
+> Until 2026-12-04 this module was an agent inside the Worker calling the Anthropic API from photos uploaded to the panel. Decision 017 replaced it with an MCP server; the old description is in the git history and in decisions 002 and 004.
 
-Rules:
+### 6.1 Connection
 
-- Agent tools only read the catalog, calculate, or create proposals; none can modify the catalog.
-- The sell price in a proposal is always the one the server calculates; a value sent by the model is ignored. Only the admin can change it, when confirming: it must be greater than zero and not below the buy price, and the audit log records it as set by hand next to the calculated value (decision 011).
-- If the margin of a part changes between the proposal and the confirmation, the proposal is shown as outdated and its sell price recalculated before confirming (assumption until the Module 3 spec).
-- Text extracted by the agent is shown as plain text, never interpreted as HTML.
-- Agent use has a stricter rate limit; when exceeded it responds **429** (P-04).
+1. The admin adds the MCP server (`https://<domain>/mcp`) to Claude Desktop as a custom connector, following `docs/mcp-instalacion.md`, and uses it with their own Claude subscription. The system makes no call to the Anthropic API and holds no model key (decision 017).
+2. When connecting, Claude Desktop opens our admin login page (OAuth). Without a valid, unexpired, unrevoked token bound to an admin, `/mcp` answers **401** (decision 020).
+3. Note photos, price lists and the conversation stay in Claude Desktop; they never reach our server. Our server only receives tool calls.
+
+### 6.2 Tools
+
+The AI never touches the database: it only calls these tools, and each one calls a service. There are no other tools.
+
+| Tool | Kind | What it does |
+| ---- | ---- | ------------ |
+| `buscar_refaccion` | Read | Searches parts by name (tolerant to abbreviations and spelling) and/or brand; returns id, name, brand, buy price, margin, sell price, active flag and a match score. Includes inactive parts, marked as such. |
+| `obtener_detalle` | Read | One part with its prices, margin, active flag and its pending proposals. |
+| `listar_propuestas` | Read | Proposals filtered by state (pending, approved, rejected, superseded), batch or part. |
+| `proponer_cambio_precio` | Proposal | One part or a batch of parts: new buy price or new sell price (6.4). |
+| `proponer_alta` | Proposal | A possible new product (6.5). |
+| `proponer_baja` | Proposal | Deactivating a part (6.6). |
+
+- Read tools may return buy price and margin: they go only to the authenticated admin's Claude, never to a public route (S-13 covers public routes).
+- Every tool argument is validated with zod on the server: ids must exist, prices > 0 in integer cents, percentages bounded, every string and array length bounded. An invalid call creates nothing and returns an error Claude can read.
+- Tool results are data (JSON), never HTML, and text in them is shown as plain text in the panel.
+
+### 6.3 What every proposal stores
+
+- **Current value**, read by the server from the catalog when the proposal is created (never sent by Claude).
+- **Proposed value**, calculated or validated by the server.
+- **Reason**: required, bounded text sent by Claude (for example "supplier note raised the price").
+- **Origin**: a bounded text sent by Claude ("Note Supplier X 2026-12-01", "admin order in chat") plus a stamp the server adds and Claude can't change: channel `mcp`, admin and timestamp (decision 018).
+- **State**: pending → approved, rejected or superseded. Only pending proposals can be approved or rejected.
+- **Batch**, when it was created together with others in one call.
+
+### 6.4 Price change (`proponer_cambio_precio`)
+
+1. Each line says **which price** changes (decision 018):
+   - **buy price**: the sell price is recalculated from the part's margin (decision 011, rounded up to $5);
+   - **sell price**: rounded up to the next $5 when it comes from a percentage, kept as given when it is an absolute value, and the margin is derived (decision 012). The sell price can't be below the buy price.
+2. Each line gives a **percentage** (e.g. +10) or an **absolute value** in pesos. With a percentage, **the server** calculates the new value from the current one; the model never does price arithmetic. A buy price from a percentage is rounded to the cent.
+3. If the admin's order doesn't say which price ("raise brand X 10%"), Claude asks before proposing. (This is an instruction for Claude written in the tool description; the server requires the field either way.)
+4. A call with more than one line creates a **batch**: one proposal per part, one origin. At most **200 lines per call** and **1,000 new proposals per day per admin**; over either limit the call creates nothing and answers an error (decision 020).
+5. A line whose proposed prices equal the current ones creates no proposal and is reported back as "no change".
+6. If the part already has a **pending price proposal**, the old one becomes **superseded** and only the new one can be approved (decision 018).
+7. A purchase note is handled the same way: Claude reads the photo in Claude Desktop, finds each line with `buscar_refaccion` and proposes the note price as the new buy price; lines not found go to `proponer_alta`.
+
+### 6.5 New product (`proponer_alta`)
+
+- Stores name, buy price, suggested brand, reason and origin (supplier and note stay on the proposal and the audit log, not on the part — decision 010).
+- **No margin**: the tool doesn't accept one and there is no default (decision 006).
+- If the suggested brand doesn't exist, it is kept as text and the admin chooses or creates the brand when approving (P-15, assumption).
+- A pending new-product proposal with the same name (case and spaces ignored) is superseded by the new one.
+
+### 6.6 Deactivation (`proponer_baja`)
+
+- Stores the part, reason and origin. Approving it marks the part inactive (decision 019); it can be reactivated from the panel.
+- A proposal for an already inactive part is rejected by the tool with an error.
+
+### 6.7 Review in the admin app
+
+- The panel shows the pending proposals grouped by batch, with current → proposed value, reason, origin (Claude's text and the server stamp) and, for price changes, buy price, margin and sell price before and after.
+- **Price changes:** the proposed sell price is a suggestion the admin can change before approving (decision 011).
+- **New products:** the row has **margin %** and **sell price** fields; the admin types one and the other is calculated (decisions 011 and 012). Until it has one, it shows "needs margin" and can't be approved (decision 006).
+- A batch can be **approved or rejected whole** or **row by row** (decision 018).
+
+### 6.8 Approve and reject
+
+1. **Approve** applies the change and writes its audit entry (who approved, when, old value, new value, origin and the proposal) in the same D1 batch, and marks the proposal approved. The server re-reads the proposal, checks it is pending and recalculates the prices (S-08).
+2. **Reject** changes nothing in the catalog; the proposal is marked rejected with who and when.
+3. If the part's current value changed after the proposal was created (another approval, a manual edit, a margin change), the proposal is shown as **outdated** and its prices are recalculated from the current values before approving.
+4. Approving or rejecting twice has no further effect.
+
+### 6.9 Rules
+
+- No tool can modify the catalog; only an admin approval in the panel applies a price change, creates a product or deactivates a part (decision 017).
+- Every price is calculated by the shared server function; a price computed by the model is never accepted (an absolute value the admin dictated is accepted only after the same validation as a typed price).
+- Text that comes from Claude (names, reasons, origins) is data and is shown as plain text, never as HTML.
+- Example acceptance: "raise brand X rollers 10%" → Claude asks buy or sell, finds the parts with `buscar_refaccion` and calls `proponer_cambio_precio` once → one pending batch; no catalog price changes. Approving the batch applies the prices with one audit entry per part; rejecting it leaves the catalog as it was.
 
 ## 7. What it does not do (yet)
 
-- Inventory and stock.
+- Inventory and stock (a `proponer_cambio_stock` tool was asked for on 2026-12-04 and left out — decision 018).
+- Importing a supplier price list as a separate tool (a list is handled with the batch price change and `proponer_alta` — decision 018).
+- AI on the public catalog, or any AI call made by our own server (decision 017).
 - Sales, cart or payments.
 - Password recovery by email.
