@@ -40,7 +40,7 @@ Each production release has a version `MAJOR.MINOR.PATCH` and a tag `vMAJOR.MINO
 
 Done once by Mario, in this order (spec 016, decision 021). Nothing here goes in the repo except the database id.
 
-1. **Production database.** `bunx wrangler login`, then `bunx wrangler d1 create refacciones`. Copy the `database_id` it prints into `wrangler.jsonc` (`d1_databases[0].database_id`), in a PR. The id is not a secret.
+1. **Production database.** `bunx wrangler login`, then `bunx wrangler d1 create refacciones`. If wrangler offers to add the binding to the configuration, answer **No**: it adds a second binding with `"remote": true`, which would send `wrangler dev` and the tests to the production database. Copy the `database_id` it prints into `wrangler.jsonc` (`d1_databases[0].database_id`), in a PR. The id is not a secret. `scripts/wrangler-config.test.ts` fails if a remote binding sneaks in. (Done 2026-12-04: `50b8dd28-721d-42f4-a1d7-7511b28bc0fe`.)
 2. **Cloudflare API token.** Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token:
    - Permissions: **Account · Workers Scripts · Edit** and **Account · D1 · Edit**. Nothing else; if wrangler asks for another permission, add only that one and write it down here.
    - Account resources: only this account. No IP filter (GitHub runners change IP). An expiry date is recommended (for example, one year); write it down to renew it.

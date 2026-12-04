@@ -14,8 +14,8 @@
     {
       "binding": "DB",
       "database_name": "refacciones",
-      // Placeholder for local development; the production id is set by spec 016.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Production database (spec 016; docs/deploy.md). Not a secret; local dev and tests use --local.
+      "database_id": "50b8dd28-721d-42f4-a1d7-7511b28bc0fe",
       "migrations_dir": "migrations"
     }
   ],

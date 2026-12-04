@@ -28,13 +28,13 @@ Format:
   - HSTS added to the shared security headers.
   - `scripts/workflows.test.ts`: release.yml may use only the two Cloudflare secrets; no other workflow may use any.
   - `docs/deploy.md` has the one-time setup, release and revert steps. Also updated: `arquitectura.md` §2, §4.5, §5, §6; `seguridad.md` (new S-16, HSTS leaves Pending); profile.
-- **Tests:** 85 pass (17 new). Types and Biome pass.
+- **Tests:** 87 pass (19 new). Types and Biome pass.
 - **Security:** `/odd:seguridad` found one low issue, fixed: the bookmark format is now validated. `bun audit`: 0 vulnerabilities.
 
 **Untested:** everything that needs Cloudflare and the GitHub settings. It is checked on the first release, `v0.1.0`.
 
 **Next:**
-- Mario creates the production D1 database (`docs/deploy.md`, One-time setup step 1) and passes the `database_id` for `wrangler.jsonc`. Then the PR is opened.
+- Done the same day: Mario created the production D1 database; its id is in `wrangler.jsonc`. `wrangler d1 create` had added a `"remote": true` binding pointing at production; it was removed, and `scripts/wrangler-config.test.ts` now guards against it. PR opened.
 - After the merge: the rest of the one-time setup, then `/odd:publicar` for `v0.1.0`.
 - Then specs 002 and 003.
 

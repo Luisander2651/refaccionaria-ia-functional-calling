@@ -171,8 +171,8 @@ Not delegated: every task touches secrets, the release pipeline or a security he
   - Checked without findings: S-05 (HSTS on API and `_headers`), S-11 (secrets only in the environment, only in wrangler step env, never echoed; tag and SHA passed through environment variables, not interpolated into scripts), S-14 (actions pinned by SHA, frozen lockfile; Bun doesn't run dependency lifecycle scripts because there is no `trustedDependencies`), S-16 (trigger pattern, ancestry check before the deploy job, `environment: production`).
   - Tools: `bun audit` 0 vulnerabilities (219 packages); the CI scanners run on the PR.
   - Known limits: the environment reviewer, the environment's tag rule and the tag ruleset are GitHub settings that no repo test can see (manual, `docs/deploy.md`). A health-check failure leaves the new version live; the summary says how to roll back.
-- **Tests:** 85 pass (17 new); types and Biome pass.
-- **Pending before merge:** T5, the production `database_id`. Until it is set, a release fails at the restore-point step, before touching anything.
+- **Tests:** 87 pass (19 new); types and Biome pass.
+- **T5 done:** Mario created the production database; its id is in `wrangler.jsonc`. `wrangler d1 create` had rewritten the file (tabs) and added a second binding `refacciones` with `"remote": true`, which would have pointed `wrangler dev` and the tests at production. It was removed. `docs/deploy.md` now says to answer No, and `scripts/wrangler-config.test.ts` checks there is only the `DB` binding, with a real id, and no `"remote": true`.
 - **Untested (manual, first release `v0.1.0`):** CA-1 with a tag off `main`, CA-3 approval, CA-5 summary, CA-6, CA-7 against production, CA-11 setup from zero.
 
 ### Consumption
@@ -186,9 +186,11 @@ Rama `spec/016-release` en este equipo (plugin odd 0.2.0). Lo actualizan solos l
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 4 | 6,692 | 771,045 | 5,766 | 0 | $0.30 |
-| **Total** | claude-opus-5-5 | 4 | 6,692 | 771,045 | 5,766 |  | $0.30 |
+| Sesión principal | claude-opus-5-5 | 36 | 51,680 | 7,740,307 | 34,980 | 7 | $2.51 |
+| web-fetch: Check D1 Time Travel free plan | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 | 0 | $0.00 |
+| **Total** | claude-opus-5-5 | 36 | 51,680 | 7,740,307 | 34,980 |  | $2.51 |
+| **Total** | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 |  | $0.00 |
 
-**Costo estimado total:** $0.30 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/016-release","carril":null,"version":"0.2.0","desde":"2026-12-04T21:21:44.388Z","respuestas":4,"entrada":8,"escrituraCache":6684,"lecturaCache":771045,"salida":5766,"minutos":0,"costo":0.30298100000000006,"porModelo":{"claude-opus-5-5":{"respuestas":4,"entrada":8,"escrituraCache":6684,"lecturaCache":771045,"salida":5766}}} -->
+**Costo estimado total:** $2.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/016-release","carril":null,"version":"0.2.0","desde":"2026-12-04T21:21:44.388Z","respuestas":38,"entrada":80,"escrituraCache":61960,"lecturaCache":7744817,"salida":36642,"minutos":7,"costo":2.5081564000000003,"porModelo":{"claude-opus-5-5":{"respuestas":36,"entrada":76,"escrituraCache":51604,"lecturaCache":7740307,"salida":34980},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
 <!-- /odd-consumo:rama:spec/016-release -->
