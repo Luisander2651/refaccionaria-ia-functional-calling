@@ -9,7 +9,8 @@ How the system is built in general. Specs cite its sections.
 - **Frontend:** React + Vite (TSX), served as static assets from the same Worker.
 - **Database:** Cloudflare D1 (SQLite). Optional file storage: Cloudflare R2.
 - **Validation:** zod (shared schemas between Worker and React).
-- **Agent:** Vercel AI SDK inside the Worker, with function-calling tools. Model Claude Haiku 5.5 (`claude-haiku-5-5`), retry with Claude Sonnet 5.5 (`claude-sonnet-5-5`).
+- **AI:** an MCP server inside the Worker at `/mcp` (Streamable HTTP, stateless), used from the admin's Claude Desktop as a custom connector, with OAuth (decisions 017 and 020). The MCP and OAuth libraries are chosen in spec 017 (candidates: the official `@modelcontextprotocol/sdk` and Cloudflare's `workers-oauth-provider`; P-14). No model API, no AI SDK, no model key. *(Until 2026-12-04: Vercel AI SDK with Claude Haiku/Sonnet — decision 002.)*
+- **OAuth storage:** Cloudflare KV (free plan), only if the chosen OAuth library needs it (P-14).
 - **Tooling:** Bun (dependencies, scripts, tests), wrangler (dev and deploy).
 
 ## 2. Code structure
@@ -50,6 +51,8 @@ src/
     fonts               Baloo 2 and Nunito Sans, self-hosted through @fontsource (decision 015)
 ```
 
+Planned by decision 017 (created by spec 017): `src/worker/mcp/` (MCP endpoint and one file per tool, each calling a service) and `src/worker/oauth/` (OAuth endpoints). `src/worker/agent/` is no longer planned.
+
 `scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions).
 
 What goes where:
@@ -66,24 +69,27 @@ What goes where:
 ## 3. Technical rules
 
 - Money is stored as integer cents (MXN); margin as a decimal percentage with two decimals. No floating-point money.
-- The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011) and its inverse for the margin (`(sell − buy) / buy × 100`, two decimals; the typed sell price is kept as typed — decision 012), used by the panel, `calcular_precio_venta`, `proponer_actualizacion` and the confirmation. The model never decides a price.
+- The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011) and its inverse for the margin (`(sell − buy) / buy × 100`, two decimals; the typed sell price is kept as typed — decision 012), used by the panel, the proposal services behind the MCP tools and the approval. A percentage change (decision 018) is applied by the same price rules: buy price rounded to the cent, sell price rounded up to $5. The model never decides a price.
 - Buy price and margin are never returned by public routes.
 - D1 queries are always parameterized (`prepare(...).bind(...)`).
-- Every input is validated with zod on the server, including agent tool arguments.
-- No `dangerouslySetInnerHTML`; agent-extracted text is data, never HTML.
+- Every input is validated with zod on the server, including MCP tool arguments (every string and array bounded; at most 200 lines per batch call).
+- No `dangerouslySetInnerHTML`; text that comes from Claude through the MCP tools (names, reasons, origins) is data, never HTML.
 - Responses carry `Content-Security-Policy`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
 - Mutating requests check `Origin` in addition to `SameSite=Strict`.
-- Agent tools only read or create proposals; only admin confirmation changes the catalog.
-- Proposals live in tables separate from the catalog; every change is audited (who, when, old, new, source note).
-- Note photos are processed in memory; not stored.
-- The model API key is a Worker secret (`wrangler secret put`).
+- MCP tools only read or create proposals; only an admin approval in the panel changes the catalog (A-3).
+- The MCP endpoint requires a valid OAuth token; the admin comes from the token, never from a tool argument (A-7). OAuth tokens are stored hashed.
+- Proposals live in tables separate from the catalog; every change is audited (who, when, old, new, origin).
+- Note photos never reach the server: they stay in Claude Desktop (decision 017).
+- There is no model API key. Any OAuth signing secret is a Worker secret (`wrangler secret put`).
 - Infrastructure cost stays at zero.
 
 ## 4. Data model
 
 **Parts (decision 010):** `id` (UUID), `name`, `brand_id`, `buy_price` (integer cents), `margin` (percentage, two decimals), `sell_price` (integer cents, calculated), plus technical timestamps (`created_at`, `updated_at`). Nothing else: no codes, part numbers, synonyms, measurements or image.
 
-Expected entities: admins, sessions, login attempts, brands (also act as categories — decision 005), parts, price update proposals (old/new buy price, margin used, old/new sell price), new product proposals, audit log.
+Parts also carry the technical flag `active` (decision 019); inactive parts are never public.
+
+Expected entities: admins, sessions, login attempts, OAuth grants (KV or D1, spec 017), brands (also act as categories — decision 005), parts, **proposal batches** (id, origin text, server stamp: channel, admin, timestamp), **proposals** (decision 018: type — price change, new product, deactivation; part id or proposed name and suggested brand; current and proposed values — for price changes, old/new buy price, margin used, old/new sell price and which price was given; reason; origin; state — pending, approved, rejected, superseded; who and when decided), audit log.
 
 ## 5. Tests
 
@@ -97,7 +103,7 @@ Expected entities: admins, sessions, login attempts, brands (also act as categor
 
 - Local: `bun run dev`, which builds the web app with Vite and starts `wrangler dev` with a local D1.
 - Production: Cloudflare Workers + D1.
-- Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and the agent loop must fit (P-07).
+- Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and a 200-line batch proposal call must fit (P-07).
 - Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
 
 Local commands (from the root of the repo, after `bun install`):
@@ -107,7 +113,7 @@ Local commands (from the root of the repo, after `bun install`):
 - `bun run build`: builds only the web app into `dist/` (and `dist/_headers`).
 - `bun test`, `bun run typecheck`, `bun run lint`, `bunx biome format .`: the checks described in `README.md`.
 
-Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed; for now the only secret is the model key (`ANTHROPIC_API_KEY`). Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
+Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed; today `.dev.vars.example` still lists the model key (`ANTHROPIC_API_KEY`), which decision 017 removes; spec 017 takes it out and adds the OAuth secret if one is needed. Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
 
 ## 7. How to document while coding
 

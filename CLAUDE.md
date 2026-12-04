@@ -1,6 +1,6 @@
 # Refacciones Tortilleras
 
-Public web catalog of spare parts for tortilla machines, with an admin panel and an AI agent that updates prices from photos of purchase notes using function calling.
+Public web catalog of spare parts for tortilla machines, with an admin panel and an MCP server for Claude Desktop: Claude looks up parts and proposes price changes, new products and removals, and the admin approves them in the panel (decision 017).
 
 ## Who you work with
 
@@ -40,15 +40,15 @@ The project profile is in `.claude/odd.md`. Every change goes through `/odd:camb
 
 ## Technical rules
 
-- Runs on Cloudflare Workers free plan; infrastructure cost stays at zero. The only spend is model usage.
+- Runs on Cloudflare Workers free plan; infrastructure cost stays at zero. There is no model spend on our side: the AI runs in the admin's Claude subscription (decision 017).
 - D1 queries are always parameterized (`prepare(...).bind(...)`); never build SQL by concatenating strings.
-- Every input (body, query, params, agent tool arguments) is validated with zod on the server.
-- React escapes output; `dangerouslySetInnerHTML` is never used. Text extracted by the agent is data, never HTML.
+- Every input (body, query, params, MCP tool arguments) is validated with zod on the server.
+- React escapes output; `dangerouslySetInnerHTML` is never used. Text that comes through the MCP tools is data, never HTML.
 - Money is stored as integer cents. The sell price is calculated by one shared server function from the buy price and the part's margin (decision 004); the model never decides a price.
 - Buy price and margin are never returned by public routes.
-- Agent tools only read, calculate or create proposals; they never modify the catalog. Only an admin confirmation applies a price change or creates a product.
-- Price and new-product proposals live in tables separate from the catalog.
-- Every catalog change and every new product is written to the audit log: who, when, old value, new value and source note.
-- Note photos are processed in memory and not stored (if that changes, they go to R2).
-- The model API key is a Worker secret; it never goes to the client, the repo or the logs.
+- MCP tools only read or create proposals; they never modify the catalog and never touch D1 directly (they call services). Only an admin approval in the panel applies a price change, creates a product or deactivates a part.
+- Proposals (price change, new product, deactivation) live in tables separate from the catalog.
+- Every catalog change, new product and deactivation is written to the audit log: who, when, old value, new value and origin.
+- Note photos never reach the server: they stay in Claude Desktop (decision 017).
+- There is no model API key (decision 017). Secrets (OAuth, deploy) are Worker or GitHub secrets; they never go to the client, the repo or the logs. `/mcp` requires a valid OAuth token bound to an admin.
 - No secrets in the repo.

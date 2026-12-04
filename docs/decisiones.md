@@ -227,3 +227,61 @@ Decided by: Mario Gutierrez (approving spec 001).
 - **Discarded alternatives:** ESLint + Prettier (two tools, more configuration); leaving the choice to spec 015 (code written before it would need a mass reformat).
 - **What changes:** profile commands (Lint and Format); spec 001 gains CA-13.
 - **For non-programmers:** nothing visible; the code follows one consistent style.
+
+## 017 — The AI works through an MCP server for Claude Desktop, not an agent on the API (2026-12-04)
+
+Decided by: Mario Gutierrez, in the exploration of 2026-12-04.
+
+- **What was decided:**
+  - There is no agent inside the Worker: no Anthropic API client, no API key, no AI SDK and no tool-calling loop of our own.
+  - Instead, the Worker exposes a **remote MCP server** at `/mcp` (Streamable HTTP). The admin adds it to **Claude Desktop** as a custom connector and uses it with their Claude subscription.
+  - The AI never touches the database: it only calls tools, and each tool calls a service. Read tools: `buscar_refaccion`, `obtener_detalle`, `listar_propuestas`. Proposal tools: `proponer_cambio_precio` (single or batch), `proponer_alta`, `proponer_baja` (rules in decision 018).
+  - Note photos and price lists are given to Claude Desktop; they never reach our server.
+  - Write tools never apply changes: they create pending proposals that the admin approves or rejects in the admin app.
+  - The MCP installation steps are documented in `docs/mcp-instalacion.md` (written by the MCP base spec).
+- **Why:** no dependency on the Anthropic API or its per-token cost; the admin already has a Claude subscription and can talk to the catalog in plain language ("raise brand X rollers 10%"), not only through note photos.
+- **Discarded alternatives:** keeping the agent on the API (decision 002; adds the only variable cost and a key to protect); a local stdio MCP server on the admin's PC calling our API with a token (needs Node and an install on every computer; the token lives in a config file).
+- **What changes:** decision 002 (agent, AI SDK, Haiku/Sonnet models and API key removed); decision 004 (the `calcular_precio_venta` tool is removed: proposal tools return the calculated price; the server still calculates every price); decision 005 (`buscar_producto` becomes `buscar_refaccion`). Closes P-05 and P-06 (no longer apply). Updated `funcionamiento.md` §1, §2 and §6, `arquitectura.md`, `guia-tecnica.md` §1–§4 and §6, `seguridad.md` (S-01, S-07, S-09, S-10, S-11, new S-15), `preguntas-abiertas.md`, the profile (project, risk, publicar), `CLAUDE.md` and the spec index (011, 012, 013 no longer apply; new 017, 018, 019; 014 grows).
+- **For non-programmers:** the AI is now used from the Claude Desktop app the admin already pays for. It can look up parts and suggest changes, but every change still waits for the admin to approve it in the panel.
+
+## 018 — Proposal types and their rules (2026-12-04)
+
+Decided by: Mario Gutierrez, in the exploration of 2026-12-04.
+
+- **What was decided:**
+  - Three proposal types: **price change**, **new product** and **deactivation**. Every proposal stores the current value (read by the server when it is created), the proposed value, a required reason and an origin.
+  - **Origin:** a bounded text sent by Claude ("Note Supplier X 2026-12-01", "admin order") plus a stamp the server adds and Claude can't change: channel (MCP), admin and timestamp.
+  - **Price change:** each proposal says whether it changes the **buy price** (the sell price is recalculated from the part's margin, decision 011) or the **sell price** (rounded up to $5, margin derived, decision 012). Claude sends a percentage or an absolute value and **the server does the arithmetic**; the model never calculates a price. If the admin's order is ambiguous, Claude asks which price.
+  - **Batch:** a change over several parts creates one proposal per part grouped in a **batch** with one origin; the admin approves the whole batch or row by row.
+  - **Superseded:** a new proposal for the same part and the same kind of change marks the older pending one as **superseded** (kept, not deleted); only the newest can be approved.
+  - **New product:** same as decision 006: no margin; the admin types the margin or the sell price when approving.
+  - **Deactivation:** see decision 019.
+  - **Reject:** changes nothing in the catalog; the proposal is marked rejected with who and when.
+  - Out of scope: stock (`proponer_cambio_stock` was asked for and left out, so decision 010 and `funcionamiento.md` §7 stay); a separate supplier-price-list import tool (a list is handled with the batch price change and `proponer_alta`).
+- **Why:** the admin can review a mass change as one unit without losing per-part control, and two pending prices for the same part can never both be applied.
+- **Discarded alternatives:** a tool that always changes the buy price or always the sell price (each fits only half of the orders); batches approved only whole or only row by row; rejecting a new proposal when one is pending; structured origin fields (supplier, document date) for now.
+- **What changes:** decision 004 (a price change can also start from the sell price, as in decision 012) and the price/new-product proposal flow of `funcionamiento.md` §6. Updated `funcionamiento.md` §6, `guia-tecnica.md` §4 and `arquitectura.md` §4.
+- **For non-programmers:** "raise brand X 10%" makes one batch with one line per part; the admin approves everything or line by line, and nothing changes until then.
+
+## 019 — Removing a part deactivates it (2026-12-04)
+
+Decided by: Mario Gutierrez, in the exploration of 2026-12-04.
+
+- **What was decided:** approving a deactivation proposal (`proponer_baja`) marks the part **inactive**: it leaves the public catalog, keeps its audit history and can be reactivated from the panel. The parts table gains a technical `active` flag.
+- **Why:** the audit log keeps pointing to an existing part, and a mistaken removal is undone with one click.
+- **Discarded alternatives:** deleting the row (the part can't be recovered and history points to nothing).
+- **What changes:** decision 010 (the parts contract gains the technical `active` flag; it is not a business field and is never public). Updated `funcionamiento.md` §4–§6, `guia-tecnica.md` §4 and the spec index (008, 009 respect inactive parts).
+- **For non-programmers:** a removed part disappears from the catalog but can be brought back.
+
+## 020 — MCP access by OAuth with the admin login, and proposal limits (2026-12-04)
+
+Decided by: Mario Gutierrez, in the exploration of 2026-12-04.
+
+- **What was decided:**
+  - Claude Desktop connects to `/mcp` with **OAuth**: when connecting, it opens our admin login page; the tokens are short-lived, bound to the admin, revocable from the panel and stored hashed. Without a valid token `/mcp` answers 401.
+  - Every proposal is recorded in the name of the admin who owns the token.
+  - Limits: at most **200 lines per batch call** and **1,000 new proposals per day per admin**; over the limit the tool answers an error and creates nothing.
+- **Why:** Claude Desktop's custom connectors use OAuth; reusing the admin login means no extra password and a stolen token can be revoked. The limits stop a mistake or an injected instruction (for example, text in a note photo) from flooding the proposals.
+- **Discarded alternatives:** a long token generated in the panel and pasted into the configuration (stays in plain text on the PC); per-call limit only; no limits.
+- **What changes:** P-04 (the agent's rate limit becomes these MCP limits). Updated `funcionamiento.md` §2 and §6, `arquitectura.md`, `seguridad.md` (S-01, S-10, new S-15) and the profile (high-risk domains).
+- **For non-programmers:** to connect Claude Desktop the admin logs in once with their panel password; access can be cut from the panel at any time.

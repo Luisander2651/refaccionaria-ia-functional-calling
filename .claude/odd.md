@@ -7,7 +7,7 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 ## Project (Proyecto)
 
 - **Name:** Refacciones Tortilleras
-- **What it is:** public web catalog of spare parts for tortilla machines, with an admin panel and an AI agent that updates prices from photos of purchase notes using function calling.
+- **What it is:** public web catalog of spare parts for tortilla machines, with an admin panel and an MCP server that lets the admin's Claude Desktop look up parts and propose price changes, new products and removals, which the admin approves in the panel (decision 017).
 - **Language:** English <!-- docs, code, commits and PRs -->
 
 ## People (Personas)
@@ -48,7 +48,7 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 
 ## Risk (Riesgo)
 
-- **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; agent tools (prompt injection from the note photo); note photo uploads; audit log; secrets (model API key).
+- **High-risk domains:** sessions and authentication; admin panel permissions; catalog prices; MCP tools (prompt injection through Claude Desktop; they only read or create proposals); MCP OAuth (tokens, authorization flow); proposal approval and rejection; audit log; secrets (OAuth signing secret, deploy credentials).
 - **Contracts** (what an API receives or returns): `shared/` (zod schemas used by the Worker and React)
 - **Migrations:** `migrations/` (D1 migrations with wrangler)
 - **Remote database (Base remota):** Cloudflare D1 production. Backup before touching it: `bunx wrangler d1 export <DB_NAME> --remote --output=backups/<date>.sql`
@@ -88,7 +88,7 @@ Measured automatically by the plugin's hooks; nothing has to be run.
 - **Every `spec/…` or `fix/…` branch:** the **Consumption** section of its document.
 - **Estimated cost:** `.claude/odd-precios.json` exists (USD per million tokens, per model; format in the plugin's `scripts/odd-precios.ejemplo.json`), so tables show the cost besides tokens and minutes. Prices are checked against the official Anthropic pricing page; the file says when (`_fecha`).
 - Only counts the sessions on this computer.
-- The cost is an estimate at API prices; it is not what a Claude subscription actually charges.
+- The cost is an estimate at API prices; it is not what a Claude subscription actually charges. (This measures the development sessions; the product itself has no model spend since decision 017.)
 
 ## Additional rules per skill (Reglas adicionales por skill)
 
@@ -111,8 +111,8 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 
 ### seguridad
 
-- Always review by hand, even if no scanner flags them: S-01 (auth on panel/agent routes), S-07 (agent tools cannot modify the catalog), S-08 (confirmations re-validated on the server, sell price recalculated), S-10 (model cost limits) and S-13 (buy price and margin never public).
+- Always review by hand, even if no scanner flags them: S-01 (auth on panel routes and `/mcp`), S-07 (MCP tools cannot modify the catalog; nothing under `src/worker/mcp/` imports `db/`), S-08 (approvals re-validated on the server, sell price recalculated), S-10 (proposal limits), S-13 (buy price and margin never public) and S-15 (OAuth tokens).
 
 ### publicar
 
-- Before the first release: set the model API key with `bunx wrangler secret put ANTHROPIC_API_KEY`, create the production D1 database and the admin user from the console.
+- Before the first release: create the production D1 database (and the KV namespace if spec 017 uses one), set the OAuth secret if spec 017 needs one (`bunx wrangler secret put …`), and create the admin user from the console. There is no model API key (decision 017).
