@@ -1,0 +1,109 @@
+# Release: deploys production when a version tag vX.Y.Z is pushed (spec 016; decisions 007, 021).
+# Steps and one-time setup: docs/deploy.md. Never deploy production from a local machine.
+# Secrets live only in the GitHub environment "production" (Mario approves every run there)
+# and are used only by the wrangler steps of the deploy job. Actions are pinned by commit SHA (S-14).
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+# One release at a time; a second tag waits and never cancels a release halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::Tag $GITHUB_REF_NAME points to a commit that is not on main; nothing is deployed."
+            exit 1
+          fi
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+      - name: Types
+        run: bun run typecheck
+      - name: Lint and format
+        run: bunx biome ci .
+      - name: Tests
+        run: bun test
+      - name: Build
+        run: bun run build
+
+  deploy:
+    name: deploy
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+      - name: Build
+        run: bun run build
+      - name: Restore point (D1 Time Travel bookmark)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          bunx wrangler d1 time-travel info refacciones --json > time-travel.json
+          bookmark=$(jq -er '.bookmark' time-travel.json)
+          # Only letters, digits and dashes reach GITHUB_ENV and the summary.
+          if ! [[ "$bookmark" =~ ^[A-Za-z0-9-]+$ ]]; then
+            echo "::error::Unexpected Time Travel bookmark format; stopping before migrations."
+            exit 1
+          fi
+          echo "BOOKMARK=$bookmark" >> "$GITHUB_ENV"
+          {
+            echo "### Restore point before $GITHUB_REF_NAME"
+            echo ""
+            echo "D1 bookmark: \`$bookmark\` (kept 7 days on the free plan)."
+            echo ""
+            echo "Restore only with Mario's approval: \`bunx wrangler d1 time-travel restore refacciones --bookmark=$bookmark\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bunx wrangler d1 migrations apply refacciones --remote
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bunx wrangler deploy --tag "$GITHUB_REF_NAME" --message "Release $GITHUB_REF_NAME ($GITHUB_SHA)"
+      - name: Health check
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: bun scripts/health-check.ts "$PRODUCTION_URL"
+      - name: How to go back
+        if: failure()
+        run: |
+          {
+            echo "### Release $GITHUB_REF_NAME failed"
+            echo ""
+            echo "- Code: \`bunx wrangler rollback\` to the previous Worker version (docs/deploy.md, Revert)."
+            echo "- Data, only if a migration damaged it and with Mario's approval: \`bunx wrangler d1 time-travel restore refacciones --bookmark=${BOOKMARK:-<see restore point above>}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

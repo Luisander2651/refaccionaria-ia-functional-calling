@@ -6,9 +6,26 @@ import { YAML } from 'bun';
 const root = resolve(import.meta.dirname, '..');
 const dir = resolve(root, '.github/workflows');
 
-type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
-type Job = { steps: Step[]; container?: { image: string } };
-type Workflow = { on: Record<string, unknown>; permissions?: unknown; jobs: Record<string, Job> };
+type Step = {
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  with?: Record<string, unknown>;
+  env?: Record<string, string>;
+};
+type Job = {
+  steps: Step[];
+  container?: { image: string };
+  needs?: string | string[];
+  environment?: string;
+};
+type Workflow = {
+  on: Record<string, unknown>;
+  permissions?: unknown;
+  concurrency?: unknown;
+  jobs: Record<string, Job>;
+};
 
 const files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f));
 const workflows = files.map((f) => ({
@@ -48,10 +65,16 @@ describe('CA-6: workflow security (S-11, S-14)', () => {
       expect(wf.permissions).toEqual({ contents: 'read' });
     });
 
-    test(`${file}: no pull_request_target and no secrets`, () => {
+    // Secrets: ci.yml uses none (below); release.yml only the two Cloudflare ones (spec 016).
+    test(`${file}: no pull_request_target`, () => {
       expect(Object.keys(wf.on)).not.toContain('pull_request_target');
-      expect(text).not.toMatch(/\$\{\{\s*secrets\./);
     });
+  }
+});
+
+test('CA-6 (spec 015) / CA-10 (spec 016): no workflow except release.yml uses secrets', () => {
+  for (const { file, text } of workflows.filter((w) => w.file !== 'release.yml')) {
+    expect({ file, secrets: /\$\{\{\s*secrets\./.test(text) }).toEqual({ file, secrets: false });
   }
 });
 
@@ -112,5 +135,91 @@ describe('CI jobs (spec 015)', () => {
       expect(u.schedule.interval).toBe('weekly');
       expect(u.groups).toBeDefined();
     }
+  });
+});
+
+describe('Release workflow (spec 016)', () => {
+  const rel = workflows.find((w) => w.file === 'release.yml');
+  const wf = rel?.wf as Workflow;
+  const steps = (job: string) => wf.jobs[job]?.steps ?? [];
+  const runOf = (job: string) => steps(job).map((s) => s.run ?? '');
+  const indexOf = (job: string, needle: string) => runOf(job).findIndex((r) => r.includes(needle));
+
+  test('exists', () => {
+    expect(rel).toBeDefined();
+  });
+
+  test('CA-1: only a semver tag push starts it, and the tag must be on main', () => {
+    expect(wf.on).toEqual({ push: { tags: ['v[0-9]+.[0-9]+.[0-9]+'] } });
+    const r = runOf('checks');
+    const ancestry = r.findIndex((x) => x.includes('git merge-base --is-ancestor'));
+    expect(ancestry).toBeGreaterThanOrEqual(0);
+    expect(r[ancestry]).toContain('exit 1');
+    expect(ancestry).toBeLessThan(indexOf('checks', 'bun install'));
+    const checkout = steps('checks').find((s) => s.uses?.startsWith('actions/checkout'));
+    expect(checkout?.with?.['fetch-depth']).toBe(0);
+  });
+
+  test('CA-2: checks run in order and deploy needs them', () => {
+    const order = [
+      'bun install --frozen-lockfile',
+      'bun run typecheck',
+      'bunx biome ci .',
+      'bun test',
+      'bun run build',
+    ].map((c) => indexOf('checks', c));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(wf.jobs.deploy?.needs).toBe('checks');
+  });
+
+  test('CA-3: deploy runs in the production environment', () => {
+    expect(wf.jobs.deploy?.environment).toBe('production');
+    expect(wf.jobs.checks?.environment).toBeUndefined();
+  });
+
+  test('CA-4 / CA-10: only the two Cloudflare secrets, only in deploy step env', () => {
+    const allowed = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN'];
+    const used = [...(rel?.text ?? '').matchAll(/secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]);
+    expect(new Set(used)).toEqual(new Set(allowed));
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      for (const s of job.steps) {
+        expect({ job: name, run: /secrets\./.test(s.run ?? '') }).toEqual({
+          job: name,
+          run: false,
+        });
+        const inEnv = Object.values(s.env ?? {}).some((v) => v.includes('secrets.'));
+        if (inEnv) {
+          expect(name).toBe('deploy');
+          expect(s.run ?? '').toContain('wrangler');
+          for (const [k, v] of Object.entries(s.env ?? {})) {
+            if (v.includes('secrets.')) expect(v).toBe(`\${{ secrets.${k} }}`);
+          }
+        }
+      }
+    }
+    expect(wf.permissions).toEqual({ contents: 'read' });
+  });
+
+  test('CA-5 / CA-6 / CA-7: restore point, then migrations, then deploy, then health check', () => {
+    const order = [
+      'wrangler d1 time-travel info refacciones',
+      'wrangler d1 migrations apply refacciones --remote',
+      'wrangler deploy --tag',
+      'bun scripts/health-check.ts',
+    ].map((c) => indexOf('deploy', c));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(runOf('deploy')[order[0] as number]).toContain('GITHUB_STEP_SUMMARY');
+    expect(runOf('deploy')[order[0] as number]).toContain('^[A-Za-z0-9-]+$');
+    const health = steps('deploy')[order[3] as number];
+    expect(health?.env?.PRODUCTION_URL).toMatch(/^\$\{\{\s*vars\.PRODUCTION_URL\s*\}\}$/);
+    const back = steps('deploy').at(-1);
+    expect(back?.if).toBe('failure()');
+    expect(back?.run).toContain('wrangler rollback');
+  });
+
+  test('CA-8: one release at a time, never cancelled halfway', () => {
+    expect(wf.concurrency).toEqual({ group: 'release', 'cancel-in-progress': false });
   });
 });

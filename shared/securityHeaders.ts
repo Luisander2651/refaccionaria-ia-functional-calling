@@ -1,5 +1,5 @@
 /**
- * Security headers for every response (S-05; decision 015 for fonts).
+ * Security headers for every response (S-05; decision 015 for fonts; HSTS from decision 021).
  * Defined once: the Worker middleware applies them to /api/* and the build writes them to
  * `_headers` for static assets.
  */
@@ -21,6 +21,8 @@ export const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // One year, no includeSubDomains or preload: production lives on workers.dev (decision 021).
+  'Strict-Transport-Security': 'max-age=31536000',
 } as const;
 
 /** Cloudflare `_headers` file content that applies the same headers to every static path. */
