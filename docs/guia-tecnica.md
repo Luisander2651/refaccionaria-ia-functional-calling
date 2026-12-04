@@ -26,7 +26,7 @@ tsconfig.json           only references the three tsconfig files below
 tsconfig.base.json      strict options shared by all three
 tsconfig.worker.json    Worker code: Cloudflare Worker types and Bun types, no DOM
 tsconfig.web.json       React app: DOM and Vite client types, no Node or Bun types
-tsconfig.node.json      tooling (vite.config.ts and web tests): Bun types, no DOM
+tsconfig.node.json      tooling (vite.config.ts and web tests): Bun types; DOM and vite/client too, since spec 002, because web tests render components that use window and CSS imports
 .dev.vars.example       names of the local secrets; copied to .dev.vars (never committed)
 shared/                 zod contracts and shared constants, imported by Worker and web app
   errors.ts             generic API error body
@@ -39,21 +39,23 @@ src/
     index.ts            Worker entry: exports the app built by createApp()
     app.ts              createApp(): middleware, routes, 404 and error handlers
     env.ts              Env type: the bindings from wrangler.jsonc (DB)
-    routes/             one file per route group (health.ts now)
-    services/           use cases (health.ts now)
-    db/                 parameterized D1 access (health.ts now)
+    routes/             one file per route group: health.ts, auth.ts (login, logout, me; /api/admin behind requireAdmin)
+    services/           use cases: health.ts, auth.ts (login, lockout, sessions), password.ts (PBKDF2, tokens)
+    db/                 parameterized D1 access: health.ts, admins.ts, sessions.ts, loginAttempts.ts
     middleware/         security headers (securityHeaders.ts) and errors (errors.ts)
-    testing/            createLocalEnv(), the local D1 used by tests
+    testing/            createLocalEnv() (the local D1 used by tests) and insertTestAdmin()
   web/                  React app, built by Vite
     index.html
-    main.tsx, App.tsx   empty home page
+    main.tsx, App.tsx   home page and routing by pathname (no router library): /admin/login, /admin
+    api/                fetch clients validated with the shared contracts (health.ts, auth.ts)
+    admin/              login screen, admin shell (AdminHome.tsx) and admin.css
     styles/tokens.css   design colors and fonts as CSS variables
     fonts               Baloo 2 and Nunito Sans, self-hosted through @fontsource (decision 015)
 ```
 
 Planned by decision 017 (created by spec 017): `src/worker/mcp/` (MCP endpoint and one file per tool, each calling a service) and `src/worker/oauth/` (OAuth endpoints). `src/worker/agent/` is no longer planned.
 
-`scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions).
+`scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions) and tools (`create-admin.ts`: creates an admin or resets its password, locally or in production — spec 002; `health-check.ts`: the release check — spec 016).
 
 What goes where:
 
@@ -110,6 +112,7 @@ Local commands (from the root of the repo, after `bun install`):
 
 - `bun run dev`: builds the web app, then starts `wrangler dev` (the Worker, the static files and a local D1). Open the URL that wrangler prints.
 - `bun run db:migrate:local`: applies the migrations in `migrations/` to the local D1. Run it once after cloning, and again after pulling a new migration.
+- `bun scripts/create-admin.ts <email> --local`: creates a local admin (or resets its password) and prints the generated password once. Then log in at `/admin/login` in `bun run dev`.
 - `bun run build`: builds only the web app into `dist/` (and `dist/_headers`).
 - `bun test`, `bun run typecheck`, `bun run lint`, `bunx biome format .`: the checks described in `README.md`.
 

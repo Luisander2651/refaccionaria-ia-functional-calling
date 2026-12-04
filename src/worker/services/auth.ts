@@ -79,6 +79,9 @@ export async function login(
     await burnPasswordCheck(password);
   }
 
+  // Housekeeping on every checked attempt, so failed logins can't grow the table forever.
+  await deleteAttemptsBefore(env.DB, iso(ago(now, ATTEMPTS_KEPT_MS)));
+
   if (!admin || !ok) {
     await recordAttempt(env.DB, { email, ip, at: iso(now), succeeded: false });
     const inWindow = failures.filter((f) => new Date(f) > ago(now, window)).length + 1;
@@ -93,7 +96,6 @@ export async function login(
     now: iso(now),
     expiresAt: iso(new Date(now.getTime() + SESSION_MAX_HOURS * 60 * MINUTE)),
   });
-  await deleteAttemptsBefore(env.DB, iso(ago(now, ATTEMPTS_KEPT_MS)));
   return { kind: 'ok', email: admin.email, token };
 }
 

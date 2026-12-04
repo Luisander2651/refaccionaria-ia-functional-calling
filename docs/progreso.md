@@ -16,6 +16,32 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-04 — Spec 002 admin login implemented (branch `spec/002-admin-login`)
+
+- **Done:**
+  - Spec 002 approved by Mario. Decision 022 (closes P-02 and P-03):
+    - lockout by email + IP;
+    - remaining attempts shown the same for any email;
+    - 8 h / 1 h sessions;
+    - PBKDF2 at 50,000 iterations with generated 24-character passwords;
+    - `create-admin` script.
+  - Server: migration `0002_auth.sql`; login, logout and `me`; `requireAdmin` on `/api/admin/*` and the session routes; Origin check on every mutating `/api/*` request; `scripts/create-admin.ts` (local and remote).
+  - Web: the "Acceso al panel" screen and a minimal `/admin` page with "Cerrar sesión", built by `odd:implementador`.
+- **Tests:** 129 pass. Types, Biome and build pass. Checked end to end in `wrangler dev`.
+- **Security:** two medium findings.
+  - One fixed: the clean-up of old login attempts now runs on every attempt.
+  - One in Pending for spec 003: login has no rate limit yet.
+
+**Untested:** the browser clicks of the login screen; the CPU of a production login (CA-12).
+
+**Next:**
+- Mario reviews PR and checks the screen in `bun run dev`.
+  1. Run `bun run db:migrate:local`.
+  2. Run `bun scripts/create-admin.ts <email> --local`.
+  3. Log in at `/admin/login`.
+- Spec 003 (rate limits), ideally before releasing 0.2.0.
+- After that release, create the production admin with `--remote` (`deploy.md`, step 7) and check CA-12 with `wrangler tail`.
+
 ## 2026-12-04 — Version 0.1.0 released to production (`/odd:publicar`)
 
 - **Done:**

@@ -164,7 +164,7 @@ No differences from the design. The design's sample data (the "13:05" time) is n
 | CA-8 | `src/worker/middleware/origin.test.ts` |
 | CA-9 | `src/worker/services/password.test.ts` + a test that captures `console` during login and finds no secret |
 | CA-10 | `scripts/create-admin.test.ts` (local mode against the local D1; remote mode against a fake HTTP API that checks the body has `params` and no values inside `sql`) |
-| CA-11 | `src/web/admin/Login.test.tsx` (texts, error, lockout, redirect with a fake API) + **manual** in `bun run dev` |
+| CA-11 | `src/web/admin/Login.test.tsx` (texts, error and lockout messages, escaping, no inline styles) and `src/web/api/auth.test.ts` (every answer of the API client) + **manual** in `bun run dev`: submit, redirects, logout, 390 px, focus, CSP console |
 | CA-12 | **Manual:** `wrangler tail` during a production login after the next release |
 
 ## Task plan
@@ -187,7 +187,35 @@ Contracts (`shared/auth.ts`, `shared/errors.ts`) and the migration go first, in 
 
 ## Implementation notes
 
-—
+- **Done as planned:** T1 to T3 in the main session; T4 (screens) by `odd:implementador` in a worktree, in parallel with T2; T5 (docs) in the main session.
+- **Changes from the plan:**
+  - **Lockout rule made precise.** Counting only the failures of the last 15 min would unlock the pair a minute after the 5th failure, once the 1st left the window. The rule implemented: locked while the newest 5 failures since the last success fit in 15 min and 15 min haven't passed since the newest one (`lockedUntil`, tested at minute 18).
+  - **CA-2:** `' OR 1=1 --` as email is refused by zod (400) before any query; as password it is a wrong login (401). The criterion was corrected on approval day, before coding.
+  - **CA-7:** encoded paths that Hono decodes to a protected route (`/api/%61dmin/x`, `/api/auth/%6de`) answer 401; paths that don't match (`/api//admin/x`, `/api/admin/%2e%2e/x`) answer 404. None reaches a handler without a session (the test accepts 401 or 404 and checks that no handler answered).
+  - `/api/admin` has no routes yet: it is a sub-app with `requireAdmin` on `*`, so every path under it needs a session first. Later specs add their routes there.
+  - `scripts/create-admin.ts --local` uses the persisted local D1 of `wrangler dev` (`getPlatformProxy` with `persist: true`). `--remote` uses the D1 HTTP API `/query` with `params`.
+- **T4 (agent):**
+  - It added `src/web/admin/navigate.ts`.
+  - The tooling tsconfig gained `DOM` and `vite/client`, so the web tests can render components; documented in `guia-tecnica.md` §2.
+  - Left out of the design: the show-password button and the alert icons; the logo is simplified.
+  - Reviewed in the main session: responses are validated with the shared contracts, no `dangerouslySetInnerHTML`, no inline styles (they would break the CSP), and texts match the design.
+- **End-to-end check in `wrangler dev` (workerd):**
+  - local migration and `create-admin --local`;
+  - a wrong password and an unknown email give the same 401 with 4 attempts left; no `Origin` → 403;
+  - login → 200 with the `__Host-session` cookie and all its flags; `me` → 200; logout → 204, then `me` → 401;
+  - `/admin/login` → 200 with CSP and HSTS.
+- **Architecture:** respects A-1 to A-7. Only `db/` runs SQL; routes call services; contracts are in `shared/`. `arquitectura.md` §4.1 is updated; no new components.
+- **Security (`/odd:seguridad`):** no critical or high findings.
+  - **Medium, fixed:** the clean-up of old login attempts ran only after a successful login, so failed logins could grow the table without limit. Now it runs on every checked attempt (tested).
+  - **Medium, in Pending:** login has no request rate limit until spec 003, so many IPs could spend CPU and D1 writes. The email + IP lockout already stops guessing from one place.
+  - **Checked without findings:**
+    - S-01, S-03, S-04, S-06, S-11;
+    - S-02: the same iterations for unknown and known emails;
+    - `CF-Connecting-IP` is set by Cloudflare and a client can't spoof it there;
+    - the email is normalized before counting, so `Admin@` and `admin@` are the same pair.
+  - `bun audit`: 0 vulnerabilities.
+- **Tests:** 129 pass (42 new). Types, Biome and build pass.
+- **Untested:** the browser interactions of CA-11 (manual, `bun run dev`) and CA-12 (CPU of a production login with `wrangler tail`, after the release that includes this spec).
 
 ### Consumption
 

@@ -83,3 +83,15 @@ test('CA-5: logout revokes the session on the server', async () => {
   await logout(env, s?.tokenHash as string, at(2));
   expect(await getSession(env, r.token, at(3))).toBeNull();
 });
+
+test('attempts older than 24 h are deleted on later attempts, failed ones included', async () => {
+  const ip = '10.0.0.8';
+  await login(env, bad, ip, at(0));
+  const count = () =>
+    env.DB.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ?')
+      .bind(ip)
+      .first<{ n: number }>();
+  expect((await count())?.n).toBe(1);
+  await login(env, bad, ip, at(24 * 60 + 1));
+  expect((await count())?.n).toBe(1);
+});
