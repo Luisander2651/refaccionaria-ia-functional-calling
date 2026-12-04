@@ -23,10 +23,11 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 ## 3. Module 0 — Login
 
 - Admin logs in with email and password. Passwords are stored hashed, never in plain text.
-- The session is a cookie with `HttpOnly`, `Secure`, `SameSite=Strict` and an expiry (P-03).
+- The session is a cookie with `HttpOnly`, `Secure`, `SameSite=Strict`; it lasts 8 h at most from login, or 1 h without use (decision 022).
 - The admin can log out; after logout the session no longer works on the server.
-- After several failed attempts, login is temporarily locked (P-02). The error message is the same for unknown email and wrong password.
-- Password recovery: out of scope.
+- After 5 failed attempts in 15 minutes for the same typed email from the same IP, that pair is locked for 15 minutes, even with the right password; a success resets the count (decision 022). The error message is the same for unknown email and wrong password, and it says how many attempts are left, counted the same way whether the email exists or not.
+- Admins are created, and their passwords reset, from the console with `scripts/create-admin.ts`, which generates a 24-character password (decision 022).
+- Password recovery by email: out of scope; the admin resets it from the console.
 
 ## 4. Module 1 — Public catalog
 

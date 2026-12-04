@@ -67,7 +67,7 @@ flowchart TD
 
 ## 4. Main flows
 
-### 4.1 Admin login (`funcionamiento.md` §3)
+### 4.1 Admin login (`funcionamiento.md` §3; spec 002, decision 022)
 
 ```mermaid
 sequenceDiagram
@@ -76,16 +76,22 @@ sequenceDiagram
   participant S as Session service
   participant D as D1
   B->>R: POST /api/auth/login (email, password)
-  R->>R: rate limit, Origin check, zod
-  R->>S: login
-  S->>D: read admin, failed attempts
-  alt locked or wrong password
-    S->>D: record attempt
-    S-->>R: same generic error
-    R-->>B: 401 (or 429)
-  else ok
-    S->>D: create session (hashed token)
-    R-->>B: Set-Cookie HttpOnly Secure SameSite=Strict
+  R->>R: Origin check (403), zod (400); rate limit is spec 003
+  R->>S: login(email, password, ip)
+  S->>D: failures of email + IP in last 15 min
+  alt 5 or more
+    S-->>R: locked
+    R-->>B: 429 locked, retryAt
+  else
+    S->>D: read admin by email
+    S->>S: PBKDF2 (dummy salt if unknown), constant-time compare
+    alt unknown or wrong
+      S->>D: record failure
+      R-->>B: 401 invalid_credentials, remainingAttempts
+    else ok
+      S->>D: record success, create session (SHA-256 of token)
+      R-->>B: Set-Cookie __Host-session HttpOnly Secure SameSite=Strict
+    end
   end
 ```
 

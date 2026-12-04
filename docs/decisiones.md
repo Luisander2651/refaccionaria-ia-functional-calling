@@ -299,3 +299,18 @@ Decided by: Mario Gutierrez (approving spec 016).
 - **Discarded alternatives:** exporting the database in the workflow as an encrypted artifact (a key to look after); manual export before the tag (depends on remembering it); staging deployed on every push to `main`; deploying on the tag with no approval; a custom domain now.
 - **What changes:** decision 007 (completes how the release runs). `docs/deploy.md` (release and revert steps), `arquitectura.md` §4.5 and §6, `seguridad.md` (new S-16; the HSTS item leaves "Pending"), profile (Remote database, publicar rules). Staging and a custom domain each come with their own decision.
 - **For non-programmers:** to publish, Mario creates a version tag and then approves the release on GitHub. Before touching the database, the release notes a point to go back to, kept for 7 days.
+
+## 022 — Admin login: lockout by email + IP, 8 h sessions, PBKDF2 sized to the free plan, admin script (2026-12-04)
+
+Decided by: Mario Gutierrez (approving spec 002). Answers P-02 and P-03; answers the hashing part of P-07.
+
+- **What was decided:**
+  - **Lockout (P-02):** counted by **typed email + IP**: 5 failures in 15 minutes lock that pair for 15 minutes, even with the right password; a success resets the count.
+  - **Remaining attempts:** the login error says how many attempts are left ("Te quedan N intentos…"), as the design shows. It is counted by the typed email, whether it exists or not, so it doesn't reveal which emails exist.
+  - **Session (P-03):** 8 hours at most from login, or 1 hour without use. Random 32-byte token in the `__Host-session` cookie (`HttpOnly; Secure; SameSite=Strict`), stored only as its SHA-256.
+  - **Passwords (P-07, hashing):** PBKDF2-SHA256 with a 16-byte random salt, starting at **50,000 iterations**, stored with each hash so the count can be raised later. Measured on 2026-12-04: about 13 ms per hash at 100,000 iterations (the Workers maximum) and 7 ms at 60,000, against the free plan's 10 ms of CPU. The CPU of a production login is checked with `wrangler tail` after the next release; if it doesn't fit, the count is lowered with a new decision.
+  - **Admins from the console:** `scripts/create-admin.ts` creates an admin or resets its password, generating a random 24-character password that it prints once. Locally it uses the local D1; for production it uses the D1 HTTP API with bound parameters and the Cloudflare token from the shell. Resetting revokes the admin's sessions.
+- **Why:** with a single admin, locking the account itself would let anyone keep the admin out; locking by email + IP stops guessing from one place, and spec 003's rate limit stops it from many. Fewer iterations than OWASP's 600,000 are offset by long generated passwords, which can't be guessed even from a leaked hash, and keep the login inside the free plan.
+- **Discarded alternatives:** lockout by account and by IP (the previous P-02 assumption); hiding the remaining attempts; 100,000 iterations and the paid plan if needed; 12 h / 2 h sessions; building SQL text in the admin script.
+- **What changes:** closes P-02 and P-03. Updated `funcionamiento.md` §3, `arquitectura.md` §4.1, `preguntas-abiertas.md` and the spec index (002).
+- **For non-programmers:** the admin logs in with a long password the system generates; after 5 mistakes from the same place, that place waits 15 minutes; the session lasts a work day.

@@ -57,11 +57,11 @@ Sesión `bd72d5d2`, desde 2026-12-04T21:17:17.045Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 71 | 96,177 | 16,434,001 | 60,763 | 39 | $4.98 |
+| Sesión principal | claude-opus-5-5 | 87 | 124,731 | 20,916,623 | 79,615 | 46 | $6.40 |
 | web-fetch: Check D1 Time Travel free plan | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 | 0 | $0.00 |
-| **Total** | claude-opus-5-5 | 71 | 96,177 | 16,434,001 | 60,763 |  | $4.98 |
+| **Total** | claude-opus-5-5 | 87 | 124,731 | 20,916,623 | 79,615 |  | $6.40 |
 | **Total** | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 |  | $0.00 |
 
-**Costo estimado total:** $4.98 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 016","version":"0.2.0","desde":"2026-12-04T21:17:17.045Z","hasta":null,"respuestas":73,"entrada":170,"escrituraCache":106367,"lecturaCache":16438511,"salida":62425,"minutos":39,"costo":4.9849502,"porModelo":{"claude-opus-5-5":{"respuestas":71,"entrada":166,"escrituraCache":96011,"lecturaCache":16434001,"salida":60763},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
+**Costo estimado total:** $6.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 016","version":"0.2.0","desde":"2026-12-04T21:17:17.045Z","hasta":null,"respuestas":89,"entrada":208,"escrituraCache":134883,"lecturaCache":20921133,"salida":81277,"minutos":46,"costo":6.4012465999999995,"porModelo":{"claude-opus-5-5":{"respuestas":87,"entrada":204,"escrituraCache":124527,"lecturaCache":20916623,"salida":79615},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
 <!-- /odd-consumo:spec-016:2026-12-04T21:17:17.045Z -->
