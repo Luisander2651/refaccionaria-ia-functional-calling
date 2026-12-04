@@ -1,6 +1,6 @@
 # Spec 016 — Release: Action by tag
 
-- **Status:** In progress
+- **Status:** Done (PR #9, merged 2026-12-04)
 - **Size:** L
 - **Branch:** `spec/016-release`
 - **Depends on:** specs 001 and 015
@@ -186,11 +186,11 @@ Rama `spec/016-release` en este equipo (plugin odd 0.2.0). Lo actualizan solos l
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 36 | 51,680 | 7,740,307 | 34,980 | 7 | $2.51 |
+| Sesión principal | claude-opus-5-5 | 54 | 65,635 | 12,270,540 | 47,741 | 28 | $3.74 |
 | web-fetch: Check D1 Time Travel free plan | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 | 0 | $0.00 |
-| **Total** | claude-opus-5-5 | 36 | 51,680 | 7,740,307 | 34,980 |  | $2.51 |
+| **Total** | claude-opus-5-5 | 54 | 65,635 | 12,270,540 | 47,741 |  | $3.74 |
 | **Total** | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 |  | $0.00 |
 
-**Costo estimado total:** $2.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/016-release","carril":null,"version":"0.2.0","desde":"2026-12-04T21:21:44.388Z","respuestas":38,"entrada":80,"escrituraCache":61960,"lecturaCache":7744817,"salida":36642,"minutos":7,"costo":2.5081564000000003,"porModelo":{"claude-opus-5-5":{"respuestas":36,"entrada":76,"escrituraCache":51604,"lecturaCache":7740307,"salida":34980},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
+**Costo estimado total:** $3.74 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/016-release","carril":null,"version":"0.2.0","desde":"2026-12-04T21:21:44.388Z","respuestas":56,"entrada":128,"escrituraCache":75867,"lecturaCache":12275050,"salida":49403,"minutos":28,"costo":3.73915,"porModelo":{"claude-opus-5-5":{"respuestas":54,"entrada":124,"escrituraCache":65511,"lecturaCache":12270540,"salida":47741},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
 <!-- /odd-consumo:rama:spec/016-release -->

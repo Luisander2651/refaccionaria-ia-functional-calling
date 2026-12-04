@@ -57,11 +57,11 @@ Sesión `bd72d5d2`, desde 2026-12-04T21:17:17.045Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 40 | 73,778 | 8,445,431 | 41,011 | 11 | $2.88 |
+| Sesión principal | claude-opus-5-5 | 64 | 93,738 | 14,550,814 | 58,127 | 34 | $4.54 |
 | web-fetch: Check D1 Time Travel free plan | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 | 0 | $0.00 |
-| **Total** | claude-opus-5-5 | 40 | 73,778 | 8,445,431 | 41,011 |  | $2.88 |
+| **Total** | claude-opus-5-5 | 64 | 93,738 | 14,550,814 | 58,127 |  | $4.54 |
 | **Total** | claude-haiku-5-5 | 2 | 10,360 | 4,510 | 1,662 |  | $0.00 |
 
-**Costo estimado total:** $2.88 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 016","version":"0.2.0","desde":"2026-12-04T21:17:17.045Z","hasta":null,"respuestas":42,"entrada":90,"escrituraCache":84048,"lecturaCache":8449941,"salida":42673,"minutos":11,"costo":2.8802812,"porModelo":{"claude-opus-5-5":{"respuestas":40,"entrada":86,"escrituraCache":73692,"lecturaCache":8445431,"salida":41011},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
+**Costo estimado total:** $4.54 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 016","version":"0.2.0","desde":"2026-12-04T21:17:17.045Z","hasta":null,"respuestas":66,"entrada":152,"escrituraCache":103946,"lecturaCache":14555324,"salida":59789,"minutos":34,"costo":4.543415799999999,"porModelo":{"claude-opus-5-5":{"respuestas":64,"entrada":148,"escrituraCache":93590,"lecturaCache":14550814,"salida":58127},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":10356,"lecturaCache":4510,"salida":1662}}} -->
 <!-- /odd-consumo:spec-016:2026-12-04T21:17:17.045Z -->

@@ -50,7 +50,7 @@ Done once by Mario, in this order (spec 016, decision 021). Nothing here goes in
    - Deployment branches and tags: "Selected branches and tags" → add the tag rule `v*`.
    - Environment secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. **Not** as repository secrets.
 4. **Tag ruleset.** Repo → Settings → Rules → Rulesets → New tag ruleset `release tags`: target `v*`, enforcement Active, rules "Restrict creations", "Restrict updates" and "Restrict deletions", bypass list only Repository admin. A published tag can't be moved or deleted.
-5. **Production URL.** Repo → Settings → Secrets and variables → Actions → **Variables** → `PRODUCTION_URL` = `https://refacciones-tortilleras.<account subdomain>.workers.dev` (no trailing slash). It is a variable, not a secret. The subdomain appears in Workers & Pages → the account's `workers.dev` subdomain.
+5. **Production URL.** As a variable of the environment `production` (Settings → Environments → production → Environment variables; done this way on 2026-12-04) or of the repo (Settings → Secrets and variables → Actions → **Variables**): `PRODUCTION_URL` = `https://refacciones-tortilleras.<account subdomain>.workers.dev` (no trailing slash). It is a variable, not a secret. The subdomain appears in Workers & Pages → the account's `workers.dev` subdomain.
 6. **Branch protection on `main`** (if not done after spec 015): Settings → Branches → rule for `main` → "Require status checks to pass" with `quality`, `semgrep`, `gitleaks` and `osv-scanner`.
 7. **Admin user:** created from the console when spec 002 exists (not needed for the first release).
 
