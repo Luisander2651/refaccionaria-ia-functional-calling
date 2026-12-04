@@ -17,7 +17,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | ------ | ------------------------- | ----- |
 | Catálogo (public search and results) | `prototipo/Main.dc.html` | 009 |
 | Ficha de refacción (product page) | `prototipo/Ficha.dc.html` | 010 |
-| Inicio de sesión (login, error, lockout) | `prototipo/Acceso.dc.html` | 002 |
+| Inicio de sesión — "Sello pintado" since 2026-12-04 (login, error, lockout) | `prototipo/Acceso.dc.html` (`AccesoSello.dc.html` is the same variant, kept as the designer named it) | 002 |
 | Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
 | Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
 | Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 |
@@ -42,13 +42,14 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Propuestas — batches, deactivations, origin | Rows come from one note, with "Ver conversación" | Pending proposals grouped by **batch** (approve or reject whole or row by row); a third kind, **deactivation**; each row shows reason and origin (Claude's text + server stamp) instead of "Ver conversación"; superseded and outdated rows marked | 018, 019 |
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
 | Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
+| Inicio de sesión | Title "¡Qué gusto verte!"; brand tag "Gutiérrez" | Title "Acceso al panel"; brand tag "Refaccionaria Gutiérrez" (Mario, 2026-12-04) | 023 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
 
 Not covered by any decision yet, to settle in the spec that builds the screen:
 
 - **Bitácora:** "Exportar CSV" is not in `funcionamiento.md` (spec 004; a CSV export must escape formulas — CSV injection).
 - **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" (spec 014; batch approval is decided — decision 018 — but approving by match level is not). "Ver conversación" no longer applies (decision 017).
-- **Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists (S-02, spec 002).
+- ~~**Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists~~ — settled by decision 022: counted by typed email, the same for any email.
 
 ## What the design simplifies and is not copied
 
@@ -63,3 +64,4 @@ Not covered by any decision yet, to settle in the spec that builds the screen:
 | Date | What changed | Affected specs | Decision |
 | ---- | ------------ | -------------- | -------- |
 | 2026-11-29 | First import: 9 screens (desktop + mobile) and `canvas.json` | 002, 004, 007–014 | 003 (reference); departures under 004, 005, 006 |
+| 2026-12-04 | `/odd:diseno actualizar`: "Inicio de sesión" redesigned ("Sello pintado": painted seal, card with black border and yellow shadow, red brand tag, "Entrar al panel", show-password button, idle-session note, checkered strip); new `AccesoSello` boards (same variant); `canvas.json`. The other 16 boards are unchanged | 002 (in progress, adopted in its PR) | 023 |

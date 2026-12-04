@@ -147,3 +147,4 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
+| Login has no request rate limit yet (found in the spec 002 review, 2026-12-04): many logins from many IPs can spend CPU (PBKDF2, ~7 ms each) and D1 writes (one per attempt) of the free plan, even though the email + IP lockout stops guessing from one place | Medium | S-02, S-10 | Spec 003, before the release that includes spec 002 if possible |

@@ -40,7 +40,7 @@ The reference for screens and flows. Imported and updated with `/odd:diseno`.
 - **Main file:** `diseno/prototipo/Main.dc.html` (all boards in `diseno/prototipo/canvas.json`; screen list in `diseno/LEEME.md`)
 - **Readable logic:** — (static markup; the small scripts only fill sample lists)
 - **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
-- **Copy from:** 2026-11-29
+- **Copy from:** 2026-11-29; "Inicio de sesión" updated 2026-12-04
 - **How to view it:** the Claude Design link (local `.dc.html` files need the Claude Design runtime, not exported; read them as markup)
 - **Colors and font (Colores y fuente):** fonts Baloo 2 (600–800, titles and logo) and Nunito Sans (400–800, text), self-hosted as static assets (decision 015; not loaded from Google Fonts). Colors: background `#FFFAEB`, text `#1B1B1B`, secondary text `#5C5346` / `#8A7F6A`, borders `#EADFC0`, surface `#FFFFFF`, brand yellow `#F6D10F` (header) and `#FFF4BF`, brand red `#C8102E` (logo, header border, errors) and `#FDE8EB`, green `#2E7D32` / `#E7F3E7` (success, high match), amber `#D99A2B` / `#7A4E00` / `#FCEFD2` (doubtful, warnings), links `#1F5FAD` (hover `#16467F`) and `#E6EEF9`. Focus: 3 px `#1B1B1B` outline.
 - **What wins:** if the design and `docs/decisiones.md` disagree, the decision wins. Departing from the design is recorded as a "design change" in `docs/decisiones.md`.

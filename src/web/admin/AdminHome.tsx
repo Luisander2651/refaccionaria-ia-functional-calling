@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react';
+import type { SessionInfo } from '../../../shared/auth';
+import { logout, me } from '../api/auth';
+import './admin.css';
+import { navigate } from './navigate';
+
+export function AdminShell({ email, onLogout }: { email: string; onLogout?: () => void }) {
+  return (
+    <div className="admin-page">
+      <header className="admin-header">
+        <span className="admin-brand">Refacciones Tortilleras</span>
+        <span className="admin-user">{email}</span>
+        <button type="button" className="admin-logout" onClick={onLogout}>
+          Cerrar sesión
+        </button>
+      </header>
+      <main className="admin-body">
+        <h1>Panel de administración</h1>
+        <p>Las secciones del panel llegan en las siguientes versiones.</p>
+      </main>
+    </div>
+  );
+}
+
+export function AdminHome() {
+  const [session, setSession] = useState<SessionInfo | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    me().then((s) => {
+      if (!alive) return;
+      if (s) setSession(s);
+      else navigate('/admin/login');
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function onLogout() {
+    await logout();
+    navigate('/admin/login');
+  }
+
+  if (!session) return <p className="admin-loading">Cargando…</p>;
+  return <AdminShell email={session.email} onLogout={onLogout} />;
+}
