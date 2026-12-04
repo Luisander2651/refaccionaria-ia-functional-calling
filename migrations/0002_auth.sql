@@ -3,13 +3,16 @@
 
 CREATE TABLE admins (
   id TEXT PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   password_salt TEXT NOT NULL,
   password_iterations INTEGER NOT NULL,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+-- Named unique index (not an inline UNIQUE), so it matches the Drizzle schema (spec 020).
+CREATE UNIQUE INDEX admins_email_unique ON admins (email);
 
 CREATE TABLE sessions (
   token_hash TEXT PRIMARY KEY,
