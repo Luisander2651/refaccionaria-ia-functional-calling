@@ -148,7 +148,7 @@ Filled when implementation starts.
   - health → 200;
   - two logins with an unknown email → 401 with 4, then 3 attempts left (the lockout queries through Drizzle);
   - `me` without a session → 401.
-- **Mutation checks:** an extra column in the schema makes `schema-sync` fail, and a `.prepare(\`…${x}\`)` in a service makes `db-rules` fail.
+- **Mutation checks:** an extra column in the schema makes `schema-sync` fail, and a `.prepare()` with an interpolated template string in a service makes `db-rules` fail.
 - **Architecture:** respects A-1 to A-7. Only `db/` (and `scripts/`) import drizzle-orm. `arquitectura.md` §2 is updated; no new components.
 - **Security:** see the review in the PR.
   - `drizzle-orm` 0.45.4 ≥ 0.45.2 (GHSA-gpj5-g38j-94v9).
