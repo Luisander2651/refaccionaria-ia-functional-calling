@@ -114,7 +114,12 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Tool | What it checks | How it runs |
 | ---- | -------------- | ----------- |
-| — (none yet) | | |
+| Semgrep CE 1.188.0 (`p/typescript`, `p/javascript`, `p/react`, `p/secrets`) | Code patterns: injection, XSS, unsafe APIs, hard-coded secrets | CI job `semgrep` on every PR and push to `main`; fails on `ERROR` findings |
+| gitleaks 8.30.1 | Secrets committed anywhere in the history | CI job `gitleaks` (full history); fails on any finding |
+| OSV-Scanner 2.7.1 | Known vulnerabilities in `bun.lock` | CI job `osv-scanner`; `scripts/osv-gate.ts` fails on high or critical (CVSS ≥ 7.0 or GHSA HIGH/CRITICAL) |
+| Dependabot | Outdated dependencies and GitHub actions | Weekly update PRs (`.github/dependabot.yml`), minor and patch grouped |
+| `scripts/workflows.test.ts` | Workflows: actions pinned by SHA, images by digest, read-only permissions, no `pull_request_target`, no secrets | `bun test` (job `quality`) |
+| `bun audit` | Same as OSV-Scanner, faster | Locally, by hand |
 
 ## How it is updated
 
@@ -129,5 +134,4 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
-| No automatic scanners yet: Semgrep (code), gitleaks (secrets), OSV-Scanner (dependencies) and Dependabot chosen (decision 008) | Low | S-05, S-06, S-11 | Spec 015 |
 | `Strict-Transport-Security` header missing (found in the spec 001 review, 2026-12-02); not needed on `*.workers.dev`, which forces HTTPS | Medium | S-05 | Spec 016 (domain and environments) |
