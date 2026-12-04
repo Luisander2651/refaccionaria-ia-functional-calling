@@ -1,4 +1,7 @@
-export function App() {
+import { AdminHome } from './admin/AdminHome';
+import { Login } from './admin/Login';
+
+function Home() {
   return (
     <main>
       <h1>Refacciones Tortilleras</h1>
@@ -6,4 +9,12 @@ export function App() {
       <a href="/admin">Acceso admin</a>
     </main>
   );
+}
+
+/** Minimal routing by pathname; no router library. */
+export function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/admin/login') return <Login />;
+  if (path === '/admin') return <AdminHome />;
+  return <Home />;
 }
