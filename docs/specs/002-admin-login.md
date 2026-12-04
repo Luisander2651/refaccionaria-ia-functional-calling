@@ -247,13 +247,13 @@ Rama `spec/002-admin-login` en este equipo (plugin odd 0.2.0). Lo actualizan sol
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 58 | 449,254 | 19,591,952 | 63,294 | 30 | $7.43 |
+| Sesión principal | claude-opus-5-5 | 96 | 888,056 | 35,678,932 | 93,768 | 41 | $13.45 |
 | web-fetch: Read new login design page | claude-haiku-5-5 | 2 | 6,884 | 4,801 | 1,016 | 0 | $0.00 |
 | odd:implementador: T4 login screens spec 002 | claude-sonnet-5-5 | 12 | 53,015 | 397,727 | 21,011 | 3 | $0.38 |
-| **Total** | claude-opus-5-5 | 58 | 449,254 | 19,591,952 | 63,294 |  | $7.43 |
+| **Total** | claude-opus-5-5 | 96 | 888,056 | 35,678,932 | 93,768 |  | $13.45 |
 | **Total** | claude-haiku-5-5 | 2 | 6,884 | 4,801 | 1,016 |  | $0.00 |
 | **Total** | claude-sonnet-5-5 | 12 | 53,015 | 397,727 | 21,011 |  | $0.38 |
 
-**Costo estimado total:** $7.81 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/002-admin-login","carril":null,"version":"0.2.0","desde":"2026-12-04T22:03:28.682Z","respuestas":72,"entrada":162,"escrituraCache":508991,"lecturaCache":19994480,"salida":85321,"minutos":30,"costo":7.81423101,"porModelo":{"claude-opus-5-5":{"respuestas":58,"entrada":134,"escrituraCache":449120,"lecturaCache":19591952,"salida":63294},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":6880,"lecturaCache":4801,"salida":1016},"claude-sonnet-5-5":{"respuestas":12,"entrada":24,"escrituraCache":52991,"lecturaCache":397727,"salida":21011}}} -->
+**Costo estimado total:** $13.84 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/002-admin-login","carril":null,"version":"0.2.0","desde":"2026-12-04T22:03:28.682Z","respuestas":110,"entrada":242,"escrituraCache":947713,"lecturaCache":36081460,"salida":115795,"minutos":41,"costo":13.83503701,"porModelo":{"claude-opus-5-5":{"respuestas":96,"entrada":214,"escrituraCache":887842,"lecturaCache":35678932,"salida":93768},"claude-haiku-5-5":{"respuestas":2,"entrada":4,"escrituraCache":6880,"lecturaCache":4801,"salida":1016},"claude-sonnet-5-5":{"respuestas":12,"entrada":24,"escrituraCache":52991,"lecturaCache":397727,"salida":21011}}} -->
 <!-- /odd-consumo:rama:spec/002-admin-login -->

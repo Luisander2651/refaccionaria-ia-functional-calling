@@ -1,21 +1,39 @@
-/** Data access for admins (spec 002). Every query is prepared and bound (A-1, S-06). */
-export type AdminRow = {
-  id: string;
-  email: string;
-  password_hash: string;
-  password_salt: string;
-  password_iterations: number;
-};
+/** Data access for admins (spec 002), through Drizzle (decision 024; A-1, S-06). */
+import { eq } from 'drizzle-orm';
+import { db } from './client';
+import { admins } from './schema';
 
-export function findAdminByEmail(db: D1Database, email: string): Promise<AdminRow | null> {
-  return db
-    .prepare(
-      'SELECT id, email, password_hash, password_salt, password_iterations FROM admins WHERE email = ?',
-    )
-    .bind(email)
-    .first<AdminRow>();
+export type AdminRow = Pick<
+  typeof admins.$inferSelect,
+  'id' | 'email' | 'password_hash' | 'password_salt' | 'password_iterations'
+>;
+
+export async function findAdminByEmail(
+  binding: D1Database,
+  email: string,
+): Promise<AdminRow | null> {
+  const row = await db(binding)
+    .select({
+      id: admins.id,
+      email: admins.email,
+      password_hash: admins.password_hash,
+      password_salt: admins.password_salt,
+      password_iterations: admins.password_iterations,
+    })
+    .from(admins)
+    .where(eq(admins.email, email))
+    .get();
+  return row ?? null;
 }
 
-export function findAdminEmailById(db: D1Database, id: string): Promise<{ email: string } | null> {
-  return db.prepare('SELECT email FROM admins WHERE id = ?').bind(id).first<{ email: string }>();
+export async function findAdminEmailById(
+  binding: D1Database,
+  id: string,
+): Promise<{ email: string } | null> {
+  const row = await db(binding)
+    .select({ email: admins.email })
+    .from(admins)
+    .where(eq(admins.id, id))
+    .get();
+  return row ?? null;
 }

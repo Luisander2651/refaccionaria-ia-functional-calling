@@ -59,8 +59,8 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-06 — SQL injection in D1.** OWASP A05 · ASVS V1.
 
 - **Risk:** a search term or filter alters the query and reads or changes data.
-- **Required:** every query uses `prepare(...).bind(...)`; dynamic sorting/filters use allow-lists, never interpolated text.
-- **Tested:** search with `' OR 1=1 --` returns normal results; a review/grep finds no SQL built with template strings that include input.
+- **Required:** every query goes through Drizzle's query builder, or its `sql` tag, which binds values (decision 024); no `sql.raw()`, `sql.identifier()` or SQL built from strings with input; dynamic sorting/filters use allow-lists that map to schema columns.
+- **Tested:** search with `' OR 1=1 --` returns normal results; `scripts/db-rules.test.ts` fails on `sql.raw(`, `sql.identifier(`, `.prepare(` with a template string, or `drizzle-orm`/`env.DB` used outside `src/worker/db/` and `scripts/`.
 
 **S-07 — Prompt injection through Claude Desktop / excessive tool agency.** OWASP LLM01:2026, LLM03:2026 · Agentic ASI01, ASI02 · A06. *(Rewritten by decision 017; before, it covered the agent inside the Worker.)*
 
@@ -95,7 +95,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-11 — Secret exposure and leaky errors.** OWASP A02 · ASVS V13, V16.
 
 - **Risk:** a secret (OAuth signing secret, Cloudflare token; until decision 017, the model API key) ends up in the repo, the frontend bundle or the logs; errors (including MCP tool errors) show stack traces or SQL.
-- **Required:** secrets only as Worker secrets; `.dev.vars` in `.gitignore`; error responses and tool errors are generic with no internal detail; logs don't include secrets, passwords, session tokens or OAuth tokens.
+- **Required:** secrets only as Worker secrets; `.dev.vars` in `.gitignore`; error responses and tool errors are generic with no internal detail; logs don't include secrets, passwords, session tokens or OAuth tokens. Database errors are logged with their SQL text and cause only, never the bound parameters (Drizzle puts them in the error message — spec 020).
 - **Tested:** grep of the built frontend and the repo finds no key; a forced internal error returns a generic message.
 
 **S-12 — Missing or alterable audit trail.** OWASP A09 · ASVS V16.
@@ -107,7 +107,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-14 — Vulnerable or tampered dependencies.** OWASP A03 · ASVS V15.
 
 - **Risk:** a dependency with a known vulnerability (or a compromised package or GitHub action) runs inside the Worker or the release workflow, with access to the D1 data and the deploy secrets.
-- **Required:** install with `bun install --frozen-lockfile`; OSV-Scanner and Dependabot in CI (decision 008); GitHub actions pinned by commit SHA; minimum versions from current advisories: `hono` ≥ 4.13.16 (csrf `text/ping` bypass, `mount()`/RegExpRouter middleware bypass, `serveStatic` double decoding), `zod` ≥ 4.6.6 (memory exhaustion), `ai` ≥ 5.0.52 (file type allow-list bypass; no longer installed after decision 017), `wrangler` ≥ 4.59.1 (command injection), `vite` at its latest patched release (dev server issues). Revisited in every `/odd:seguridad actualizar`.
+- **Required:** install with `bun install --frozen-lockfile`; OSV-Scanner and Dependabot in CI (decision 008); GitHub actions pinned by commit SHA; minimum versions from current advisories: `hono` ≥ 4.13.16 (csrf `text/ping` bypass, `mount()`/RegExpRouter middleware bypass, `serveStatic` double decoding), `zod` ≥ 4.6.6 (memory exhaustion), `drizzle-orm` ≥ 0.45.2 (SQL injection through badly escaped identifiers, GHSA-gpj5-g38j-94v9), `ai` ≥ 5.0.52 (file type allow-list bypass; no longer installed after decision 017), `wrangler` ≥ 4.59.1 (command injection), `vite` at its latest patched release (dev server issues). Revisited in every `/odd:seguridad actualizar`.
 - **Tested:** CI fails on a high or critical OSV finding or on a lockfile mismatch; a check lists the installed versions against the minimums above.
 
 **S-15 — Stolen, leaked or over-broad MCP OAuth tokens.** OWASP A07, A01 · ASVS V7, V10. *(Added by decision 020.)*
@@ -147,4 +147,5 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
+| `bun audit`: esbuild ≤ 0.24.2 dev server lets any website read its responses (GHSA-67mh-4wv8-2f99), through drizzle-kit, vite (tsx) and wrangler (found in the spec 020 review, 2026-12-04). None of them runs esbuild's dev server here; drizzle-kit only bundles its config. Dev dependency only, never in the Worker | Low | S-14 | When drizzle-kit, tsx and wrangler move to a patched esbuild (Dependabot) |
 | Login has no request rate limit yet (found in the spec 002 review, 2026-12-04): many logins from many IPs can spend CPU (PBKDF2, ~7 ms each) and D1 writes (one per attempt) of the free plan, even though the email + IP lockout stops guessing from one place | Medium | S-02, S-10 | Spec 003, before the release that includes spec 002 if possible |

@@ -6,21 +6,28 @@
  *   bun scripts/create-admin.ts <email> --remote   production D1, through the D1 HTTP API;
  *                                                  needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
  *
- * Every statement uses bound parameters, locally and remotely (S-06). Nothing but the new
+ * Every statement goes through Drizzle with bound parameters, locally and remotely (S-06;
+ * decision 024). Nothing but the new
  * password is printed; the hash never leaves the database write.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { and, eq, isNull } from 'drizzle-orm';
+import { drizzle as drizzleD1 } from 'drizzle-orm/d1';
+import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
+import { drizzle as drizzleProxy } from 'drizzle-orm/sqlite-proxy';
 import { LoginRequest } from '../shared/auth';
+import { admins, schema, sessions } from '../src/worker/db/schema';
+import { isQueryError } from '../src/worker/middleware/errors';
 import { generatePassword, hashPassword } from '../src/worker/services/password';
 
-/** Runs one parameterized statement and returns its rows. */
-export type Exec = (sql: string, params: (string | number)[]) => Promise<Record<string, unknown>[]>;
+/** Any async SQLite Drizzle database with our schema: the local D1 binding or the HTTP proxy. */
+export type AdminDb = BaseSQLiteDatabase<'async', unknown, typeof schema>;
 
 export type UpsertResult = { created: boolean; password: string };
 
 export async function upsertAdmin(
-  exec: Exec,
+  d: AdminDb,
   rawEmail: string,
   now: Date = new Date(),
   iterations?: number,
@@ -32,60 +39,82 @@ export async function upsertAdmin(
   const h = await hashPassword(password, iterations);
   const at = now.toISOString();
 
-  const existing = await exec('SELECT id FROM admins WHERE email = ?', [email]);
-  const id = existing[0]?.id;
-  if (typeof id === 'string') {
-    await exec(
-      'UPDATE admins SET password_hash = ?, password_salt = ?, password_iterations = ?, updated_at = ? WHERE id = ?',
-      [h.hash, h.salt, h.iterations, at, id],
-    );
-    await exec('UPDATE sessions SET revoked_at = ? WHERE admin_id = ? AND revoked_at IS NULL', [
-      at,
-      id,
-    ]);
+  const existing = await d
+    .select({ id: admins.id })
+    .from(admins)
+    .where(eq(admins.email, email))
+    .get();
+  if (existing) {
+    await d
+      .update(admins)
+      .set({
+        password_hash: h.hash,
+        password_salt: h.salt,
+        password_iterations: h.iterations,
+        updated_at: at,
+      })
+      .where(eq(admins.id, existing.id));
+    await d
+      .update(sessions)
+      .set({ revoked_at: at })
+      .where(and(eq(sessions.admin_id, existing.id), isNull(sessions.revoked_at)));
     return { created: false, password };
   }
-  await exec(
-    `INSERT INTO admins (id, email, password_hash, password_salt, password_iterations, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [crypto.randomUUID(), email, h.hash, h.salt, h.iterations, at, at],
-  );
+  await d.insert(admins).values({
+    id: crypto.randomUUID(),
+    email,
+    password_hash: h.hash,
+    password_salt: h.salt,
+    password_iterations: h.iterations,
+    created_at: at,
+    updated_at: at,
+  });
   return { created: true, password };
 }
 
-/** Executor over a D1 binding (local). */
-export function d1Exec(db: D1Database): Exec {
-  return async (sql, params) => {
-    const { results } = await db
-      .prepare(sql)
-      .bind(...params)
-      .all<Record<string, unknown>>();
-    return results;
-  };
+/** Drizzle over a D1 binding (local). */
+export function d1Db(binding: D1Database): AdminDb {
+  return drizzleD1(binding, { schema }) as unknown as AdminDb;
 }
 
-/** Executor over the D1 HTTP API (remote), with `params` sent apart from the SQL text. */
-export function httpExec(opts: {
+/**
+ * Drizzle over the D1 HTTP API (remote): its SQLite proxy posts each statement to `/raw` with
+ * `params` sent apart from the SQL text (S-06).
+ */
+export function httpDb(opts: {
   accountId: string;
   databaseId: string;
   token: string;
   fetchFn?: typeof fetch;
-}): Exec {
-  const url = `https://api.cloudflare.com/client/v4/accounts/${opts.accountId}/d1/database/${opts.databaseId}/query`;
+}): AdminDb {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${opts.accountId}/d1/database/${opts.databaseId}/raw`;
   const fetchFn = opts.fetchFn ?? fetch;
-  return async (sql, params) => {
-    const res = await fetchFn(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${opts.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql, params }),
-    });
-    const body = (await res.json().catch(() => null)) as {
-      success?: boolean;
-      result?: { results?: Record<string, unknown>[] }[];
-    } | null;
-    if (!res.ok || !body?.success) throw new Error(`D1 HTTP API failed with status ${res.status}`);
-    return body.result?.[0]?.results ?? [];
-  };
+  return drizzleProxy(
+    async (sql, params, method) => {
+      const res = await fetchFn(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${opts.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql, params }),
+      });
+      const body = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        result?: { results?: { rows?: unknown[][] } }[];
+      } | null;
+      if (!res.ok || !body?.success)
+        throw new Error(`D1 HTTP API failed with status ${res.status}`);
+      const rows = body.result?.[0]?.results?.rows ?? [];
+      // For `get`, the proxy expects the single row's values, or undefined when there is none
+      // (an empty array would read as a row with undefined columns). Its type says any[].
+      return { rows: (method === 'get' ? rows[0] : rows) as unknown[] };
+    },
+    { schema },
+  ) as unknown as AdminDb;
+}
+
+/** A message for the operator that never includes query parameters. */
+export function describeError(e: unknown): string {
+  if (isQueryError(e)) return e.cause instanceof Error ? e.cause.message : 'database query failed';
+  return e instanceof Error ? e.message : 'unknown error';
 }
 
 function productionDatabaseId(): string {
@@ -108,29 +137,36 @@ if (import.meta.main) {
   }
 
   let result: UpsertResult;
-  if (mode === '--remote') {
-    const token = process.env.CLOUDFLARE_API_TOKEN;
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    if (!token || !accountId) {
-      console.error('Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in this shell first.');
-      process.exit(2);
+  try {
+    if (mode === '--remote') {
+      const token = process.env.CLOUDFLARE_API_TOKEN;
+      const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+      if (!token || !accountId) {
+        console.error('Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in this shell first.');
+        process.exit(2);
+      }
+      result = await upsertAdmin(
+        httpDb({ accountId, databaseId: productionDatabaseId(), token }),
+        email,
+      );
+    } else {
+      // The same persisted local D1 that `wrangler dev` uses (.wrangler/state).
+      const { getPlatformProxy } = await import('wrangler');
+      const proxy = await getPlatformProxy<{ DB: D1Database }>({
+        configPath: resolve(import.meta.dirname, '..', 'wrangler.jsonc'),
+        persist: true,
+      });
+      try {
+        result = await upsertAdmin(d1Db(proxy.env.DB), email);
+      } finally {
+        await proxy.dispose();
+      }
     }
-    result = await upsertAdmin(
-      httpExec({ accountId, databaseId: productionDatabaseId(), token }),
-      email,
-    );
-  } else {
-    // The same persisted local D1 that `wrangler dev` uses (.wrangler/state).
-    const { getPlatformProxy } = await import('wrangler');
-    const proxy = await getPlatformProxy<{ DB: D1Database }>({
-      configPath: resolve(import.meta.dirname, '..', 'wrangler.jsonc'),
-      persist: true,
-    });
-    try {
-      result = await upsertAdmin(d1Exec(proxy.env.DB), email);
-    } finally {
-      await proxy.dispose();
-    }
+  } catch (e) {
+    // Drizzle's error message carries the bound parameters (here: the password hash and salt);
+    // print only the cause (S-11, spec 020).
+    console.error(`Nothing was written: ${describeError(e)}`);
+    process.exit(1);
   }
 
   console.log(

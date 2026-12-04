@@ -1,45 +1,62 @@
 /** Data access for sessions (spec 002). Only the SHA-256 of the token is stored (S-03). */
-export type SessionRow = {
-  admin_id: string;
-  email: string;
-  last_seen_at: string;
-  expires_at: string;
-  revoked_at: string | null;
-};
+import { and, eq, isNull } from 'drizzle-orm';
+import { db } from './client';
+import { admins, sessions } from './schema';
+
+type Session = typeof sessions.$inferSelect;
+export type SessionRow = Pick<Session, 'admin_id' | 'last_seen_at' | 'expires_at' | 'revoked_at'> &
+  Pick<typeof admins.$inferSelect, 'email'>;
 
 export async function insertSession(
-  db: D1Database,
+  binding: D1Database,
   s: { tokenHash: string; adminId: string; now: string; expiresAt: string },
 ): Promise<void> {
-  await db
-    .prepare(
-      'INSERT INTO sessions (token_hash, admin_id, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?)',
-    )
-    .bind(s.tokenHash, s.adminId, s.now, s.now, s.expiresAt)
-    .run();
+  await db(binding).insert(sessions).values({
+    token_hash: s.tokenHash,
+    admin_id: s.adminId,
+    created_at: s.now,
+    last_seen_at: s.now,
+    expires_at: s.expiresAt,
+  });
 }
 
-export function findSession(db: D1Database, tokenHash: string): Promise<SessionRow | null> {
-  return db
-    .prepare(
-      `SELECT s.admin_id, a.email, s.last_seen_at, s.expires_at, s.revoked_at
-       FROM sessions s JOIN admins a ON a.id = s.admin_id
-       WHERE s.token_hash = ?`,
-    )
-    .bind(tokenHash)
-    .first<SessionRow>();
+export async function findSession(
+  binding: D1Database,
+  tokenHash: string,
+): Promise<SessionRow | null> {
+  const row = await db(binding)
+    .select({
+      admin_id: sessions.admin_id,
+      email: admins.email,
+      last_seen_at: sessions.last_seen_at,
+      expires_at: sessions.expires_at,
+      revoked_at: sessions.revoked_at,
+    })
+    .from(sessions)
+    .innerJoin(admins, eq(admins.id, sessions.admin_id))
+    .where(eq(sessions.token_hash, tokenHash))
+    .get();
+  return row ?? null;
 }
 
-export async function touchSession(db: D1Database, tokenHash: string, now: string): Promise<void> {
-  await db
-    .prepare('UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?')
-    .bind(now, tokenHash)
-    .run();
+export async function touchSession(
+  binding: D1Database,
+  tokenHash: string,
+  now: string,
+): Promise<void> {
+  await db(binding)
+    .update(sessions)
+    .set({ last_seen_at: now })
+    .where(eq(sessions.token_hash, tokenHash));
 }
 
-export async function revokeSession(db: D1Database, tokenHash: string, now: string): Promise<void> {
-  await db
-    .prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL')
-    .bind(now, tokenHash)
-    .run();
+export async function revokeSession(
+  binding: D1Database,
+  tokenHash: string,
+  now: string,
+): Promise<void> {
+  await db(binding)
+    .update(sessions)
+    .set({ revoked_at: now })
+    .where(and(eq(sessions.token_hash, tokenHash), isNull(sessions.revoked_at)));
 }
