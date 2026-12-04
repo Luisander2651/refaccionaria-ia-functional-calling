@@ -95,7 +95,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-11 — Secret exposure and leaky errors.** OWASP A02 · ASVS V13, V16.
 
 - **Risk:** a secret (OAuth signing secret, Cloudflare token; until decision 017, the model API key) ends up in the repo, the frontend bundle or the logs; errors (including MCP tool errors) show stack traces or SQL.
-- **Required:** secrets only as Worker secrets; `.dev.vars` in `.gitignore`; error responses and tool errors are generic with no internal detail; logs don't include secrets, passwords, session tokens or OAuth tokens.
+- **Required:** secrets only as Worker secrets; `.dev.vars` in `.gitignore`; error responses and tool errors are generic with no internal detail; logs don't include secrets, passwords, session tokens or OAuth tokens. Database errors are logged with their SQL text and cause only, never the bound parameters (Drizzle puts them in the error message — spec 020).
 - **Tested:** grep of the built frontend and the repo finds no key; a forced internal error returns a generic message.
 
 **S-12 — Missing or alterable audit trail.** OWASP A09 · ASVS V16.
@@ -147,4 +147,5 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
+| `bun audit`: esbuild ≤ 0.24.2 dev server lets any website read its responses (GHSA-67mh-4wv8-2f99), through drizzle-kit, vite (tsx) and wrangler (found in the spec 020 review, 2026-12-04). None of them runs esbuild's dev server here; drizzle-kit only bundles its config. Dev dependency only, never in the Worker | Low | S-14 | When drizzle-kit, tsx and wrangler move to a patched esbuild (Dependabot) |
 | Login has no request rate limit yet (found in the spec 002 review, 2026-12-04): many logins from many IPs can spend CPU (PBKDF2, ~7 ms each) and D1 writes (one per attempt) of the free plan, even though the email + IP lockout stops guessing from one place | Medium | S-02, S-10 | Spec 003, before the release that includes spec 002 if possible |

@@ -93,7 +93,7 @@ None new. The rule about how queries are written changes:
   - `createLocalEnv()` still applies only the `.sql` files, in order, and ignores drizzle-kit's `--> statement-breakpoint` comments.
 - **CA-5: Same behavior.** The data access of spec 002 is rewritten with Drizzle with the same function signatures. Every existing test of specs 001, 002 and 016 passes without changing what it asserts, including lockout, expiry, logout, the unknown-email timing path and the `' OR 1=1 --` cases.
 - **CA-6: Query rule** (S-06). A repo test fails if:
-  - a file outside `src/worker/db/` and `scripts/` imports `drizzle-orm` or uses `env.DB` or `.prepare(`;
+  - a file outside `src/worker/db/` and `scripts/` imports `drizzle-orm`, calls a method on the D1 binding (`DB.prepare/batch/exec`) or calls `.prepare(`. Services may still pass `env.DB` along to `db/` functions, and tests and the test fixtures in `src/worker/testing/` may seed the test D1;
   - any file uses `sql.raw(`, `sql.identifier(` or `.prepare(` with a template string.
 - **CA-7: Types.** Every row type in `db/` comes from the schema (`typeof table.$inferSelect` / `$inferInsert`); no hand-written row types remain there. `bun run typecheck` passes.
 - **CA-8: Admin script.**
@@ -126,7 +126,34 @@ Filled when implementation starts.
 
 ## Implementation notes
 
-—
+- **Not delegated:** every task touches the data access of sessions and login (high risk) or the query rule, and each depends on the schema. The main session did all of it.
+- **Baseline (the open question):** solved without touching the database.
+  - drizzle-kit's first `generate` writes the creation of the three tables plus a snapshot.
+  - The SQL of that file was replaced by a no-op (`SELECT 1;` with a comment), kept as `migrations/<timestamp>_baseline.sql`; the snapshot and journal stay in `migrations/meta/`.
+  - A second `generate` reports "No schema changes, nothing to migrate".
+  - `drizzle.config.ts` uses timestamp prefixes, so drizzle-kit's files sort after the hand-written `0001_`/`0002_`.
+- **Migration 0002 aligned in spec 002's PR:**
+  - `email ... UNIQUE` inline creates an unnamed SQLite autoindex; Drizzle declares the named unique index `admins_email_unique`. Left as it was, a future migration that touches that index would fail on the real database.
+  - 0002 was not applied remotely yet, so it was changed in PR #12 (commit `fca26f2`). This branch is rebased on it.
+  - Local D1s that applied the old 0002 must be recreated: delete `.wrangler/state` and run `bun run db:migrate:local`.
+- **Wrangler:** on a fresh local D1 it applies `0001`, `0002` and the baseline, and ignores `meta/`. Checked with `--persist-to` in a temp folder. `createLocalEnv()` needed no change.
+- **Row types:** `db/` keeps the columns' snake_case names as property names, so the services read the same as before and no service changed. Row types are `Pick<typeof table.$inferSelect, …>`.
+- **`create-admin --remote`:** uses Drizzle's SQLite proxy over the D1 HTTP API `/raw` endpoint, which returns rows as arrays, as the proxy expects. For `get` with no row it must return `undefined`, not `[]`; caught by the test.
+- **Found while coding, fixed (S-11):** Drizzle's `DrizzleQueryError` puts the query **and its bound parameters** in its message. Those would be emails, IPs and token hashes in the Worker log, and the password hash and salt in the admin script's output.
+  - `onError` now logs only the SQL text and the cause (`loggable()`, detected by shape, not by class name, so the middleware doesn't import drizzle-orm).
+  - `create-admin` prints only the cause.
+  - Tests in `middleware/errors.test.ts` and `scripts/create-admin.test.ts`.
+- **Bundle (CA-9, `wrangler deploy --dry-run`):** 846.61 KiB / 140.03 KiB gzip before → 1022.55 KiB / 173.62 KiB gzip after (+176 KiB, +34 KiB gzip). Far below the free plan's 3 MiB compressed.
+- **End to end in `wrangler dev` (workerd), on a fresh temp D1:**
+  - health → 200;
+  - two logins with an unknown email → 401 with 4, then 3 attempts left (the lockout queries through Drizzle);
+  - `me` without a session → 401.
+- **Mutation checks:** an extra column in the schema makes `schema-sync` fail, and a `.prepare(\`…${x}\`)` in a service makes `db-rules` fail.
+- **Architecture:** respects A-1 to A-7. Only `db/` (and `scripts/`) import drizzle-orm. `arquitectura.md` §2 is updated; no new components.
+- **Security:** see the review in the PR.
+  - `drizzle-orm` 0.45.4 ≥ 0.45.2 (GHSA-gpj5-g38j-94v9).
+  - `bun audit`: one moderate advisory in `esbuild` (GHSA-67mh-4wv8-2f99, its dev server). drizzle-kit adds one more copy of it; drizzle-kit only uses esbuild to load the TypeScript config and starts no server. Written in Pending.
+- **Tests:** 146 pass (17 new). Types, Biome and build pass.
 
 ### Consumption
 

@@ -17,8 +17,8 @@ import { drizzle as drizzleD1 } from 'drizzle-orm/d1';
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import { drizzle as drizzleProxy } from 'drizzle-orm/sqlite-proxy';
 import { LoginRequest } from '../shared/auth';
-import { isQueryError } from '../src/worker/middleware/errors';
 import { admins, schema, sessions } from '../src/worker/db/schema';
+import { isQueryError } from '../src/worker/middleware/errors';
 import { generatePassword, hashPassword } from '../src/worker/services/password';
 
 /** Any async SQLite Drizzle database with our schema: the local D1 binding or the HTTP proxy. */
@@ -103,7 +103,9 @@ export function httpDb(opts: {
       if (!res.ok || !body?.success)
         throw new Error(`D1 HTTP API failed with status ${res.status}`);
       const rows = body.result?.[0]?.results?.rows ?? [];
-      return { rows: method === 'get' ? rows[0] : rows };
+      // For `get`, the proxy expects the single row's values, or undefined when there is none
+      // (an empty array would read as a row with undefined columns). Its type says any[].
+      return { rows: (method === 'get' ? rows[0] : rows) as unknown[] };
     },
     { schema },
   ) as unknown as AdminDb;
