@@ -9,6 +9,7 @@ How the system is built in general. Specs cite its sections.
 - **Frontend:** React + Vite (TSX), served as static assets from the same Worker.
 - **Database:** Cloudflare D1 (SQLite). Optional file storage: Cloudflare R2.
 - **Validation:** zod (shared schemas between Worker and React).
+- **Data access:** Drizzle ORM (`drizzle-orm`, D1 driver) with the schema in `src/worker/db/schema.ts`; drizzle-kit generates the migrations, wrangler applies them (decision 024).
 - **AI:** an MCP server inside the Worker at `/mcp` (Streamable HTTP, stateless), used from the admin's Claude Desktop as a custom connector, with OAuth (decisions 017 and 020). The MCP and OAuth libraries are chosen in spec 017 (candidates: the official `@modelcontextprotocol/sdk` and Cloudflare's `workers-oauth-provider`; P-14). No model API, no AI SDK, no model key. *(Until 2026-12-04: Vercel AI SDK with Claude Haiku/Sonnet — decision 002.)*
 - **OAuth storage:** Cloudflare KV (free plan), only if the chosen OAuth library needs it (P-14).
 - **Tooling:** Bun (dependencies, scripts, tests), wrangler (dev and deploy).
@@ -73,7 +74,7 @@ What goes where:
 - Money is stored as integer cents (MXN); margin as a decimal percentage with two decimals. No floating-point money.
 - The sell price is calculated in one shared server function (`ceil(buy_cents × (100 + margin) / 100 / 500) × 500`: markup on cost, rounded up to the next $5 — decision 011) and its inverse for the margin (`(sell − buy) / buy × 100`, two decimals; the typed sell price is kept as typed — decision 012), used by the panel, the proposal services behind the MCP tools and the approval. A percentage change (decision 018) is applied by the same price rules: buy price rounded to the cent, sell price rounded up to $5. The model never decides a price.
 - Buy price and margin are never returned by public routes.
-- D1 queries are always parameterized (`prepare(...).bind(...)`).
+- D1 queries go through Drizzle's query builder in `src/worker/db/` (decision 024). Raw SQL only with Drizzle's `sql` tag, which binds values as parameters; never `sql.raw()`, `sql.identifier()` or SQL built from strings with input. Nothing outside `db/` (and the admin script) imports `drizzle-orm` or touches `env.DB`.
 - Every input is validated with zod on the server, including MCP tool arguments (every string and array bounded; at most 200 lines per batch call).
 - No `dangerouslySetInnerHTML`; text that comes from Claude through the MCP tools (names, reasons, origins) is data, never HTML.
 - Responses carry `Content-Security-Policy`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
