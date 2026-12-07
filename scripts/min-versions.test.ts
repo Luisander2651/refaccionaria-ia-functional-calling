@@ -12,6 +12,8 @@ const minimums: Record<string, string> = {
   zod: '4.6.6',
   wrangler: '4.59.1',
   vite: '8.4.1',
+  // GHSA-gpj5-g38j-94v9: SQL injection through badly escaped identifiers (spec 020).
+  'drizzle-orm': '0.45.2',
 };
 
 const root = resolve(import.meta.dirname, '..');

@@ -16,6 +16,22 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-04 — Spec 020 Drizzle implemented (branch `spec/020-drizzle`, based on spec 002)
+
+- **Done:**
+  - `/odd:cambio` classified Drizzle as L; spec 020 approved by Mario. Decision 024: Drizzle for every query; drizzle-kit generates migrations and wrangler applies them; zod contracts stay hand-written.
+  - `db/schema.ts` and `db/client.ts`. The four data access files and `create-admin` (local binding, and the HTTP proxy for remote) rewritten with Drizzle, with no behavior change.
+  - Baseline migration that creates nothing, plus the drizzle-kit snapshot; `bun run db:generate`.
+  - Migration 0002 aligned (named unique index) in spec 002's PR.
+  - New tests: `schema-sync`, `db-rules`, `drizzle-config`; drizzle-orm ≥ 0.45.2 added to the minimum versions.
+  - Fixed on the way: database errors no longer log their bound parameters.
+- **Tests:** 146 pass. Types, Biome and build pass. Bundle +34 KiB gzip. Checked in `wrangler dev`.
+- **Security:** one low finding in Pending (an esbuild dev-server advisory in dev tools).
+
+**Note for local databases:** recreate them (delete `.wrangler/state`, then run `bun run db:migrate:local`), because migration 0002 changed before its release.
+
+**Next:** merge PR #12 (spec 002), then the PR of spec 020 (it retargets to `main`). Then spec 003.
+
 ## 2026-12-04 — Spec 002 admin login implemented (branch `spec/002-admin-login`)
 
 - **Done:**
