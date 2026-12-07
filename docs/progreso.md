@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-06 — Specs 002 and 020 closed (XS, branch `docs/close-002-020`)
+
+- **Done:** PR #12 (spec 002) and PR #14 (spec 020) merged; both marked Done in their headers and in the spec index. Consumption tables of the 020 branch and of `diseno actualizar` brought up to date. Spec 002 still has its manual checks: CA-11 (browser clicks) and CA-12 (production CPU, after the 0.2.0 release).
+
+**Next:** recreate local databases (delete `.wrangler/state`, `bun run db:migrate:local`); write spec 003 (rate limits) before releasing 0.2.0.
+
 ## 2026-12-04 — Spec 020 Drizzle implemented (branch `spec/020-drizzle`, based on spec 002)
 
 - **Done:**

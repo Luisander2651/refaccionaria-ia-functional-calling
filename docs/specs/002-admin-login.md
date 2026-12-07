@@ -1,6 +1,6 @@
 # Spec 002 — Admin login and sessions
 
-- **Status:** In progress
+- **Status:** Done (PR #12, merged 2026-12-04; CA-11 browser clicks and CA-12 production CPU are manual and still to check: CA-12 after the release that includes this spec)
 - **Size:** L
 - **Branch:** `spec/002-admin-login`
 - **Depends on:** spec 001

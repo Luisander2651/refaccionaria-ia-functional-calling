@@ -72,13 +72,13 @@ Sesión `bd72d5d2`, de 2026-12-04T21:17:17.045Z a 2026-12-04T22:33:10.335Z (UTC)
 ## diseno actualizar — 2026-12-04
 
 <!-- odd-consumo:diseno-actualizar:2026-12-04T22:33:10.335Z -->
-Sesión `bd72d5d2`, desde 2026-12-04T22:33:10.335Z (UTC), en curso. Plugin odd 0.2.0.
+Sesión `bd72d5d2`, de 2026-12-04T22:33:10.335Z a 2026-12-05T04:41:30.227Z (UTC). Plugin odd 0.2.0.
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 92 | 518,803 | 43,261,071 | 88,687 | 35 | $13.02 |
-| **Total** | claude-opus-5-5 | 92 | 518,803 | 43,261,071 | 88,687 |  | $13.02 |
+| Sesión principal | claude-opus-5-5 | 97 | 521,790 | 45,985,464 | 91,368 | 41 | $13.63 |
+| **Total** | claude-opus-5-5 | 97 | 521,790 | 45,985,464 | 91,368 |  | $13.63 |
 
-**Costo estimado total:** $13.02 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"diseno actualizar","version":"0.2.0","desde":"2026-12-04T22:33:10.335Z","hasta":null,"respuestas":92,"entrada":196,"escrituraCache":518607,"lecturaCache":43261071,"salida":88687,"minutos":35,"costo":13.019773200000001,"porModelo":{"claude-opus-5-5":{"respuestas":92,"entrada":196,"escrituraCache":518607,"lecturaCache":43261071,"salida":88687}}} -->
+**Costo estimado total:** $13.63 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"diseno actualizar","version":"0.2.0","desde":"2026-12-04T22:33:10.335Z","hasta":"2026-12-05T04:41:30.227Z","respuestas":97,"entrada":208,"escrituraCache":521582,"lecturaCache":45985464,"salida":91368,"minutos":41,"costo":13.6331948,"porModelo":{"claude-opus-5-5":{"respuestas":97,"entrada":208,"escrituraCache":521582,"lecturaCache":45985464,"salida":91368}}} -->
 <!-- /odd-consumo:diseno-actualizar:2026-12-04T22:33:10.335Z -->
