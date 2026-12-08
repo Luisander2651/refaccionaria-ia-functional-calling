@@ -1,0 +1,57 @@
+# Spec 021 — Login without the seal on narrow screens; panel side navigation with the session
+
+- **Status:** Draft
+- **Size:** M (from `/odd:cambio`: a deliberate departure from the design on two screens, front end only, one module)
+- **Branch:** `spec/021-admin-layout`
+- **Depends on:** spec 002 (login screen and the minimal `/admin` page)
+- **Approved by:** —
+
+## Goal
+
+On a phone the admin sees only the login form, without the seal on top. In the panel, the top bar keeps only the store name; the admin's email and "Cerrar sesión" move into a side navigation, the frame that each section of the panel fills later. Asked by the admin after the manual check of spec 002 (2026-12-08).
+
+**Architecture:** no changes. Only the web app (`src/web/admin/`): `Login.tsx`, `AdminHome.tsx`, `admin.css`. The session API (`/api/auth/me`, `/api/auth/logout`) is used as it is.
+
+**Design:** screens "Inicio de sesión — Sello pintado" (`diseno/prototipo/Acceso.dc.html`) and the shared "admin header + side navigation" (`diseno/prototipo/Refacciones.dc.html`). Two departures, recorded on approval as a design change in `docs/decisiones.md`:
+
+1. Login: the design puts the seal above the card on mobile; here the seal is hidden whenever the seal and the card no longer fit side by side.
+2. Panel: the design puts the admin's name and "Cerrar sesión" at the right of the yellow top bar; here they go at the end of the side navigation, at every width.
+
+## Out of scope
+
+- The navigation sections (Refacciones, Marcas, Conexiones MCP, Propuestas with its counter, Bitácora). Each one is added by the spec that builds its screen (008, 007, 017, 014, 004). Until then the side navigation has only "Ver catálogo público" and the session block.
+- A hamburger menu or a drawer: on narrow screens the side navigation sits above the content, always visible, as in the design.
+- Showing a name or role ("Andrea Prueba · Administradora" in the design): admins have only an email (spec 002).
+- Any change to the login logic, the lockout or the messages. The two observations of the spec 002 manual check (no hint at the 5th failure; `/admin/login` with an open session stays on the login) are not part of this spec.
+- The public header and footer.
+
+## Acceptance criteria
+
+- **CA-1: Login without the seal on narrow screens.** Given a viewport narrower than 900 px (where the 440 px seal and the 420 px card stop fitting side by side), when `/admin/login` loads, then the seal is not shown and the card is the only thing in the main area, centered. At 900 px and wider, the seal stays at the left of the card as today. The seal is still in the markup (desktop), hidden with CSS only.
+- **CA-2: Top bar with the brand only.** Given a logged-in admin, when `/admin` renders, then the top bar (`header`) contains the store name and neither the email nor a "Cerrar sesión" control.
+- **CA-3: Side navigation.** Given a logged-in admin, when `/admin` renders, then there is a `nav` with `aria-label="Panel"` that contains, in this order: the link "Ver catálogo público" to `/`, and at the end a session block with the admin's email (rendered as text, escaped) and the "Cerrar sesión" button.
+- **CA-4: Logout from the side navigation.** Given a logged-in admin, when "Cerrar sesión" in the side navigation is pressed, then the session is closed (`POST /api/auth/logout`) and the page goes to `/admin/login`; `/api/auth/me` then answers 401.
+- **CA-5: Layout by width.** At 900 px and wider, the side navigation is a column at the left of the content; narrower, it goes above the content at full width, with the session block at its end. No inline styles (CSP `style-src 'self'`), and the focus outline is visible on the link and the button.
+
+## Tests
+
+| Criterion | Test |
+| --------- | ---- |
+| CA-1 | `src/web/admin/admin-css.test.ts` (the `@media (max-width: 899px)` rule hides `.auth-seal-wrap`) + `Login.test.tsx` (the seal is still rendered) + **manual**: DevTools device mode at 390 px and at 1440 px |
+| CA-2 | `src/web/admin/AdminHome.test.tsx` (the `header` markup has no email and no "Cerrar sesión") |
+| CA-3 | `AdminHome.test.tsx` (nav label, order, `href="/"`, email with `<script>` rendered escaped) |
+| CA-4 | `AdminHome.test.tsx` (the button calls the `onLogout` passed to the shell) + `src/web/api/auth.test.ts` (already covers `logout`) + **manual** in the browser |
+| CA-5 | `admin-css.test.ts` (column vs. stacked rule at 900 px) + the existing "no inline styles" test extended to the shell + **manual**: DevTools at 390 px and 1440 px, Tab through the navigation |
+
+## Notes
+
+- **Security:** front end only; no route, permission or data changes. Logout keeps calling the same API. `odd:seguridad` is not run for that reason; the escaping of the email is covered by CA-3.
+- **900 px breakpoint:** chosen because below it the seal (440 px) and the card (420 px) plus the gap wrap anyway, so the seal would land above the form; the same breakpoint is reused for the panel so both screens switch at the same width.
+
+## Implementation notes
+
+<!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+
+### Consumption
+
+<!-- Written automatically by odd's hooks on the spec branch. -->
