@@ -145,6 +145,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Why it is accepted | Accepted by | Date |
 | ------- | -------- | ------------------ | ----------- | ---- |
+| Admin login spends 14–22 ms of CPU in production (median 17 ms, release 0.2.1), over the free plan's 10 ms (CA-12 of spec 002, fix 001). If Cloudflare enforced it, logins could fail with error 1102 | Low | ~30 production logins on 2026-12-08, some at 38 ms, and none was cut; one admin; login limited to 10 per minute per IP (decision 026). Halving the PBKDF2 iterations didn't lower it, so the cause is unclear and finding it would take several releases. Watched in the Worker logs for "exceeded CPU" (1102); if it shows up, it is acted on (decision 028) | Mario Gutierrez | 2026-12-08 |
 
 ## Pending
 

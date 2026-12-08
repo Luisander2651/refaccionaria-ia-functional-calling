@@ -394,6 +394,19 @@ Decided by: Mario Gutierrez, approving fix 001.
 - **What changes:** decision 022 (the count); `src/worker/services/password.ts`, `src/worker/services/auth.ts`, `src/worker/db/admins.ts`; spec 002 (CA-12 note); `docs/funcionamiento.md` if it names the count.
 - **For non-programmers:** logging in to the panel costs less server time, so it fits the free plan; the admin doesn't need to change the password.
 
+## 028 — Accept the login's CPU over the free plan's 10 ms, and watch it (2026-12-08)
+
+Decided by: Mario Gutierrez, after the measurements of release 0.2.1.
+
+- **What was decided:**
+  - The admin login's CPU over 10 ms is accepted as a low risk (`seguridad.md`, "Accepted risks"). PBKDF2 stays at 25,000 iterations (decision 027).
+  - It is watched: after each release, and whenever the admin reports a failed login, the Worker logs are checked for "exceeded CPU" (error 1102). If it appears, the work starts again from the options below.
+- **Why:** with 25,000 iterations (0.2.1) a correct login measured 14–22 ms of CPU (median 17 ms, 7 samples), against 13–18 ms at 50,000 (0.2.0); `me` and `logout`, which also go through Drizzle, D1 and the rate limit, take 1–4 ms. Halving the iterations didn't lower the login, so the iteration count isn't what drives it, and the Worker can't measure its own CPU (the clock stops while code runs). Cloudflare cut none of ~30 production logins, including one at 38 ms. One admin; login limited to 10 per minute per IP.
+- **Discarded alternatives:** lowering the iterations further (10,000): the data say it probably wouldn't help, and it weakens the hash; diagnosing piece by piece in production (a release per experiment) for a problem that has no effect today; moving to another provider (talked about the same day; it doesn't remove the Worker's CPU limit).
+- **If it has to be revisited:** isolate the login's pieces one at a time in a spec (hash, login-attempt queries, session insert), or move password checking off the Worker.
+- **What changes:** `seguridad.md` (Accepted risks); fix 001 and spec 002 (CA-12 notes).
+- **For non-programmers:** the panel login uses a bit more server time than the free plan's stated limit, but Cloudflare isn't stopping it; it is watched, and acted on if logins start failing.
+
 ## 029 — Audit log: append-only in the database; design change for the "Bitácora" screen (2026-12-08)
 
 Decided by: Mario Gutierrez, approving spec 004.
