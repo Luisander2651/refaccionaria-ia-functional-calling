@@ -62,7 +62,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | [007](007-brand-screen.md) | Brand screen "Marcas": list with part counts, create, rename, delete (not with parts) | M | Done | 002, 005, 006, 021 | — | `funcionamiento.md` §5; decisions 005 and 030 |
-| 008 | CRUD of parts with buy price, margin and sell price, deactivate and reactivate, audited | L | To write | 004, 006, 007 | — | `funcionamiento.md` §5; decisions 004 and 019 |
+| [008](008-parts-crud.md) | CRUD of parts with buy price, margin and sell price, deactivate and reactivate, audited | L | Draft | 004, 006, 007 | — | `funcionamiento.md` §5; decisions 004 and 019 |
 
 ### Phase 3 — Public catalog
 
