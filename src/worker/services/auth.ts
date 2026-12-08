@@ -11,11 +11,18 @@ import {
   SESSION_IDLE_MINUTES,
   SESSION_MAX_HOURS,
 } from '../../../shared/auth';
-import { findAdminByEmail } from '../db/admins';
+import { findAdminByEmail, updateAdminPassword } from '../db/admins';
 import { deleteAttemptsBefore, lastFailures, recordAttempt } from '../db/loginAttempts';
 import { findSession, insertSession, revokeSession, touchSession } from '../db/sessions';
 import type { Env } from '../env';
-import { burnPasswordCheck, generateToken, hashToken, verifyPassword } from './password';
+import {
+  burnPasswordCheck,
+  generateToken,
+  hashPassword,
+  hashToken,
+  PBKDF2_ITERATIONS,
+  verifyPassword,
+} from './password';
 
 const MINUTE = 60_000;
 /** `last_seen_at` is written at most this often, to keep D1 writes low. */
@@ -86,6 +93,11 @@ export async function login(
     await recordAttempt(env.DB, { email, ip, at: iso(now), succeeded: false });
     const inWindow = failures.filter((f) => new Date(f) > ago(now, window)).length + 1;
     return { kind: 'invalid', remainingAttempts: Math.max(0, LOGIN_MAX_FAILURES - inWindow) };
+  }
+
+  // Decision 027: a hash stored with an older count is replaced now that the password is known.
+  if (admin.password_iterations !== PBKDF2_ITERATIONS) {
+    await updateAdminPassword(env.DB, admin.id, await hashPassword(password), iso(now));
   }
 
   const token = generateToken();

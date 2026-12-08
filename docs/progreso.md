@@ -16,6 +16,22 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Release 0.2.0 and fix 001 login CPU (branches `publicar/v0.2.0`, `fix/001-login-cpu`)
+
+- **Release 0.2.0** (`/odd:publicar`): specs 002, 020, 021 and 003. PR #19, tag `v0.2.0` on `71d6718`, run [48108228714](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48108228714), approved by Mario.
+  - Restore point: `00000003-00000000-0000513b-d6e6b4fba7758a6a886a221042cc34d4` (kept 7 days). Migrations `0002_auth.sql` and the Drizzle baseline applied. Worker version `d69804ba-1b31-4a0a-8bc5-f7fea5308bae` with both rate-limit bindings: **the binding works on the free plan**.
+  - Verified: health check; `/admin/login` 200 with HSTS and CSP; `/api/auth/me` 401 without a session.
+  - Production admin created by Mario with `create-admin --remote` and a temporary D1-only token, deleted afterwards.
+  - Spec 003 CA-8: the login limit answers 429 in production (checked by Mario and in `wrangler tail`). The first 28 test logins right after the deploy were not limited (counts are approximate and spread out, or the config hadn't reached every location); they left 28 failed-attempt rows with `verificacion-limite-N@example.com` emails, cleaned up by the 24 h housekeeping.
+  - Spec 002 CA-12 **failed**: production logins took 11–18 ms of CPU (limit 10 ms).
+- **Fix 001** (full, approved by Mario): PBKDF2 to 25,000 iterations and rehash at login (decision 027). Mario asked about moving to Supabase; recommended staying (the CPU limit is the Worker's, D1 batches are atomic, Supabase free would lose the restore point and may pause); not recorded as an open question.
+- **Tests:** 171 pass. Types and Biome pass.
+- **Security:** fix 001 review without new findings.
+
+**Untested:** production CPU after the fix, and the one-time rehash login: release 0.2.1 and `wrangler tail`.
+
+**Next:** Mario merges the fix 001 PR; release 0.2.1 with `/odd:publicar`; log in once and check CPU with `wrangler tail`.
+
 ## 2026-12-08 — Spec 003 request rate limits implemented (branch `spec/003-rate-limits`)
 
 - **Done:**

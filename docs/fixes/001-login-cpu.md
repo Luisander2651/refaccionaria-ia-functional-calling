@@ -73,7 +73,10 @@ No data is wrong. The production admin's hash (50,000 iterations) is valid; it o
 
 ## Fix notes
 
-<!-- When done: what changed from the proposal and what was left untested. -->
+- **As proposed:** `PBKDF2_ITERATIONS` = 25,000 (`password.ts`); `updateAdminPassword` in `db/admins.ts` (Drizzle, bound parameters); `login` rehashes after a correct password when the stored count differs (`auth.ts`). No contract or migration changes (checked with `git diff main...HEAD -- shared migrations`).
+- **Tests:** the two regression tests failed first (commit `ad73a9a`) and pass now. 171 pass; types and Biome pass.
+- **Security (`/odd:seguridad` on the diff):** no new findings. The rehash runs only after the password was verified, with a new salt; nothing is logged; two simultaneous logins may both rehash, and either result is a valid hash of the same password. The transitional timing gap of the Solution section stays until the production admin's first login. `bun audit`: only the known esbuild advisory.
+- **Untested:** the production CPU (under 10 ms) and the one-time rehash login: after release 0.2.1, with `wrangler tail`.
 
 ### Consumption
 

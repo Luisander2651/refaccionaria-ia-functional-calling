@@ -1,9 +1,11 @@
 /**
  * Password hashing with PBKDF2-SHA256 through WebCrypto (S-02, decision 022).
  * The iteration count is stored with each hash, so it can be raised later without breaking
- * existing passwords. 50,000 fits the free plan's 10 ms of CPU (measured 2026-12-04; CA-12).
+ * existing passwords; a hash with another count is rehashed at the next correct login (decision 027).
+ * 25,000: 50,000 measured 11–18 ms of CPU per login in production, over the free plan's 10 ms
+ * (fix 001, CA-12 of spec 002).
  */
-export const PBKDF2_ITERATIONS = 50_000;
+export const PBKDF2_ITERATIONS = 25_000;
 const SALT_BYTES = 16;
 const HASH_BITS = 256;
 
