@@ -54,7 +54,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| 005 | Brands (they also act as categories) | M | To write | 001 | — | Decision 005; not blocked by P-01 |
+| [005](005-brands.md) | Brands (they also act as categories): table, naming rule (same brand ignoring capitals, accents and spaces), service | M | Draft | 001 | — | Decision 005; P-15 assumption; decision 030 on approval |
 | 006 | Parts: table (UUID, name, brand, buy price, margin, sell price, technical `active` flag) and the shared price rules (sell price, derived margin, percentage change) | L | To write | 005 | — | Decisions 004, 005, 010, 011, 018 (percentage) and 019 (`active`); S-13 |
 
 ### Phase 2 — Admin panel
