@@ -1,10 +1,10 @@
 # Spec 007 — Brand screen
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M (one screen and its routes over the brand service of spec 005; behind the existing `requireAdmin`)
 - **Branch:** `spec/007-brand-screen`
 - **Depends on:** specs 002 (session), 005 (brands), 006 (parts, for the "can't delete with parts" rule), 021 (panel frame)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -52,3 +52,17 @@ The admin lists, creates, renames and deletes brands from the panel ("Marcas"), 
 ### Consumption
 
 <!-- Written automatically by odd's hooks on the spec branch. -->
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/007-brand-screen -->
+Rama `spec/007-brand-screen` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 4,435 | 1,436,188 | 4,611 | 1 | $0.40 |
+| **Total** | claude-opus-5-5 | 3 | 4,435 | 1,436,188 | 4,611 |  | $0.40 |
+
+**Costo estimado total:** $0.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/007-brand-screen","carril":null,"version":"0.2.0","desde":"2026-12-08T19:03:28.505Z","respuestas":3,"entrada":6,"escrituraCache":4429,"lecturaCache":1436188,"salida":4611,"minutos":1,"costo":0.40162660000000006,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":4429,"lecturaCache":1436188,"salida":4611}}} -->
+<!-- /odd-consumo:rama:spec/007-brand-screen -->
