@@ -19,17 +19,8 @@ const columns = {
   updated_at: parts.updated_at,
 };
 
-export type PartRow = {
-  id: string;
-  name: string;
-  brand_id: string;
-  brand_name: string;
-  buy_cents: number;
-  margin_bp: number;
-  sell_cents: number;
-  active: boolean;
-  updated_at: string;
-};
+/** A part with its brand name, as the panel reads it (inferred from the query). */
+export type PartRow = NonNullable<Awaited<ReturnType<typeof findPartRow>>>;
 
 export type PartFilter = {
   q?: string;
@@ -52,7 +43,7 @@ export async function listPartRows(
   f: PartFilter,
   limit: number,
   offset: number,
-): Promise<PartRow[]> {
+) {
   const order =
     f.sort === 'name'
       ? [asc(sql`lower(${parts.name})`), asc(parts.id)]
@@ -72,7 +63,7 @@ export async function countPartRows(binding: D1Database, f: PartFilter): Promise
   return row?.n ?? 0;
 }
 
-export async function findPartRow(binding: D1Database, id: string): Promise<PartRow | null> {
+export async function findPartRow(binding: D1Database, id: string) {
   return (
     (await db(binding)
       .select(columns)
