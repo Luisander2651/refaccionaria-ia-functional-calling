@@ -14,6 +14,17 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.2.0 — 2026-12-08
+
+The admin can log in to the panel. Requests are limited so nobody can overload the site from one place.
+
+### New
+- Panel login at `/admin/login` with the "Sello pintado" design: email and password, show/hide password, remaining attempts after a wrong password, and a 15-minute lockout after 5 failures for the same email and place (spec 002).
+- Sessions last up to 8 hours, or 1 hour without use; "Cerrar sesión" closes them. Admins are created and their passwords reset from the console; there is no sign-up (spec 002).
+- The panel has a side menu with "Ver catálogo público", the admin's email and "Cerrar sesión"; the top bar shows only the store name. On a phone the login shows only the form (spec 021).
+- Request limits: 10 login attempts per minute and 120 requests per minute from the same place; over the limit the site asks to wait a minute (spec 003).
+- Internal: the database is accessed through Drizzle, with migrations generated from the schema; nothing changes for whoever uses the system (spec 020).
+
 ## 0.1.0 — 2026-12-04
 
 First release. It sets up the base; there are no screens for customers or for the admin yet.
