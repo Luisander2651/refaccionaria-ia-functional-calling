@@ -28,14 +28,29 @@ describe('AdminShell', () => {
     const nav = part(html, '<nav', '</nav>');
     expect(nav).toContain('aria-label="Panel"');
     expect(nav).toContain('href="/"');
+    const bitacora = nav.indexOf('href="/admin/bitacora"');
     const link = nav.indexOf('Ver catálogo público');
     const email = nav.indexOf('admin@example.com');
     const logout = nav.indexOf('Cerrar sesión');
-    expect(link).toBeGreaterThan(-1);
+    expect(bitacora).toBeGreaterThan(-1);
+    expect(link).toBeGreaterThan(bitacora);
     expect(email).toBeGreaterThan(link);
     expect(logout).toBeGreaterThan(email);
     // The navigation comes before the content (above it on narrow screens).
     expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('<main'));
+  });
+
+  test('spec 004: only the current page link has aria-current, and children replace the home text', () => {
+    expect(html).not.toContain('aria-current');
+    const out = renderToStaticMarkup(
+      <AdminShell email="a@x.com" current="bitacora">
+        <h1>Otra</h1>
+      </AdminShell>,
+    );
+    expect(out).toContain('aria-current="page"');
+    expect(part(out, '<a href="/admin/bitacora"', '</a>')).toContain('aria-current="page"');
+    expect(out).toContain('<h1>Otra</h1>');
+    expect(out).not.toContain('Panel de administración');
   });
 
   test('CA-3: the email is rendered as text, escaped', () => {

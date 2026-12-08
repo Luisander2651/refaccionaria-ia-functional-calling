@@ -1,10 +1,23 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import { logout, me } from '../api/auth';
 import './admin.css';
 import { navigate } from './navigate';
 
-export function AdminShell({ email, onLogout }: { email: string; onLogout?: () => void }) {
+export type AdminPage = 'home' | 'bitacora';
+
+/** The panel frame. Pages pass their content as children; without any, the home content shows. */
+export function AdminShell({
+  email,
+  onLogout,
+  current = 'home',
+  children,
+}: {
+  email: string;
+  onLogout?: () => void;
+  current?: AdminPage;
+  children?: ReactNode;
+}) {
   return (
     <div className="admin-page">
       {/* Decision 025: the top bar has the store name only; the session is in the side navigation. */}
@@ -14,6 +27,13 @@ export function AdminShell({ email, onLogout }: { email: string; onLogout?: () =
       <div className="admin-layout">
         {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
         <nav aria-label="Panel" className="admin-nav">
+          <a
+            href="/admin/bitacora"
+            className="admin-nav-link"
+            aria-current={current === 'bitacora' ? 'page' : undefined}
+          >
+            Bitácora
+          </a>
           <a href="/" className="admin-nav-link">
             Ver catálogo público
           </a>
@@ -25,8 +45,12 @@ export function AdminShell({ email, onLogout }: { email: string; onLogout?: () =
           </div>
         </nav>
         <main className="admin-body">
-          <h1>Panel de administración</h1>
-          <p>Las secciones del panel llegan en las siguientes versiones.</p>
+          {children ?? (
+            <>
+              <h1>Panel de administración</h1>
+              <p>Las secciones del panel llegan en las siguientes versiones.</p>
+            </>
+          )}
         </main>
       </div>
     </div>
