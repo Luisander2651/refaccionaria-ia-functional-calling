@@ -33,7 +33,7 @@ flowchart LR
 | Component | What it does | Where it lives | Data it owns | `funcionamiento.md` modules |
 | --------- | ------------ | -------------- | ------------ | --------------------------- |
 | Web app (React + Vite) | Public catalog, product page, login (also the OAuth login page), admin panel, proposal review and approval, MCP connections (revoke), audit log screen | `src/web/` → built static assets | None (only UI state) | §3–§6 |
-| API routes (Hono) | HTTP endpoints: public (GET only), auth, admin; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (headers, errors) | None | §3–§6 |
+| API routes (Hono) | HTTP endpoints: public (GET only), auth, admin; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (rate limit, headers, Origin, session, errors) | None | §3–§6 |
 | MCP server | `/mcp` endpoint (Streamable HTTP, stateless): the tools `buscar_refaccion`, `obtener_detalle`, `listar_propuestas`, `proponer_cambio_precio`, `proponer_alta`, `proponer_baja`; zod on every argument; per-call and daily limits (decisions 017, 018, 020) | `src/worker/mcp/` | None (reads and creates proposals only through services) | §6 |
 | OAuth provider | Authorization, token and client registration endpoints for Claude Desktop; the authorize step requires an admin session; grants revocable from the panel (decision 020) | `src/worker/oauth/` (library chosen in spec 017, P-14) | OAuth grants and hashed tokens (KV) | §2, §6.1 |
 | Services | Use cases: sessions, brands, parts, proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
@@ -76,7 +76,7 @@ sequenceDiagram
   participant S as Session service
   participant D as D1
   B->>R: POST /api/auth/login (email, password)
-  R->>R: Origin check (403), zod (400); rate limit is spec 003
+  R->>R: rate limit per IP, 10/min (429 rate_limited); then Origin check (403), zod (400)
   R->>S: login(email, password, ip)
   S->>D: failures of email + IP in last 15 min
   alt 5 or more
@@ -193,6 +193,7 @@ sequenceDiagram
 | Claude Desktop (outside client) | The admin talks to Claude and Claude calls our MCP tools (decision 017) | Custom connector to `https://<domain>/mcp`, OAuth | None on our side (no model key); OAuth signing secret as a Worker secret if the library needs one (spec 017) | The admin's Claude subscription limits; our limits: 200 lines per call, 1,000 proposals per day per admin (decision 020) | The admin can't use the AI; the panel and the catalog keep working |
 | ~~Anthropic API~~ | Removed by decision 017 | — | ~~`ANTHROPIC_API_KEY`~~ | — | — |
 | Cloudflare KV | OAuth grants and tokens (hashed) | Worker binding | — (binding) | Free plan: 1,000 writes/day (to confirm, P-14) | Claude Desktop can't connect; the panel keeps working |
+| Cloudflare Workers Rate Limiting | Request rate limits per IP: login 10/min, rest of `/api` 120/min (spec 003, decision 026); `/mcp` per token in spec 017 | Worker bindings `RATE_LIMIT_LOGIN`, `RATE_LIMIT_API` (`ratelimits` in `wrangler.jsonc`) | — (binding) | 60 s window; counts approximate and per Cloudflare location; free-plan availability assumed, confirmed by the next deploy | Fail open: requests go on, one log line; the login lockout still protects passwords |
 | Cloudflare D1 | All data | Worker binding | — (binding) | Free plan quotas (check D1 docs) | API returns a generic error; no partial writes (batches) |
 | Cloudflare Workers | Runtime and static assets | `wrangler` | Cloudflare API token and account id (GitHub secrets, for deploy) | 10 ms CPU, 50 subrequests, 100,000 requests/day, 128 MB (P-07) | Site down; roll back with `wrangler rollback` |
 | GitHub Actions | CI (Semgrep, gitleaks, OSV-Scanner, tests, types) and release | Workflows | Cloudflare API token and account id, only in the environment `production` | Free minutes for private repos | PR can't merge / release doesn't run |
@@ -223,3 +224,4 @@ Steps: `docs/deploy.md`.
 - 020 — MCP access by OAuth with the admin login; proposal limits.
 - 021 — Release: Time Travel restore point, approval in GitHub, no staging, workers.dev with HSTS.
 - 024 — Drizzle ORM for data access; drizzle-kit generates migrations, wrangler applies them.
+- 026 — Request rate limits with the Workers Rate Limiting binding, first middleware on `/api/*`.

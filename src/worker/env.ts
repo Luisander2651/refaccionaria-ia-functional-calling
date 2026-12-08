@@ -3,6 +3,9 @@ import type { Session } from './services/auth';
 /** Bindings available to the Worker (see wrangler.jsonc). */
 export type Env = {
   DB: D1Database;
+  /** Request rate limits (spec 003, decision 026). Optional: when missing, requests go on (fail open). */
+  RATE_LIMIT_LOGIN?: RateLimit;
+  RATE_LIMIT_API?: RateLimit;
 };
 
 /** Values the middleware puts on the request context. */

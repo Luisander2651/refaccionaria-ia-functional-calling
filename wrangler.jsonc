@@ -19,5 +19,10 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Request rate limits (spec 003, decision 026): 60 s windows, approximate and per Cloudflare location.
+  "ratelimits": [
+    { "name": "RATE_LIMIT_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RATE_LIMIT_API", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ],
   "observability": { "enabled": true }
 }

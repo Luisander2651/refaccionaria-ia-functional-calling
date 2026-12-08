@@ -19,10 +19,15 @@ export function lockMessage(retryAt: Date): string {
 
 export const GENERIC_ERROR = 'No se pudo iniciar sesión. Intenta de nuevo.';
 
+/** Request rate limit (spec 003, decision 026): not the lockout, so no minutes and no time. */
+export const RATE_LIMITED_TITLE = 'Demasiados intentos seguidos.';
+export const RATE_LIMITED_TEXT = 'Espera un minuto y vuelve a intentarlo.';
+
 export type LoginView =
   | { kind: 'idle' }
   | { kind: 'invalid'; remainingAttempts: number }
   | { kind: 'locked'; retryAt: Date }
+  | { kind: 'rate_limited' }
   | { kind: 'error' };
 
 /** Brand tag on the login: the design says "Gutiérrez"; Mario asked for the full name (decision 023). */
@@ -133,6 +138,14 @@ export function LoginForm({
                 <span>
                   <strong>Acceso bloqueado por {LOCK_MINUTES} minutos.</strong>{' '}
                   {lockMessage(view.retryAt)}
+                </span>
+              </div>
+            )}
+            {view.kind === 'rate_limited' && (
+              <div role="alert" className="auth-box auth-box-warning">
+                <LockIcon color="#7A4E00" />
+                <span>
+                  <strong>{RATE_LIMITED_TITLE}</strong> {RATE_LIMITED_TEXT}
                 </span>
               </div>
             )}

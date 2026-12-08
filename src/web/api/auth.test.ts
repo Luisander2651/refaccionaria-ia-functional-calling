@@ -42,6 +42,12 @@ describe('login', () => {
       expect(r.retryAt.toISOString()).toBe('2026-01-01T13:05:00.000Z');
     }
   });
+  test('spec 003 CA-7: 429 rate_limited is its own result, apart from locked', async () => {
+    mock(429, { error: 'rate_limited' });
+    expect(await login('a@b.com', 'x')).toEqual({ kind: 'rate_limited' });
+    mock(429, { error: 'forbidden' });
+    expect(await login('a@b.com', 'x')).toEqual({ kind: 'error' });
+  });
   test('400 and 500 are errors', async () => {
     mock(400, { error: 'invalid_request' });
     expect(await login('a', 'b')).toEqual({ kind: 'error' });
