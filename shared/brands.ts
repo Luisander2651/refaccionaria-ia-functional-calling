@@ -29,3 +29,26 @@ export const Brand = z.object({
   name: z.string(),
 });
 export type Brand = z.infer<typeof Brand>;
+
+/** A brand with how many parts it has, for the "Marcas" screen (spec 007). */
+export const BrandWithCount = Brand.extend({ parts: z.number().int().min(0) });
+export type BrandWithCount = z.infer<typeof BrandWithCount>;
+
+/** 200 of `GET /api/admin/brands`. */
+export const BrandList = z.object({ brands: z.array(BrandWithCount) });
+export type BrandList = z.infer<typeof BrandList>;
+
+/** Body of `POST /api/admin/brands` and `PATCH /api/admin/brands/:id`. */
+export const BrandBody = z.object({ name: z.string().max(1_000) }).strict();
+export type BrandBody = z.infer<typeof BrandBody>;
+
+/** 409 when the name is the same brand as an existing one (decision 030). */
+export const BrandDuplicate = z.object({ error: z.literal('duplicate'), brand: Brand });
+export type BrandDuplicate = z.infer<typeof BrandDuplicate>;
+
+/** 409 when deleting a brand that still has parts. */
+export const BrandInUse = z.object({
+  error: z.literal('brand_in_use'),
+  parts: z.number().int().positive(),
+});
+export type BrandInUse = z.infer<typeof BrandInUse>;

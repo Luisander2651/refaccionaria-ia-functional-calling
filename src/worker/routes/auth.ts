@@ -13,6 +13,7 @@ import type { AppEnv } from '../env';
 import { requireAdmin } from '../middleware/requireAdmin';
 import { login, logout } from '../services/auth';
 import { auditRoutes } from './audit';
+import { brandRoutes } from './brands';
 
 /** /api/auth: login (public), logout and me (session). Spec 002. */
 export const authRoutes = new Hono<AppEnv>()
@@ -54,4 +55,7 @@ export const authRoutes = new Hono<AppEnv>()
  * /api/admin: every panel route of later specs is added here, behind requireAdmin (S-01).
  * Unknown paths under it still need a session first.
  */
-export const adminRoutes = new Hono<AppEnv>().use('*', requireAdmin).route('/audit', auditRoutes);
+export const adminRoutes = new Hono<AppEnv>()
+  .use('*', requireAdmin)
+  .route('/audit', auditRoutes)
+  .route('/brands', brandRoutes);

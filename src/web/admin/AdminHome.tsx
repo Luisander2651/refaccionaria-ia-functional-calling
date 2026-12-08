@@ -4,7 +4,7 @@ import { logout, me } from '../api/auth';
 import './admin.css';
 import { navigate } from './navigate';
 
-export type AdminPage = 'home' | 'bitacora';
+export type AdminPage = 'home' | 'marcas' | 'bitacora';
 
 /** The panel frame. Pages pass their content as children; without any, the home content shows. */
 export function AdminShell({
@@ -27,6 +27,13 @@ export function AdminShell({
       <div className="admin-layout">
         {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
         <nav aria-label="Panel" className="admin-nav">
+          <a
+            href="/admin/marcas"
+            className="admin-nav-link"
+            aria-current={current === 'marcas' ? 'page' : undefined}
+          >
+            Marcas
+          </a>
           <a
             href="/admin/bitacora"
             className="admin-nav-link"

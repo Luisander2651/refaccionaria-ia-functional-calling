@@ -455,3 +455,103 @@
     grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 }
+
+/* "Marcas" screen (spec 007). Reuses the Bitácora field, error and empty styles. */
+.marcas-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.marcas-new .bitacora-field {
+  flex: 1 1 240px;
+}
+.marcas-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.marcas-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.marcas-name {
+  font-weight: 800;
+  flex: 1 1 160px;
+  overflow-wrap: anywhere;
+}
+.marcas-count {
+  color: var(--color-text-secondary);
+}
+.marcas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.marcas-question,
+.marcas-note {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.marcas-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 100%;
+}
+.marcas-edit input {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+}
+.marcas-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.marcas-primary {
+  background: var(--color-brand-red);
+  border-color: var(--color-brand-red);
+  color: #ffffff;
+}
+.marcas-danger {
+  border-color: var(--color-brand-red);
+  color: var(--color-brand-red);
+}
+.marcas-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.marcas-row-message {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.marcas-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

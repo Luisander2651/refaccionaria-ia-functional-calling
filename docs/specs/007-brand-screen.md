@@ -47,7 +47,14 @@ The admin lists, creates, renames and deletes brands from the panel ("Marcas"), 
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+- **Server:** `shared/brands.ts` gains `BrandWithCount`, `BrandList`, `BrandBody` (strict), `BrandDuplicate`, `BrandInUse`. `db/brands.ts`: `listBrandRowsWithCounts` (left join and count), `countPartsOfBrand`, `deleteBrandRow`, `isForeignKeyError`. `services/brands.ts`: `listBrandsWithCounts`, `deleteBrand` (count first; a foreign-key refusal in a race is still `in_use`). `routes/brands.ts` mounted under `adminRoutes`; a malformed id answers 404 before touching D1.
+- **Web:** `api/brands.ts` (every answer validated), `admin/Marcas.tsx` (pure `MarcasView` + page), nav link "Marcas" before "Bitácora", route `/admin/marcas`, CSS reusing the Bitácora field, alert and empty styles. Delete confirmation in the row, no browser dialog.
+- **Test helper:** `src/worker/testing/session.ts` (`adminSession`, `insertTestPart`) for route tests.
+- **Fixed during the manual check:** the "Ya existe la marca…" message stayed on screen after starting another action (it even named the old spelling after a rename); it now clears when the name field changes or another row action starts.
+- **Checked by hand in `wrangler dev`:** create "Lenín"; "LENIN" refused with the duplicate message; rename to "Lenin Industrial"; with one local sample part, the row shows "No se puede eliminar: tiene 1 refacción." and the API answers 409 `brand_in_use`; create "Temporal", "Eliminar" asks "¿Eliminar la marca Temporal?", "Sí, eliminar" removes it. Local data left: brand "Lenin Industrial" with the part "Rodillo de prueba".
+- **Untested:** 390 px and 1440 px (the session's browser window is fixed): check in DevTools.
+- **Architecture:** respects A-1 to A-7.
+- **Security:** `/odd:seguridad` on the diff: no findings. Routes behind `requireAdmin`, the Origin check and the rate limit; bodies strict with zod; ids checked as UUIDs; the delete is guarded twice (count and foreign key); names rendered as text. `bun audit`: only the known esbuild advisory.
 
 ### Consumption
 

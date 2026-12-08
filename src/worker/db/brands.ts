@@ -1,7 +1,7 @@
 /** Data access for brands (spec 005, decision 030), through Drizzle (decision 024; A-1, S-06). */
-import { asc, eq } from 'drizzle-orm';
+import { asc, count, eq } from 'drizzle-orm';
 import { db } from './client';
-import { brands } from './schema';
+import { brands, parts } from './schema';
 
 export type BrandRow = Pick<typeof brands.$inferSelect, 'id' | 'name' | 'name_key'>;
 
@@ -58,6 +58,41 @@ export async function updateBrandRowName(
 export function isDuplicateKeyError(err: unknown): boolean {
   for (let e: unknown = err; e instanceof Error; e = e.cause) {
     if (/UNIQUE constraint failed: brands\.name_key/.test(e.message)) return true;
+  }
+  return false;
+}
+
+/** Brands with their part count, ordered like `listBrandRows`. */
+export async function listBrandRowsWithCounts(
+  binding: D1Database,
+): Promise<(BrandRow & { parts: number })[]> {
+  return db(binding)
+    .select({ ...columns, parts: count(parts.id) })
+    .from(brands)
+    .leftJoin(parts, eq(parts.brand_id, brands.id))
+    .groupBy(brands.id)
+    .orderBy(asc(brands.name_key), asc(brands.id));
+}
+
+export async function countPartsOfBrand(binding: D1Database, id: string): Promise<number> {
+  const row = await db(binding)
+    .select({ n: count() })
+    .from(parts)
+    .where(eq(parts.brand_id, id))
+    .get();
+  return row?.n ?? 0;
+}
+
+/** Deletes a brand; D1's foreign key refuses it if a part points at it. True if a row went. */
+export async function deleteBrandRow(binding: D1Database, id: string): Promise<boolean> {
+  const res = await db(binding).delete(brands).where(eq(brands.id, id)).run();
+  return (res.meta.changes ?? 0) > 0;
+}
+
+/** Whether an error is a foreign key refusal (a part still points at the brand). */
+export function isForeignKeyError(err: unknown): boolean {
+  for (let e: unknown = err; e instanceof Error; e = e.cause) {
+    if (/FOREIGN KEY constraint failed/.test(e.message)) return true;
   }
   return false;
 }
