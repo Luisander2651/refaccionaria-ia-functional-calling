@@ -177,11 +177,11 @@ Rama `spec/004-audit-log` en este equipo (plugin odd 0.2.0). Lo actualizan solos
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 43 | 58,857 | 16,483,574 | 42,800 | 17 | $4.45 |
+| Sesión principal | claude-opus-5-5 | 52 | 68,998 | 20,205,482 | 50,082 | 22 | $5.39 |
 | odd:implementador: Spec 004 T3: Bitácora screen | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 | 3 | $0.38 |
-| **Total** | claude-opus-5-5 | 43 | 58,857 | 16,483,574 | 42,800 |  | $4.45 |
+| **Total** | claude-opus-5-5 | 52 | 68,998 | 20,205,482 | 50,082 |  | $5.39 |
 | **Total** | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 |  | $0.38 |
 
-**Costo estimado total:** $4.83 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":56,"entrada":112,"escrituraCache":112054,"lecturaCache":16959712,"salida":62999,"minutos":17,"costo":4.8297771,"porModelo":{"claude-opus-5-5":{"respuestas":43,"entrada":86,"escrituraCache":58771,"lecturaCache":16483574,"salida":42800},"claude-sonnet-5-5":{"respuestas":13,"entrada":26,"escrituraCache":53283,"lecturaCache":476138,"salida":20199}}} -->
+**Costo estimado total:** $5.77 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":65,"entrada":132,"escrituraCache":122175,"lecturaCache":20681620,"salida":70281,"minutos":22,"costo":5.7704837000000015,"porModelo":{"claude-opus-5-5":{"respuestas":52,"entrada":106,"escrituraCache":68892,"lecturaCache":20205482,"salida":50082},"claude-sonnet-5-5":{"respuestas":13,"entrada":26,"escrituraCache":53283,"lecturaCache":476138,"salida":20199}}} -->
 <!-- /odd-consumo:rama:spec/004-audit-log -->
