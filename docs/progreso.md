@@ -16,6 +16,19 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 003 request rate limits implemented (branch `spec/003-rate-limits`)
+
+- **Done:**
+  - Spec 003 raised from M to L (new functionality in login, high risk) and approved by Mario. Decision 026 answers P-04: Workers Rate Limiting binding; login 10/min and the rest of `/api` 120/min per IP (IPv6 by /64); `/mcp` 60/min per token in spec 017.
+  - Middleware first on `/api/*`: 429 `rate_limited` with `Retry-After: 60` before the Origin check, the body or any service; fail open with one log line without the IP. Login screen message "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo."
+  - Docs: `arquitectura.md` (§4.1, §5, §7), `seguridad.md` (S-02, S-10, Pending), `guia-tecnica.md` §6, P-04 answered.
+- **Tests:** 170 pass. Types, Biome and build pass. Checked by hand in `wrangler dev` (API and screen).
+- **Security:** one medium fixed (IPv6 rotation inside a /64); two low in Pending (lockout's IPv6 key; logins from many IPs, for Mario to accept or not).
+
+**Untested:** the bindings on the free plan in production (CA-8): confirmed by the next deploy.
+
+**Next:** Mario reviews the PR. Then release 0.2.0 (specs 002, 020, 021, 003) with `/odd:publicar`; after it, the production admin with `--remote`, CA-12 of spec 002 and CA-8 of this spec.
+
 ## 2026-12-08 — Spec 021 closed (XS, branch `docs/close-021`)
 
 - **Done:** PR #15 (close specs 002 and 020) and PR #16 (spec 021) merged. Spec 021 marked Done. After review Mario found the seal above the form between 900 and 950 px; fixed in the same PR (`flex-wrap: nowrap` from 900 px) and checked by him in DevTools, along with the wide layout.

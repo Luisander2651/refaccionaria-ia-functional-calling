@@ -363,3 +363,20 @@ Decided by: Mario Gutierrez, when approving spec 021.
 - **Discarded alternatives:** putting every section in the navigation now, disabled or "Próximamente"; waiting for spec 008 to build the navigation; moving the session only on mobile; a hamburger menu.
 - **What changes:** decision 003 (two departures from the reference). Updated `diseno/LEEME.md` (departures table and the spec column) and spec 002 is unchanged (its screens are adjusted by spec 021).
 - **For non-programmers:** on a phone the login shows only the form; in the panel, the email and "Cerrar sesión" are in the side menu instead of the top bar.
+
+## 026 — Request rate limits with the Workers Rate Limiting binding (2026-12-08)
+
+Decided by: Mario Gutierrez, answering P-04 while spec 003 was drafted and approving the spec.
+
+- **What was decided:**
+  - Request counters live in the Cloudflare **Workers Rate Limiting** binding: no table, no D1 writes, a 60-second window. Counts are approximate and per Cloudflare location, not one worldwide count.
+  - Counted per client IP (`CF-Connecting-IP`); an IPv6 address by its /64 block, so a client can't skip the limit by changing addresses inside its block (security review of spec 003).
+  - Limits per 60 s: **10 logins per IP**; **120 requests per IP** for the rest of `/api/*`; **60 requests per token** for `/mcp` (applied in spec 017).
+  - Over the limit: 429 `{ "error": "rate_limited" }` with `Retry-After: 60`, checked before the Origin check, the body and any service.
+  - If the binding is missing or fails, the request goes on and a log line says so (fail open); the login lockout (decision 022) still protects passwords.
+  - Design addition: the login screen shows "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo." in the same amber box as the lockout; the design has no such state.
+- **Why:** zero cost and no D1 writes per request (the free plan has 100,000 a day); an exact limit isn't needed, only a bound on what one source can spend.
+- **Discarded alternatives:** counters in D1 (exact and global, but one write per request and a migration); in-memory per isolate (each instance counts alone, almost no protection); stricter numbers (5 / 60 / 30).
+- **Assumption:** the binding is available on Workers Free at no cost (Cloudflare's page doesn't say). Confirmed at the next release's deploy; if refused, nothing else changed in production and the fallback (login counters in D1) needs a new decision.
+- **What changes:** `arquitectura.md` (§4.1 login flow, §5 integrations), `seguridad.md` (S-02, S-10, Pending), `guia-tecnica.md` §6, P-04 answered; spec 003.
+- **For non-programmers:** someone trying many logins from one place gets "wait a minute" after 10 tries in a minute; the rest of the site allows 120 requests a minute per visitor.

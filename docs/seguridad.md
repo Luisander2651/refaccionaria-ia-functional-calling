@@ -37,6 +37,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Risk:** passwords are guessed by trial, or leaked hashes are cracked.
 - **Required:** temporary lockout after N failures (P-02) and a stricter login rate limit (429); same message for unknown email and wrong password; passwords hashed with a slow salted algorithm available in Workers (e.g. PBKDF2-SHA256 via WebCrypto, parameters fitting P-07); constant-time comparison.
 - **Tested:** N+1 failed attempts → locked even with the right password; the hash in D1 is not the password and differs for equal passwords; error text identical in both cases.
+- **Covered by:** spec 002 (lockout, hashing, same answer) and spec 003 (login rate limit: 10 per minute per IP, 429 `rate_limited` before the body is read — decision 026).
 
 **S-03 — Session theft or fixation.** OWASP A07 · ASVS V7.
 
@@ -91,6 +92,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Risk:** a stolen token, a loop in Claude or an injected instruction creates thousands of proposals or calls, filling D1, burying real proposals and spending the free plan's daily requests.
 - **Required:** at most 200 lines per batch call and 1,000 new proposals per day per admin; over either limit the call creates nothing (decision 020); request rate limit on `/mcp` per token (429, P-04).
 - **Tested:** a 201-line call creates nothing; the 1,001st proposal of the day is refused; exceeding the request rate → 429.
+- **Covered so far:** request rate on `/api/*`, 120 per minute per IP (spec 003, decision 026). Still to do: `/mcp` per token (spec 017) and the proposal limits (spec 019).
 
 **S-11 — Secret exposure and leaky errors.** OWASP A02 · ASVS V13, V16.
 
@@ -148,4 +150,5 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 | Finding | Severity | Threat | Where it gets fixed |
 | ------- | -------- | ------ | ------------------- |
 | `bun audit`: esbuild ≤ 0.24.2 dev server lets any website read its responses (GHSA-67mh-4wv8-2f99), through drizzle-kit, vite (tsx) and wrangler (found in the spec 020 review, 2026-12-04). None of them runs esbuild's dev server here; drizzle-kit only bundles its config. Dev dependency only, never in the Worker | Low | S-14 | When drizzle-kit, tsx and wrangler move to a patched esbuild (Dependabot) |
-| Login has no request rate limit yet (found in the spec 002 review, 2026-12-04): many logins from many IPs can spend CPU (PBKDF2, ~7 ms each) and D1 writes (one per attempt) of the free plan, even though the email + IP lockout stops guessing from one place | Medium | S-02, S-10 | Spec 003, before the release that includes spec 002 if possible |
+| The login lockout (decision 022) counts the full IPv6 address, so changing addresses inside one /64 keeps guessing the same email (found in the spec 003 review, 2026-12-08). Since spec 003 the /64 still gets at most 10 logins a minute, and generated passwords are 24 random characters, so guessing stays impractical | Low | S-02 | A fix that keys the lockout with the same `addressKey` (/64) as the rate limit; it changes a spec 002 rule |
+| Logins spread over many IPs (found in the spec 002 review, 2026-12-04; narrowed by spec 003 on 2026-12-08): one IP now gets at most 10 logins a minute (decision 026), but many IPs together can still spend CPU (PBKDF2, ~7 ms each) and D1 writes (one per attempt) of the free plan. A per-IP limit can't stop that; the bound is the free plan's daily request quota (the site stops answering for the rest of the day, it doesn't cost money) | Low | S-02, S-10 | Mario decides whether to accept it as a risk; a global login limit would let anyone lock the admin out |

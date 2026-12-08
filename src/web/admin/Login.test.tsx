@@ -66,6 +66,14 @@ describe('render', () => {
       'No se pudo iniciar sesión. Intenta de nuevo.',
     );
   });
+  test('spec 003 CA-7: rate-limited box, apart from the lockout', () => {
+    const out = renderToStaticMarkup(<LoginForm view={{ kind: 'rate_limited' }} />);
+    expect(out).toContain('Demasiados intentos seguidos.');
+    expect(out).toContain('Espera un minuto y vuelve a intentarlo.');
+    expect(out).toContain('auth-box-warning');
+    expect(out).not.toContain('Acceso bloqueado');
+    expect(out).not.toContain(' style=');
+  });
   test('button disabled while sending', () => {
     expect(renderToStaticMarkup(<LoginForm sending />)).toContain('disabled=""');
   });

@@ -112,6 +112,7 @@ Expected entities: admins, sessions, login attempts, OAuth grants (KV or D1, spe
 - Local: `bun run dev`, which builds the web app with Vite and starts `wrangler dev` with a local D1.
 - Production: Cloudflare Workers + D1.
 - Workers free plan (checked 2026-11-29, [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/)): 10 ms CPU per request (waiting on `fetch` doesn't count), 50 subrequests per invocation, 100,000 requests/day, 128 MB memory. D1 free limits: check the D1 docs. Password hashing and a 200-line batch proposal call must fit (P-07).
+- Request rate limits (decision 026): the `ratelimits` bindings in `wrangler.jsonc` (`RATE_LIMIT_LOGIN` 10/60 s, `RATE_LIMIT_API` 120/60 s), applied by `src/worker/middleware/rateLimit.ts` first on `/api/*`. They also run in `wrangler dev` and in the tests' local env (each `createLocalEnv()` starts with empty counters); tests that send many logins use a different `CF-Connecting-IP` per call.
 - Minimum dependency versions from security advisories: see S-14 in `docs/seguridad.md`.
 
 Local commands (from the root of the repo, after `bun install`):

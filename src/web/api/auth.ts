@@ -1,9 +1,11 @@
 import { InvalidCredentials, Locked, SessionInfo } from '../../../shared/auth';
+import { ApiError } from '../../../shared/errors';
 
 export type LoginResult =
   | { kind: 'ok'; session: SessionInfo }
   | { kind: 'invalid'; remainingAttempts: number }
   | { kind: 'locked'; retryAt: Date }
+  | { kind: 'rate_limited' }
   | { kind: 'error' };
 
 async function readJson(res: Response): Promise<unknown> {
@@ -35,9 +37,12 @@ export async function login(email: string, password: string): Promise<LoginResul
         : { kind: 'error' };
     }
     if (res.status === 429) {
-      const parsed = Locked.safeParse(body);
-      return parsed.success
-        ? { kind: 'locked', retryAt: new Date(parsed.data.retryAt) }
+      // Two different 429s: the account lockout (decision 022) and the request rate limit (decision 026).
+      const locked = Locked.safeParse(body);
+      if (locked.success) return { kind: 'locked', retryAt: new Date(locked.data.retryAt) };
+      const limited = ApiError.safeParse(body);
+      return limited.success && limited.data.error === 'rate_limited'
+        ? { kind: 'rate_limited' }
         : { kind: 'error' };
     }
     return { kind: 'error' };
