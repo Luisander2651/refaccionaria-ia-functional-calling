@@ -1,6 +1,6 @@
 # Spec 004 — Audit log
 
-- **Status:** Done (PR #23, merged 2026-12-08; 390 px and 1440 px checked by Mario)
+- **Status:** Done (PR #23, merged 2026-12-08; the 390 px and 1440 px check is not confirmed yet)
 - **Size:** L (the index had it as M; the audit log is a high-risk domain in the profile)
 - **Branch:** `spec/004-audit-log`
 - **Depends on:** spec 001; spec 002 (admins, `requireAdmin`); spec 021 (side navigation)

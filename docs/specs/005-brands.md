@@ -1,10 +1,10 @@
 # Spec 005 — Brands
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M (data and rules for one entity; no screen, no route, no high-risk domain)
 - **Branch:** `spec/005-brands`
 - **Depends on:** spec 001
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -46,7 +46,7 @@ The catalog has brands: each part will belong to exactly one, and the brand also
 
 - **Security:** touches no threat directly. S-06 (queries through Drizzle with bound parameters) applies as always; brand names will come from Claude's proposals (P-15) and are data, never HTML (S-07, applied where they are shown). `odd:seguridad` is run before the PR anyway, because it adds a table.
 - **Assumption (P-15):** when `proponer_alta` suggests a brand that doesn't exist, it is kept as text; `findBrandByName` is what spec 019 and 014 use to match it, which is why the key ignores accents and capitals.
-- **Decision on approval (030):** the naming rule above.
+- **Decision 030:** the naming rule above.
 
 ## Implementation notes
 
@@ -55,3 +55,17 @@ The catalog has brands: each part will belong to exactly one, and the brand also
 ### Consumption
 
 <!-- Written automatically by odd's hooks on the spec branch. -->
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/005-brands -->
+Rama `spec/005-brands` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 3,356 | 1,287,850 | 3,547 | 1 | $0.35 |
+| **Total** | claude-opus-5-5 | 3 | 3,356 | 1,287,850 | 3,547 |  | $0.35 |
+
+**Costo estimado total:** $0.35 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/005-brands","carril":null,"version":"0.2.0","desde":"2026-12-08T18:34:16.815Z","respuestas":3,"entrada":6,"escrituraCache":3350,"lecturaCache":1287850,"salida":3547,"minutos":1,"costo":0.34528400000000004,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":3350,"lecturaCache":1287850,"salida":3547}}} -->
+<!-- /odd-consumo:rama:spec/005-brands -->
