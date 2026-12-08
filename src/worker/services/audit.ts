@@ -12,20 +12,23 @@ import {
   AuditValue,
   NewAuditEntry,
 } from '../../../shared/audit';
-import { type AuditRow, insertAuditEntry, listAuditEntries } from '../db/audit';
+import {
+  type AuditRow,
+  insertAuditEntry,
+  insertAuditEntryIfPartStamp,
+  listAuditEntries,
+  listAuditEntriesForPart,
+  type NewAuditRow,
+} from '../db/audit';
 import type { Db } from '../db/client';
 import type { Env } from '../env';
 
 /** ISO 8601 in UTC with milliseconds, so stored times compare as text. */
 const utc = (iso: string) => new Date(iso).toISOString();
 
-/**
- * Validates an entry and returns its insert, to go in the same `db.batch([...])` as the change.
- * Throws on an invalid entry (a bug in the calling spec), before anything is built.
- */
-export function auditStatement(d: Db, input: NewAuditEntry) {
+function toRow(input: NewAuditEntry): NewAuditRow {
   const e = NewAuditEntry.parse(input);
-  return insertAuditEntry(d, {
+  return {
     at: utc(e.at),
     admin_id: e.adminId,
     admin_email: e.adminEmail,
@@ -37,10 +40,30 @@ export function auditStatement(d: Db, input: NewAuditEntry) {
     origin: e.origin,
     proposal_id: e.proposalId,
     origin_text: e.originText,
-  });
+  };
 }
 
-function toEntry(row: AuditRow): AuditEntry {
+/**
+ * Validates an entry and returns its insert, to go in the same `db.batch([...])` as the change.
+ * Throws on an invalid entry (a bug in the calling spec), before anything is built.
+ */
+export function auditStatement(d: Db, input: NewAuditEntry) {
+  return insertAuditEntry(d, toRow(input));
+}
+
+/**
+ * Same, but the entry is only written if the part still has `expectedUpdatedAt` when the batch
+ * runs (decision 032). Put it BEFORE the guarded update in the batch.
+ */
+export function auditStatementIfPartUnchanged(
+  d: Db,
+  input: NewAuditEntry,
+  expectedUpdatedAt: string,
+) {
+  return insertAuditEntryIfPartStamp(d, toRow(input), input.partId, expectedUpdatedAt);
+}
+
+export function toEntry(row: AuditRow): AuditEntry {
   return {
     id: row.id,
     at: row.at,
@@ -69,4 +92,9 @@ export async function readAudit(env: Env, query: AuditQuery): Promise<AuditPage>
     entries: page.map(toEntry),
     nextBefore: rows.length > AUDIT_PAGE_SIZE && last ? last.id : null,
   };
+}
+
+/** The last `limit` entries of one part, newest first (spec 008, "Últimos cambios"). */
+export async function readPartHistory(env: Env, partId: string, limit = 5): Promise<AuditEntry[]> {
+  return (await listAuditEntriesForPart(env.DB, partId, limit)).map(toEntry);
 }
