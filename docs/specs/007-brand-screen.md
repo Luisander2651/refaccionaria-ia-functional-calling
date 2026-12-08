@@ -1,0 +1,54 @@
+# Spec 007 — Brand screen
+
+- **Status:** Draft
+- **Size:** M (one screen and its routes over the brand service of spec 005; behind the existing `requireAdmin`)
+- **Branch:** `spec/007-brand-screen`
+- **Depends on:** specs 002 (session), 005 (brands), 006 (parts, for the "can't delete with parts" rule), 021 (panel frame)
+- **Approved by:** —
+
+## Goal
+
+The admin lists, creates, renames and deletes brands from the panel ("Marcas"), so the catalog can be loaded with spec 008. A brand with parts can't be deleted (`funcionamiento.md` §5); two names that differ only in capitals, accents or spaces are the same brand (decision 030).
+
+**Architecture:** API routes (`src/worker/routes/brands.ts` under `adminRoutes`), services (`services/brands.ts` gains `listBrandsWithCounts` and `deleteBrand`), data access (`db/brands.ts`), contracts (`shared/brands.ts`), web app (screen, nav link). No new component. Respects A-1 to A-7.
+
+**Design:** screen "Categorías y máquinas" → "Marcas" (`diseno/prototipo/Catalogos.dc.html`, brand tab; decision 005). Departures, already covered by decision 005: no systems, part types or models, so no tabs and no "N modelos"; the page title is "Marcas".
+
+## Out of scope
+
+- Parts (spec 008); the public brand list for the catalog filter (spec 009).
+- Auditing brand changes: the audit log records part changes only (decision 029).
+- Merging two brands, or moving a brand's parts to another before deleting.
+
+## Acceptance criteria
+
+- **CA-1: Routes, admin only.** `GET /api/admin/brands` (brands with their part count, ordered as spec 005), `POST /api/admin/brands` `{ name }`, `PATCH /api/admin/brands/:id` `{ name }`, `DELETE /api/admin/brands/:id`. Without a session each answers 401; the mutating ones also need the same Origin (spec 002's check) and are rate limited (spec 003).
+- **CA-2: Create and rename answers.** 201 / 200 with `{ id, name }`; 400 `invalid_request` for an empty name, one over 60 characters or a body out of the contract; 409 `{ error: 'duplicate', brand: { id, name } }` when the key exists (decision 030); 404 `not_found` for an unknown or malformed id.
+- **CA-3: Delete.** 204 when the brand has no parts; 409 `{ error: 'brand_in_use', parts: N }` when it has any (counted at that moment; if a part is added in between, D1's foreign key refuses the delete and the answer is the same 409); 404 for an unknown id.
+- **CA-4: Screen.** `/admin/marcas` in the panel frame: title **"Marcas"**, line **"Cada refacción pertenece a una marca; la marca también es su categoría en el catálogo."**, a **"Nueva marca"** field with **"Agregar"**, and one row per brand with its name, **"N refacciones"** ("1 refacción" in singular), **"Editar"** and **"Eliminar"** (with `aria-label` "Editar Celorio" / "Eliminar Celorio", as in the design). Empty list: **"Todavía no hay marcas. Agrega la primera arriba."**
+- **CA-5: Screen actions and messages.** Editar turns the row into a field with **"Guardar"** and **"Cancelar"**. Eliminar asks in the row **"¿Eliminar la marca Celorio?"** with **"Sí, eliminar"** and **"Cancelar"** (no browser dialog); a brand with parts shows **"No se puede eliminar: tiene N refacciones."** instead of the button. Messages: duplicate → **"Ya existe la marca «Lenin»."**; invalid → **"Escribe un nombre de 1 a 60 caracteres."**; any other failure → **"No se pudo guardar. Intenta de nuevo."** Names are rendered as text; no inline styles.
+- **CA-6: Navigation.** The side navigation has **"Marcas"** before "Bitácora", with `aria-current="page"` on its page; `/admin/marcas` without a session goes to the login. Manual check in `bun run dev`: the flow above, 390 px and 1440 px, focus outline.
+
+## Tests
+
+| Criterion | Test |
+| --------- | ---- |
+| CA-1 | `src/worker/routes/brands.test.ts` (401 on every method without a session; 403 on a mutating one with another Origin) |
+| CA-2 | `src/worker/routes/brands.test.ts` |
+| CA-3 | `src/worker/routes/brands.test.ts` + `src/worker/services/brands.test.ts` (delete with and without parts; FK refusal mapped to `brand_in_use`) |
+| CA-4 | `src/web/admin/Marcas.test.tsx` |
+| CA-5 | `src/web/admin/Marcas.test.tsx` + `src/web/api/brands.test.ts` (every answer of the client) |
+| CA-6 | `src/web/admin/AdminHome.test.tsx` + **manual** |
+
+## Notes
+
+- **Security:** new mutating panel routes. They sit under `adminRoutes` (S-01), behind the Origin check (S-04/CSRF, spec 002) and the rate limit (spec 003); bodies and ids validated with zod; names are data, rendered as text (S-07 for names that will come from Claude). `odd:seguridad` runs before the PR.
+- **Not delegated:** small spec; the routes are the risky half and the screen reuses the patterns of spec 004.
+
+## Implementation notes
+
+<!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+
+### Consumption
+
+<!-- Written automatically by odd's hooks on the spec branch. -->
