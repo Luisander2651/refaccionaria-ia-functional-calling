@@ -1,6 +1,6 @@
 # Spec 021 — Login without the seal on narrow screens; panel side navigation with the session
 
-- **Status:** In progress
+- **Status:** Done (PR #16, merged 2026-12-08; the wide layout and the 900–950 px login checked by Mario in DevTools)
 - **Size:** M (from `/odd:cambio`: a deliberate departure from the design on two screens, front end only, one module)
 - **Branch:** `spec/021-admin-layout`
 - **Depends on:** spec 002 (login screen and the minimal `/admin` page)
@@ -54,7 +54,8 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 - **Fixed after Mario's check (2026-12-08):** between 900 and ~950 px the seal still dropped above the form. The flex row wrapped by the items' base widths (440 + 420 + a gap of 6vw) plus the scrollbar, not at 900 px. From 900 px the login row now has `flex-wrap: nowrap`, so the seal and the card shrink a little (about 410 and 390 px at 900 px) instead of wrapping; below 900 px the seal is hidden. No width left where the seal goes above the form.
 - **Added on the way:** the panel title may break inside a word (`overflow-wrap: anywhere`); at very narrow widths "administración" overflowed.
 - **Checked in Chrome against `wrangler dev` (narrow viewport, 219 px):** the login shows only the card; `/admin` has the brand alone in the top bar and the navigation above the content with the email and "Cerrar sesión"; both media rules are served.
-- **Untested:** the wide layout (navigation as a left column at 900 px and wider) and the login seal at 1440 px in a real browser: the window kept a 219 px viewport. Check in DevTools device mode at 1440 px and at 390 px. Logout from the new button was not clicked in the browser (covered by the unit test; the API is unchanged and was checked in spec 002).
+- **Checked by Mario in DevTools (2026-12-08, after the fix):** the login between 900 and 950 px and the wide layout (navigation as a left column). The session's own Chrome kept a 219 px viewport, so it could not check wide widths.
+- **Untested:** logout from the new button was not clicked in the browser (covered by the unit test; the API is unchanged and was checked in spec 002).
 - **Architecture:** web app only; respects A-1 to A-7.
 - **Security:** `odd:seguridad` not run: front end only, no route, permission or data change; the email is escaped (CA-3 test).
 - **Tests:** 155 pass. Types, Biome and build pass.
@@ -70,9 +71,9 @@ Rama `spec/021-admin-layout` en este equipo (plugin odd 0.2.0). Lo actualizan so
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 16 | 24,161 | 2,391,759 | 16,624 | 5 | $0.93 |
-| **Total** | claude-opus-5-5 | 16 | 24,161 | 2,391,759 | 16,624 |  | $0.93 |
+| Sesión principal | claude-opus-5-5 | 19 | 27,851 | 2,885,312 | 19,355 | 7 | $1.10 |
+| **Total** | claude-opus-5-5 | 19 | 27,851 | 2,885,312 | 19,355 |  | $1.10 |
 
-**Costo estimado total:** $0.93 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/021-admin-layout","carril":null,"version":"0.2.0","desde":"2026-12-08T15:58:14.613Z","respuestas":16,"entrada":32,"escrituraCache":24129,"lecturaCache":2391759,"salida":16624,"minutos":5,"costo":0.9316048,"porModelo":{"claude-opus-5-5":{"respuestas":16,"entrada":32,"escrituraCache":24129,"lecturaCache":2391759,"salida":16624}}} -->
+**Costo estimado total:** $1.10 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/021-admin-layout","carril":null,"version":"0.2.0","desde":"2026-12-08T15:58:14.613Z","respuestas":19,"entrada":40,"escrituraCache":27811,"lecturaCache":2885312,"salida":19355,"minutos":7,"costo":1.1033773999999998,"porModelo":{"claude-opus-5-5":{"respuestas":19,"entrada":40,"escrituraCache":27811,"lecturaCache":2885312,"salida":19355}}} -->
 <!-- /odd-consumo:rama:spec/021-admin-layout -->

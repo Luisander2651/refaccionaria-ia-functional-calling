@@ -46,7 +46,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | [016](016-release.md) | Release: Action by tag (D1 migrations + `wrangler deploy`), environments, deploy secrets and `deploy.md` steps | L | Done | 001, 015 | — | High risk: secrets and remote database; decision 007. P-07 doesn't apply (runs in Actions) |
 | [002](002-admin-login.md) | Admin login and sessions | L | Done | 001 | P-07 | `funcionamiento.md` §3; S-01 to S-04 |
 | [020](020-drizzle.md) | Drizzle ORM for D1 data access and drizzle-kit migrations (applied by wrangler); spec 002 data access migrated | L | Done | 002 | — | Changes the query rule (S-06); decision on approval. Before 006, so every table is born in Drizzle |
-| [021](021-admin-layout.md) | Login without the seal on narrow screens; panel side navigation with the email and "Cerrar sesión" | M | In progress | 002 | — | Decision 025, design change (login seal on mobile; session moves from the top bar to the side navigation). Sections of the navigation come with 004, 007, 008, 014, 017 |
+| [021](021-admin-layout.md) | Login without the seal on narrow screens; panel side navigation with the email and "Cerrar sesión" | M | Done | 002 | — | Decision 025, design change (login seal on mobile; session moves from the top bar to the side navigation). Sections of the navigation come with 004, 007, 008, 014, 017 |
 | 003 | Request rate limits (429) | M | To write | 001 | P-04 | S-02, S-10 |
 | 004 | Audit log | M | To write | 001 | — | S-12; used by 008, 013 and 014 |
 
