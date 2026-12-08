@@ -50,7 +50,12 @@ The catalog has brands: each part will belong to exactly one, and the brand also
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+- **As planned:** `shared/brands.ts` (`tidyBrandName`, `brandKey` with NFD and `\p{M}` removal, `BrandName`, `Brand`), `brands` in `schema.ts` with the unique index `brands_name_key_unique`, migration `20261208183744_brands.sql` (generated, only adds; applied locally), `db/brands.ts`, `services/brands.ts` (`listBrands`, `getBrand`, `findBrandByName`, `createBrand`, `renameBrand`).
+- **Races:** the service looks the key up first; if two writes still race, the unique index refuses one and the service answers `duplicate` with the brand that won (`isDuplicateKeyError` reads D1's "UNIQUE constraint failed: brands.name_key" through Drizzle's error chain; tested against the real local D1 error).
+- **Untested:** nothing manual: there is no screen or route in this spec.
+- **Architecture:** respects A-1 to A-7; no route, no new component.
+- **Security:** `/odd:seguridad` on the diff: no findings (no route or input from outside yet; queries bound through Drizzle). `bun audit`: only the known esbuild advisory.
+- **Tests:** 216 pass, plus the duplicate-error check. Types, Biome (the one known CSS warning) and build pass.
 
 ### Consumption
 
