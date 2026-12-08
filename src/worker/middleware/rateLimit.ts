@@ -8,12 +8,36 @@ export const RETRY_AFTER_SECONDS = 60;
 type LimiterName = 'RATE_LIMIT_LOGIN' | 'RATE_LIMIT_API';
 
 /**
- * The key a request is counted under: the client IP that Cloudflare sets in CF-Connecting-IP,
- * or `local` when there is none (wrangler dev). Never X-Forwarded-For or any header the client
- * controls (spec 003, CA-3).
+ * The counting unit for an address. IPv4 as it is. IPv6 by its /64 block: one client usually
+ * holds a whole /64 and could use a new address per request, so counting the full address
+ * would let it skip the limit (spec 003 security review). An IPv4-mapped IPv6 address
+ * (`::ffff:1.2.3.4`) counts as its IPv4. Anything that doesn't parse is used as it is.
+ */
+export function addressKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const addr = ip.toLowerCase();
+  const mapped = addr.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1] as string;
+  const halves = addr.split('::');
+  if (halves.length > 2) return addr;
+  const head = halves[0] ? (halves[0] as string).split(':') : [];
+  const tail = halves.length === 2 && halves[1] ? (halves[1] as string).split(':') : [];
+  const missing = 8 - head.length - tail.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return addr;
+  const groups = [...head, ...Array<string>(halves.length === 2 ? missing : 0).fill('0'), ...tail];
+  if (!groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return addr;
+  const prefix = groups.slice(0, 4).map((g) => Number.parseInt(g, 16).toString(16));
+  return `${prefix.join(':')}::/64`;
+}
+
+/**
+ * The key a request is counted under: the client IP that Cloudflare sets in CF-Connecting-IP
+ * (IPv6 by its /64, see addressKey), or `local` when there is none (wrangler dev). Never
+ * X-Forwarded-For or any header the client controls (spec 003, CA-3).
  */
 export function clientKey(header: (name: string) => string | undefined): string {
-  return header('CF-Connecting-IP') ?? 'local';
+  const ip = header('CF-Connecting-IP');
+  return ip ? addressKey(ip) : 'local';
 }
 
 const reported = new Set<LimiterName>();

@@ -82,7 +82,7 @@ Contract: `shared/errors.ts` `ApiError.error` gains `rate_limited`.
 
 - **CA-1: Login limit.** Given 10 `POST /api/auth/login` from one IP in the same minute, when the 11th arrives (even with the right password), then it answers 429 `{ "error": "rate_limited" }` with `Retry-After: 60`, and the login service is not called (no PBKDF2, no D1 write). Another IP is not affected.
 - **CA-2: API limit.** Given 120 requests to other `/api/*` routes from one IP in the same minute, when the 121st arrives, then it answers 429 `rate_limited` with `Retry-After: 60`. Login requests don't count against this limit, and API requests don't count against the login limit.
-- **CA-3: Key.** The key is the value of `CF-Connecting-IP`; with no header (local) it is `local`. No other header (such as `X-Forwarded-For`) is used, so a client can't pick its own key.
+- **CA-3: Key.** The key is the value of `CF-Connecting-IP`, an IPv6 address counted by its /64 block (an IPv4-mapped one as its IPv4); with no header (local) it is `local`. No other header (such as `X-Forwarded-For`) is used, so a client can't pick its own key.
 - **CA-4: Order and body.** The limit runs before the Origin check and before reading the body: a limited request with a wrong Origin or an invalid body still answers 429, not 403 or 400. The 429 has the security headers of every API answer and only the generic body.
 - **CA-5: Fail open.** Given the limiter binding is missing or `limit()` throws, when a request arrives, then it is handled normally and one log line `rate_limit_unavailable` names the binding, with no IP or key.
 - **CA-6: Configuration.** `wrangler.jsonc` declares `RATE_LIMIT_LOGIN` (limit 10, period 60) and `RATE_LIMIT_API` (limit 120, period 60) with distinct `namespace_id` values, and has no `remote` binding (the existing guard in `scripts/wrangler-config.test.ts` keeps working).
@@ -95,7 +95,7 @@ Contract: `shared/errors.ts` `ApiError.error` gains `rate_limited`.
 | --------- | ---- |
 | CA-1 | `src/worker/middleware/rateLimit.test.ts` (fake limiter: 11th call → 429, header, body) + `src/worker/app.test.ts` (login route with a fake limiter that refuses: the service spy is not called) |
 | CA-2 | `app.test.ts` (fake limiters: login and API counted on separate bindings) |
-| CA-3 | `rateLimit.test.ts` (key from `CF-Connecting-IP`; `local` without it; `X-Forwarded-For` ignored) |
+| CA-3 | `rateLimit.test.ts` (key from `CF-Connecting-IP`; `local` without it; `X-Forwarded-For` ignored; IPv6 by /64, rotating inside a /64 hits the limit) |
 | CA-4 | `app.test.ts` (refused + wrong Origin → 429; refused + invalid JSON → 429; security headers present) |
 | CA-5 | `rateLimit.test.ts` (binding undefined; `limit()` throws → next handler runs; captured `console` line has no IP) |
 | CA-6 | `scripts/wrangler-config.test.ts` (both bindings, limits, periods, distinct ids) |
@@ -121,7 +121,17 @@ Not delegated: the spec is small and its core (login order, the limit itself) is
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
+- **T1:** `getPlatformProxy` (wrangler 4.170.0) loads the `ratelimits` bindings: 10 calls pass, the 11th is refused, other keys are counted apart. `wrangler dev` picked up the new config without a restart.
+- **As planned:** `middleware/rateLimit.ts` first on `/api/*` in `app.ts`; `RATE_LIMIT_LOGIN` / `RATE_LIMIT_API` in `wrangler.jsonc` and `env.ts` (optional, for fail open); `rate_limited` in `shared/errors.ts`; the login client tells `locked` from `rate_limited`; amber box on the login screen.
+- **Changed after the security review:** IPv6 addresses are counted by their /64 block (`addressKey`), and an IPv4-mapped address as its IPv4. Counting the full address let one client skip the limit by changing addresses inside its block. CA-3 and decision 026 updated.
+- **Fail-open log:** once per binding and isolate, so a missing binding doesn't write a line per request.
+- **Tests' local env:** it now has the real local limiter; existing auth tests already use a new `CF-Connecting-IP` per call, so nothing changed there.
+- **Path variants checked:** `%6Cogin` and `./login` count as login; trailing slash, double slash, uppercase and `;x` answer 404. No way to reach the login handler on the API counter.
+- **Checked by hand in `wrangler dev`:** after 10 logins in a minute the API answers `{"error":"rate_limited"}` with 429, `/api/health` still answers 200, and the login screen shows "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo."
+- **Untested:** CA-8 in production (the deploy accepting the bindings on the free plan, and the 429 with `wrangler tail`): after the next release.
+- **Architecture:** adds the Rate Limiting integration (`arquitectura.md` §5, §4.1, §7, decision 026); respects A-1 to A-7 (the middleware never touches D1).
+- **Security:** `/odd:seguridad`: one medium (IPv6 rotation) fixed in this branch; two low in Pending (the lockout's IPv6 key, a spec 002 rule for a later fix; logins spread over many IPs, for Mario to accept or not). `bun audit`: only the known esbuild advisory.
+- **Tests:** 170 pass. Types, Biome and build pass.
 
 ### Consumption
 
@@ -138,9 +148,9 @@ Rama `spec/003-rate-limits` en este equipo (plugin odd 0.2.0). Lo actualizan sol
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 2 | 6,199 | 394,737 | 6,331 | 1 | $0.24 |
-| **Total** | claude-opus-5-5 | 2 | 6,199 | 394,737 | 6,331 |  | $0.24 |
+| Sesión principal | claude-opus-5-5 | 31 | 46,191 | 6,886,382 | 28,740 | 7 | $2.18 |
+| **Total** | claude-opus-5-5 | 31 | 46,191 | 6,886,382 | 28,740 |  | $2.18 |
 
-**Costo estimado total:** $0.24 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/003-rate-limits","carril":null,"version":"0.2.0","desde":"2026-12-08T16:12:39.171Z","respuestas":2,"entrada":4,"escrituraCache":6195,"lecturaCache":394737,"salida":6331,"minutos":1,"costo":0.23655840000000003,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":6195,"lecturaCache":394737,"salida":6331}}} -->
+**Costo estimado total:** $2.18 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/003-rate-limits","carril":null,"version":"0.2.0","desde":"2026-12-08T16:12:39.171Z","respuestas":31,"entrada":64,"escrituraCache":46127,"lecturaCache":6886382,"salida":28740,"minutos":7,"costo":2.1829674,"porModelo":{"claude-opus-5-5":{"respuestas":31,"entrada":64,"escrituraCache":46127,"lecturaCache":6886382,"salida":28740}}} -->
 <!-- /odd-consumo:rama:spec/003-rate-limits -->

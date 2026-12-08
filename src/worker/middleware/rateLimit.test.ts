@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { Hono } from 'hono';
 import type { AppEnv, Env } from '../env';
-import { clientKey, RETRY_AFTER_SECONDS, rateLimit, resetRateLimitLog } from './rateLimit';
+import {
+  addressKey,
+  clientKey,
+  RETRY_AFTER_SECONDS,
+  rateLimit,
+  resetRateLimitLog,
+} from './rateLimit';
 
 /** A limiter like the binding: `limit` refusals after `max` calls per key. Records the keys. */
 export function fakeLimiter(max: number) {
@@ -91,6 +97,38 @@ describe('CA-3: key', () => {
       env(login, fakeLimiter(120)),
     );
     expect(login.keys).toEqual(['7.7.7.7']);
+  });
+});
+
+describe('CA-3: IPv6 counts by its /64 block', () => {
+  test('addresses of one /64 share a key; another /64 does not', () => {
+    expect(addressKey('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');
+    expect(addressKey('2001:0DB8:0001:0002:ffff:ffff:ffff:ffff')).toBe('2001:db8:1:2::/64');
+    expect(addressKey('2001:db8:1:3::1')).toBe('2001:db8:1:3::/64');
+    expect(addressKey('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(addressKey('::1')).toBe('0:0:0:0::/64');
+  });
+  test('IPv4 as it is; IPv4-mapped IPv6 as its IPv4; unparseable as it is', () => {
+    expect(addressKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(addressKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(addressKey('1::2::3')).toBe('1::2::3');
+    expect(addressKey('2001:db8:zz::1')).toBe('2001:db8:zz::1');
+    expect(addressKey('1:2:3:4:5:6:7')).toBe('1:2:3:4:5:6:7');
+  });
+  test('rotating addresses inside one /64 hits the login limit', async () => {
+    const e = env(fakeLimiter(10), fakeLimiter(120));
+    const a = app();
+    const statuses: number[] = [];
+    for (let i = 1; i <= 11; i++) {
+      const r = await a.request(
+        '/api/auth/login',
+        { method: 'POST', headers: ip(`2001:db8:1:2::${i.toString(16)}`) },
+        e,
+      );
+      statuses.push(r.status);
+    }
+    expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
+    expect(statuses[10]).toBe(429);
   });
 });
 

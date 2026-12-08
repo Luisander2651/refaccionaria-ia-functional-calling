@@ -370,6 +370,7 @@ Decided by: Mario Gutierrez, answering P-04 while spec 003 was drafted and appro
 
 - **What was decided:**
   - Request counters live in the Cloudflare **Workers Rate Limiting** binding: no table, no D1 writes, a 60-second window. Counts are approximate and per Cloudflare location, not one worldwide count.
+  - Counted per client IP (`CF-Connecting-IP`); an IPv6 address by its /64 block, so a client can't skip the limit by changing addresses inside its block (security review of spec 003).
   - Limits per 60 s: **10 logins per IP**; **120 requests per IP** for the rest of `/api/*`; **60 requests per token** for `/mcp` (applied in spec 017).
   - Over the limit: 429 `{ "error": "rate_limited" }` with `Retry-After: 60`, checked before the Origin check, the body and any service.
   - If the binding is missing or fails, the request goes on and a log line says so (fail open); the login lockout (decision 022) still protects passwords.
