@@ -1,10 +1,10 @@
 # Spec 008 — Parts in the panel: list, create, edit, prices, deactivate, audited
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** L (catalog prices and the audit log are high-risk domains)
 - **Branch:** `spec/008-parts-crud`
 - **Depends on:** specs 004 (audit log), 006 (parts and price rules), 007 (brands), 021 (panel frame)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -68,7 +68,7 @@ All under `/api/admin/parts`, behind `requireAdmin` (S-01), the Origin check on 
 - Editing: the state (**"Visible en el catálogo público."** / **"Desactivada: no aparece en el catálogo público."**), **"Últimos cambios"** (its last 5 audit entries, formatted as in the Bitácora), **"Desactivar refacción"** / **"Reactivar refacción"**, **"Cancelar"** and **"Guardar cambios"**.
 - Messages: a price refused by the rules shows its reason in Spanish (for example **"El precio de venta no puede ser menor que el de compra."**); **"Alguien más cambió esta refacción mientras la editabas. Recarga para ver la versión actual."** on `stale`; **"No se pudo guardar. Intenta de nuevo."** otherwise. All text rendered as text; no inline styles.
 
-**Departures from the design** (recorded as a design change on approval, decision 032): no codes, part numbers, systems, part types, synonyms, measurements, machines or photo (decision 010); a single "Precio vigente" becomes buy price + margin or sell price (decisions 004, 012); "Eliminar" becomes "Desactivar"/"Reactivar" (decision 019); no "Sistema" filter, an "Estado" filter added; no proposals banner and no "Ver ficha pública" yet.
+**Departures from the design** (decision 032): no codes, part numbers, systems, part types, synonyms, measurements, machines or photo (decision 010); a single "Precio vigente" becomes buy price + margin or sell price (decisions 004, 012); "Eliminar" becomes "Desactivar"/"Reactivar" (decision 019); no "Sistema" filter, an "Estado" filter added; no proposals banner and no "Ver ficha pública" yet.
 
 ## Rules the server validates
 
@@ -148,3 +148,17 @@ Audit entries per change (spec 004 kinds): create → `create` (name, brand, pri
 - **Parallel tasks:** —
 - **Main-session corrections to delegated work:** —
 - **Rework rounds:** —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/008-parts-crud -->
+Rama `spec/008-parts-crud` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 6 | 12,707 | 3,225,925 | 11,355 | 9 | $0.94 |
+| **Total** | claude-opus-5-5 | 6 | 12,707 | 3,225,925 | 11,355 |  | $0.94 |
+
+**Costo estimado total:** $0.94 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":6,"entrada":14,"escrituraCache":12693,"lecturaCache":3225925,"salida":11355,"minutos":9,"costo":0.935806,"porModelo":{"claude-opus-5-5":{"respuestas":6,"entrada":14,"escrituraCache":12693,"lecturaCache":3225925,"salida":11355}}} -->
+<!-- /odd-consumo:rama:spec/008-parts-crud -->
