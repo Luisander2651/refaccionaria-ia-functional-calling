@@ -430,3 +430,17 @@ Decided by: Mario Gutierrez, while spec 005 was drafted and when approving it.
 - **Discarded alternatives:** ignoring only capitals ("Lenin" and "Lenín" would be two brands); exact names (allows "Celorio" and "celorio").
 - **What changes:** spec 005; specs 007, 014 and 019 match brands by this key.
 - **For non-programmers:** the system won't let you create "lenín" if "Lenin" already exists.
+
+## 031 — Parts table and price limits, rounding and storage (2026-12-08)
+
+Decided by: Mario Gutierrez, approving spec 006.
+
+- **What was decided:**
+  - Parts store prices as integer cents (`buy_cents`, `sell_cents`) and the margin as integer hundredths of a percent (`margin_bp`: 35.5 % → 3550), with an `active` flag and a foreign key to the brand. The database refuses a buy price of 0 or less, a negative margin and a sell price below the buy price.
+  - Limits: buy and sell price from $0.01 to $1,000,000.00; margin from 0 % to 1,000 %; changes by percentage from −90 % to +1,000 %. Anything out of range is refused, never clamped.
+  - Rounding: the sell price from a margin or from a percentage is rounded **up** to the next multiple of $5 (decision 011); the margin derived from a sell price is rounded to two decimals, half up (decision 012); a buy price changed by a percentage is rounded to the cent, half up. A sell price given as an absolute value is kept as given.
+  - All price rules live in `shared/pricing.ts` as pure integer functions. The server recalculates with them on every write; the panel may use them to preview.
+- **Why:** money without floating-point errors; one place for every price rule (decision 004); limits wide enough for any tortilla-machine part and narrow enough to catch typos and runaway percentages.
+- **Discarded alternatives:** storing pesos with decimals or the margin as a float; clamping out-of-range values.
+- **What changes:** spec 006; `guia-tecnica.md` §4 (column names); `funcionamiento.md` §5 (limits).
+- **For non-programmers:** prices go from one cent to a million pesos and margins up to 1,000 %; anything outside that is refused so a typo can't slip into the catalog.

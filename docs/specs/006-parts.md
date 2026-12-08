@@ -1,10 +1,10 @@
 # Spec 006 — Parts and the price rules
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** L (catalog prices are a high-risk domain)
 - **Branch:** `spec/006-parts`
 - **Depends on:** spec 005 (brands)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -124,7 +124,7 @@ Not delegated: every task is in the high-risk domain "catalog prices" or is a co
 
 ## Open questions that affect it
 
-- None in the index. **New choices to confirm when approving** (decision 031): the limits ($0.01–$1,000,000 prices, 0–1,000 % margin, −90 % to +1,000 % changes); rounding half up for the margin and for a buy price changed by a percentage; the column names (`buy_cents`, `margin_bp`, `sell_cents`, which `guia-tecnica.md` §4 calls `buy_price`, `margin`, `sell_price`).
+- None in the index. **Confirmed by Mario when approving** (decision 031): the limits ($0.01–$1,000,000 prices, 0–1,000 % margin, −90 % to +1,000 % changes); rounding half up for the margin and for a buy price changed by a percentage; the column names (`buy_cents`, `margin_bp`, `sell_cents`, which `guia-tecnica.md` §4 calls `buy_price`, `margin`, `sell_price`).
 
 ## Implementation notes
 
@@ -137,3 +137,17 @@ Not delegated: every task is in the high-risk domain "catalog prices" or is a co
 - **Parallel tasks:** not delegated.
 - **Main-session corrections to delegated work:** none.
 - **Rework rounds:** none.
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/006-parts -->
+Rama `spec/006-parts` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 8,586 | 1,359,539 | 6,747 | 0 | $0.45 |
+| **Total** | claude-opus-5-5 | 3 | 8,586 | 1,359,539 | 6,747 |  | $0.45 |
+
+**Costo estimado total:** $0.45 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/006-parts","carril":null,"version":"0.2.0","desde":"2026-12-08T18:44:15.648Z","respuestas":3,"entrada":6,"escrituraCache":8580,"lecturaCache":1359539,"salida":6747,"minutos":0,"costo":0.4497718,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":8580,"lecturaCache":1359539,"salida":6747}}} -->
+<!-- /odd-consumo:rama:spec/006-parts -->
