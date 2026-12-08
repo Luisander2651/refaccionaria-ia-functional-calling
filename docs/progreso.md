@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 005 brands implemented (branch `spec/005-brands`)
+
+- **Done:** spec 004 closed (Done; Mario's 390/1440 px check not confirmed yet). Spec 005 approved by Mario; decision 030: brand names are the same brand ignoring capitals, accents and spaces (unique `name_key`). Table `brands`, migration, brand service (list, get, find by name, create, rename) and contracts. No screen or route yet (spec 007).
+- **Tests:** all pass. Types, Biome and build pass. Local migration applied.
+- **Security:** no findings.
+
+**Next:** Mario reviews the PR. Then spec 006 (parts and price rules).
+
 ## 2026-12-08 — Spec 004 audit log implemented (branch `spec/004-audit-log`)
 
 - **Done:** spec 004 raised to L (audit log is high risk) and approved by Mario; decision 029 (append-only by triggers; design change for "Bitácora": no CSV, Desactivación/Reactivación, "Propuesta de Claude"). Table `audit_log` with two migrations (generated + custom triggers), `auditStatement` for the batches of specs 008 and 014, `GET /api/admin/audit` with filters and pages of 50, "Bitácora" screen and nav link (built by `odd:implementador` in parallel).

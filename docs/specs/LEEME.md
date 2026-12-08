@@ -48,13 +48,13 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | [020](020-drizzle.md) | Drizzle ORM for D1 data access and drizzle-kit migrations (applied by wrangler); spec 002 data access migrated | L | Done | 002 | — | Changes the query rule (S-06); decision on approval. Before 006, so every table is born in Drizzle |
 | [021](021-admin-layout.md) | Login without the seal on narrow screens; panel side navigation with the email and "Cerrar sesión" | M | Done | 002 | — | Decision 025, design change (login seal on mobile; session moves from the top bar to the side navigation). Sections of the navigation come with 004, 007, 008, 014, 017 |
 | [003](003-rate-limits.md) | Request rate limits (429): Workers Rate Limiting binding, login 10/min and API 120/min per IP | L | Done | 001, 002 | P-07 | S-02, S-10. P-04 answered (decision 026). Size raised from M: new functionality in login (high risk) |
-| [004](004-audit-log.md) | Audit log: append-only table (triggers), `auditStatement` for the callers' batches, `GET /api/admin/audit`, "Bitácora" screen | L | In progress | 001, 002, 021 | — | S-12; used by 008 and 014. Size raised from M: audit log is high risk. No CSV (Mario, 2026-12-08) |
+| [004](004-audit-log.md) | Audit log: append-only table (triggers), `auditStatement` for the callers' batches, `GET /api/admin/audit`, "Bitácora" screen | L | Done | 001, 002, 021 | — | S-12; used by 008 and 014. Size raised from M: audit log is high risk. No CSV (Mario, 2026-12-08) |
 
 ### Phase 1 — Catalog data
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| 005 | Brands (they also act as categories) | M | To write | 001 | — | Decision 005; not blocked by P-01 |
+| [005](005-brands.md) | Brands (they also act as categories): table, naming rule (same brand ignoring capitals, accents and spaces), service | M | In progress | 001 | — | Decisions 005 and 030; P-15 assumption |
 | 006 | Parts: table (UUID, name, brand, buy price, margin, sell price, technical `active` flag) and the shared price rules (sell price, derived margin, percentage change) | L | To write | 005 | — | Decisions 004, 005, 010, 011, 018 (percentage) and 019 (`active`); S-13 |
 
 ### Phase 2 — Admin panel

@@ -420,3 +420,13 @@ Decided by: Mario Gutierrez, approving spec 004.
 - **Discarded alternatives:** append-only only by convention in the code (a bug or a future route could change entries); CSV export now (later through `/odd:cambio`, escaping formula cells).
 - **What changes:** spec 004; `diseno/LEEME.md` (departures); `guia-tecnica.md` (custom migrations for triggers); `seguridad.md` (S-12).
 - **For non-programmers:** the panel gets a "Bitácora" page listing every catalog change; nobody, not even the system, can edit or delete what it records.
+
+## 030 — Brand names: the same brand ignoring capitals, accents and spaces (2026-12-08)
+
+Decided by: Mario Gutierrez, while spec 005 was drafted and when approving it.
+
+- **What was decided:** two brand names are the same brand when they only differ in capitals, accents or spaces ("Lenin", "lenin", "LENÍN" and " Lenin " are one brand). Each brand stores its name as typed (trimmed, inner spaces collapsed, 1–60 characters) and a comparison key (lowercase, without accents); the key is unique in the database. Renaming a brand to the same key with another spelling is allowed.
+- **Why:** avoid duplicate brands from how a name was typed, above all when Claude suggests a brand from a supplier's note (P-15).
+- **Discarded alternatives:** ignoring only capitals ("Lenin" and "Lenín" would be two brands); exact names (allows "Celorio" and "celorio").
+- **What changes:** spec 005; specs 007, 014 and 019 match brands by this key.
+- **For non-programmers:** the system won't let you create "lenín" if "Lenin" already exists.

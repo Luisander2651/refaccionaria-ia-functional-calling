@@ -1,6 +1,6 @@
 # Spec 004 — Audit log
 
-- **Status:** In progress
+- **Status:** Done (PR #23, merged 2026-12-08; the 390 px and 1440 px check is not confirmed yet)
 - **Size:** L (the index had it as M; the audit log is a high-risk domain in the profile)
 - **Branch:** `spec/004-audit-log`
 - **Depends on:** spec 001; spec 002 (admins, `requireAdmin`); spec 021 (side navigation)
@@ -177,11 +177,11 @@ Rama `spec/004-audit-log` en este equipo (plugin odd 0.2.0). Lo actualizan solos
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 52 | 68,998 | 20,205,482 | 50,082 | 22 | $5.39 |
+| Sesión principal | claude-opus-5-5 | 59 | 72,392 | 23,159,720 | 52,329 | 23 | $6.04 |
 | odd:implementador: Spec 004 T3: Bitácora screen | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 | 3 | $0.38 |
-| **Total** | claude-opus-5-5 | 52 | 68,998 | 20,205,482 | 50,082 |  | $5.39 |
+| **Total** | claude-opus-5-5 | 59 | 72,392 | 23,159,720 | 52,329 |  | $6.04 |
 | **Total** | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 |  | $0.38 |
 
-**Costo estimado total:** $5.77 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":65,"entrada":132,"escrituraCache":122175,"lecturaCache":20681620,"salida":70281,"minutos":22,"costo":5.7704837000000015,"porModelo":{"claude-opus-5-5":{"respuestas":52,"entrada":106,"escrituraCache":68892,"lecturaCache":20205482,"salida":50082},"claude-sonnet-5-5":{"respuestas":13,"entrada":26,"escrituraCache":53283,"lecturaCache":476138,"salida":20199}}} -->
+**Costo estimado total:** $6.42 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":72,"entrada":148,"escrituraCache":125553,"lecturaCache":23635858,"salida":72528,"minutos":23,"costo":6.4232253,"porModelo":{"claude-opus-5-5":{"respuestas":59,"entrada":122,"escrituraCache":72270,"lecturaCache":23159720,"salida":52329},"claude-sonnet-5-5":{"respuestas":13,"entrada":26,"escrituraCache":53283,"lecturaCache":476138,"salida":20199}}} -->
 <!-- /odd-consumo:rama:spec/004-audit-log -->

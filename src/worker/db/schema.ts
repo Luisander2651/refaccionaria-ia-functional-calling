@@ -3,7 +3,7 @@
  * the migrations in migrations/ (applied by wrangler). Property names are the column names,
  * snake_case, so row types read the same as the SQL. Dates are ISO 8601 UTC text.
  */
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /** Spec 002: panel admins. Email stored trimmed and lowercase. */
 export const admins = sqliteTable('admins', {
@@ -71,4 +71,20 @@ export const audit_log = sqliteTable(
   (t) => [index('audit_log_at').on(t.at), index('audit_log_kind_at').on(t.kind, t.at)],
 );
 
-export const schema = { admins, sessions, login_attempts, audit_log };
+/**
+ * Spec 005 (decisions 005 and 030): brands, also the category of their parts. `name` as typed
+ * (tidied); `name_key` without capitals, accents or extra spaces, unique: one brand per key.
+ */
+export const brands = sqliteTable(
+  'brands',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    name_key: text('name_key').notNull(),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('brands_name_key_unique').on(t.name_key)],
+);
+
+export const schema = { admins, sessions, login_attempts, audit_log, brands };
