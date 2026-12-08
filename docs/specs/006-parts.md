@@ -1,6 +1,6 @@
 # Spec 006 — Parts and the price rules
 
-- **Status:** In progress
+- **Status:** Done (PR #25, merged 2026-12-08)
 - **Size:** L (catalog prices are a high-risk domain)
 - **Branch:** `spec/006-parts`
 - **Depends on:** spec 005 (brands)
@@ -151,9 +151,9 @@ Rama `spec/006-parts` en este equipo (plugin odd 0.2.0). Lo actualizan solos los
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 8,586 | 1,359,539 | 6,747 | 0 | $0.45 |
-| **Total** | claude-opus-5-5 | 3 | 8,586 | 1,359,539 | 6,747 |  | $0.45 |
+| Sesión principal | claude-opus-5-5 | 9 | 24,699 | 4,151,505 | 22,356 | 10 | $1.40 |
+| **Total** | claude-opus-5-5 | 9 | 24,699 | 4,151,505 | 22,356 |  | $1.40 |
 
-**Costo estimado total:** $0.45 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/006-parts","carril":null,"version":"0.2.0","desde":"2026-12-08T18:44:15.648Z","respuestas":3,"entrada":6,"escrituraCache":8580,"lecturaCache":1359539,"salida":6747,"minutos":0,"costo":0.4497718,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":8580,"lecturaCache":1359539,"salida":6747}}} -->
+**Costo estimado total:** $1.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/006-parts","carril":null,"version":"0.2.0","desde":"2026-12-08T18:44:15.648Z","respuestas":9,"entrada":20,"escrituraCache":24679,"lecturaCache":4151505,"salida":22356,"minutos":10,"costo":1.400896,"porModelo":{"claude-opus-5-5":{"respuestas":9,"entrada":20,"escrituraCache":24679,"lecturaCache":4151505,"salida":22356}}} -->
 <!-- /odd-consumo:rama:spec/006-parts -->

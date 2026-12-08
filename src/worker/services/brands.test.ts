@@ -95,3 +95,19 @@ test('CA-5: list ordered by key; find by name ignoring accents; get by id', asyn
   expect(await getBrand(env, crypto.randomUUID())).toBeNull();
   expect(await findBrandByName(env, 'No existe')).toBeNull();
 });
+
+test('spec 007 CA-3: deleteBrand: ok, in_use, not_found; the FK refusal maps to in_use', async () => {
+  const { deleteBrand } = await import('./brands');
+  const { insertTestPart } = await import('../testing/session');
+  const { deleteBrandRow, isForeignKeyError } = await import('../db/brands');
+  const a = await createBrand(env, 'Para borrar');
+  const b = await createBrand(env, 'Con pieza');
+  if (a.kind !== 'ok' || b.kind !== 'ok') throw new Error('setup');
+  expect(await deleteBrand(env, a.brand.id)).toEqual({ kind: 'ok' });
+  expect(await deleteBrand(env, a.brand.id)).toEqual({ kind: 'not_found' });
+  await insertTestPart(env, b.brand.id);
+  expect(await deleteBrand(env, b.brand.id)).toEqual({ kind: 'in_use', parts: 1 });
+  // What happens when a part slips in between the count and the delete:
+  const err = await deleteBrandRow(env.DB, b.brand.id).catch((e: unknown) => e);
+  expect(isForeignKeyError(err)).toBe(true);
+});

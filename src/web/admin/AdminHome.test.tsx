@@ -28,6 +28,10 @@ describe('AdminShell', () => {
     const nav = part(html, '<nav', '</nav>');
     expect(nav).toContain('aria-label="Panel"');
     expect(nav).toContain('href="/"');
+    const marcas = nav.indexOf('href="/admin/marcas"');
+    expect(marcas).toBeGreaterThan(-1);
+    // Spec 007: Marcas comes before Bitácora.
+    expect(marcas).toBeLessThan(nav.indexOf('href="/admin/bitacora"'));
     const bitacora = nav.indexOf('href="/admin/bitacora"');
     const link = nav.indexOf('Ver catálogo público');
     const email = nav.indexOf('admin@example.com');
@@ -38,6 +42,12 @@ describe('AdminShell', () => {
     expect(logout).toBeGreaterThan(email);
     // The navigation comes before the content (above it on narrow screens).
     expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('<main'));
+  });
+
+  test('spec 007: Marcas is marked as the current page on its screen', () => {
+    const out = renderToStaticMarkup(<AdminShell email="a@x.com" current="marcas" />);
+    expect(part(out, '<a href="/admin/marcas"', '</a>')).toContain('aria-current="page"');
+    expect(part(out, '<a href="/admin/bitacora"', '</a>')).not.toContain('aria-current');
   });
 
   test('spec 004: only the current page link has aria-current, and children replace the home text', () => {

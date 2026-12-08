@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 007 brand screen implemented (branch `spec/007-brand-screen`)
+
+- **Done:** spec 006 closed (Done). Spec 007 approved by Mario: routes `/api/admin/brands` (list with part counts, create, rename, delete only without parts) and the "Marcas" screen with its nav link.
+- **Tests:** all pass. Types, Biome (two known CSS warnings) and build pass. Flow checked by hand in `wrangler dev`.
+- **Security:** no findings.
+
+**Untested:** 390 px and 1440 px of "Marcas" and "Bitácora" (check in DevTools).
+
+**Next:** Mario reviews the PR. Then spec 008 (part CRUD, audited).
+
 ## 2026-12-08 — Spec 006 parts and price rules implemented (branch `spec/006-parts`)
 
 - **Done:** spec 005 closed (Done). Spec 006 approved by Mario; decision 031 (integer cents and hundredths of a percent; limits $0.01–$1,000,000, margin 0–1,000 %, changes −90 % to +1,000 %; rounding). `shared/pricing.ts` with every price rule, `shared/parts.ts` (admin and public contracts), table `parts` with database checks and the FK to brands.

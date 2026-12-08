@@ -3,14 +3,18 @@
  * (spec 006) and proposals (specs 014, 019). Two names are the same brand when their keys are
  * equal (no capitals, accents or extra spaces).
  */
-import { type Brand, BrandName, brandKey } from '../../../shared/brands';
+import { type Brand, BrandName, type BrandWithCount, brandKey } from '../../../shared/brands';
 import {
   type BrandRow,
+  countPartsOfBrand,
+  deleteBrandRow,
   findBrandRowById,
   findBrandRowByKey,
   insertBrandRow,
   isDuplicateKeyError,
+  isForeignKeyError,
   listBrandRows,
+  listBrandRowsWithCounts,
   updateBrandRowName,
 } from '../db/brands';
 import type { Env } from '../env';
@@ -85,4 +89,36 @@ export async function renameBrand(
     throw err;
   }
   return { kind: 'ok', brand: { id, name } };
+}
+
+/** Brands with their part count, for the "Marcas" screen (spec 007). */
+export async function listBrandsWithCounts(env: Env): Promise<BrandWithCount[]> {
+  return (await listBrandRowsWithCounts(env.DB)).map((r) => ({
+    id: r.id,
+    name: r.name,
+    parts: r.parts,
+  }));
+}
+
+export type DeleteBrandResult =
+  | { kind: 'ok' }
+  | { kind: 'not_found' }
+  | { kind: 'in_use'; parts: number };
+
+/**
+ * Deletes a brand without parts (`funcionamiento.md` §5). If a part is added between the count
+ * and the delete, D1's foreign key refuses the delete and the answer is still `in_use`.
+ */
+export async function deleteBrand(env: Env, id: string): Promise<DeleteBrandResult> {
+  if (!(await findBrandRowById(env.DB, id))) return { kind: 'not_found' };
+  const n = await countPartsOfBrand(env.DB, id);
+  if (n > 0) return { kind: 'in_use', parts: n };
+  try {
+    return (await deleteBrandRow(env.DB, id)) ? { kind: 'ok' } : { kind: 'not_found' };
+  } catch (err) {
+    if (isForeignKeyError(err)) {
+      return { kind: 'in_use', parts: Math.max(1, await countPartsOfBrand(env.DB, id)) };
+    }
+    throw err;
+  }
 }

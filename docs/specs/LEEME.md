@@ -55,13 +55,13 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | [005](005-brands.md) | Brands (they also act as categories): table, naming rule (same brand ignoring capitals, accents and spaces), service | M | Done | 001 | — | Decisions 005 and 030; P-15 assumption |
-| [006](006-parts.md) | Parts: table (UUID, name, brand, buy price, margin, sell price, technical `active` flag) and the shared price rules (sell price, derived margin, percentage change) | L | In progress | 005 | — | Decisions 004, 005, 010, 011, 018 (percentage) and 019 (`active`); S-13 |
+| [006](006-parts.md) | Parts: table (UUID, name, brand, buy price, margin, sell price, technical `active` flag) and the shared price rules (sell price, derived margin, percentage change) | L | Done | 005 | — | Decisions 004, 005, 010, 011, 018 (percentage) and 019 (`active`); S-13 |
 
 ### Phase 2 — Admin panel
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| 007 | CRUD of brands | M | To write | 002, 005 | — | `funcionamiento.md` §5; decision 005 |
+| [007](007-brand-screen.md) | Brand screen "Marcas": list with part counts, create, rename, delete (not with parts) | M | In progress | 002, 005, 006, 021 | — | `funcionamiento.md` §5; decisions 005 and 030 |
 | 008 | CRUD of parts with buy price, margin and sell price, deactivate and reactivate, audited | L | To write | 004, 006, 007 | — | `funcionamiento.md` §5; decisions 004 and 019 |
 
 ### Phase 3 — Public catalog

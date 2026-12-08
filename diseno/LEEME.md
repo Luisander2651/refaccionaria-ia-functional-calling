@@ -20,7 +20,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | Inicio de sesión — "Sello pintado" since 2026-12-04 (login, error, lockout) | `prototipo/Acceso.dc.html` (`AccesoSello.dc.html` is the same variant, kept as the designer named it) | 002, 021 |
 | Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
 | Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
-| Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 |
+| Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 (built: brand tab only) |
 | Agente de notas (chat, lines read, tool calls log) | `prototipo/Agente.dc.html` | — (not built: decision 017) |
 | Propuestas por revisar (price updates, doubtful, possible new products) | `prototipo/Propuestas.dc.html` | 014 |
 | Bitácora (audit log, filters, CSV export) | `prototipo/Bitacora.dc.html` | 004 |
