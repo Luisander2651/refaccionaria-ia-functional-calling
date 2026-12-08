@@ -1,0 +1,74 @@
+import { describe, expect, mock, test } from 'bun:test';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AdminShell } from './AdminHome';
+
+// Spec 021 (decision 025): the top bar has the store name only; the email and
+// "Cerrar sesión" live at the end of the side navigation.
+
+function part(html: string, open: string, close: string): string {
+  const start = html.indexOf(open);
+  const end = html.indexOf(close, start);
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+  return html.slice(start, end + close.length);
+}
+
+describe('AdminShell', () => {
+  const html = renderToStaticMarkup(<AdminShell email="admin@example.com" />);
+
+  test('CA-2: the top bar has the store name and no session controls', () => {
+    const header = part(html, '<header', '</header>');
+    expect(header).toContain('Refacciones Tortilleras');
+    expect(header).not.toContain('admin@example.com');
+    expect(header).not.toContain('Cerrar sesión');
+    expect(header).not.toContain('<button');
+  });
+
+  test('CA-3: side navigation with the public catalog link, then the session block', () => {
+    const nav = part(html, '<nav', '</nav>');
+    expect(nav).toContain('aria-label="Panel"');
+    expect(nav).toContain('href="/"');
+    const link = nav.indexOf('Ver catálogo público');
+    const email = nav.indexOf('admin@example.com');
+    const logout = nav.indexOf('Cerrar sesión');
+    expect(link).toBeGreaterThan(-1);
+    expect(email).toBeGreaterThan(link);
+    expect(logout).toBeGreaterThan(email);
+    // The navigation comes before the content (above it on narrow screens).
+    expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('<main'));
+  });
+
+  test('CA-3: the email is rendered as text, escaped', () => {
+    const out = renderToStaticMarkup(<AdminShell email="<script>x</script>@x.com" />);
+    expect(out).toContain('&lt;script&gt;x&lt;/script&gt;@x.com');
+    expect(out).not.toContain('<script>');
+  });
+
+  test('CA-4: "Cerrar sesión" calls the logout handler', () => {
+    const onLogout = mock(() => {});
+    const el = AdminShell({ email: 'a@x.com', onLogout });
+    // Find the button element in the tree and fire its handler.
+    const stack: unknown[] = [el];
+    let fired = false;
+    while (stack.length) {
+      const node = stack.pop() as { type?: unknown; props?: Record<string, unknown> } | null;
+      if (!node || typeof node !== 'object') continue;
+      if (Array.isArray(node)) {
+        stack.push(...node);
+        continue;
+      }
+      const props = node.props ?? {};
+      if (node.type === 'button' && typeof props.onClick === 'function') {
+        (props.onClick as () => void)();
+        fired = true;
+      }
+      if (props.children !== undefined) stack.push(props.children);
+    }
+    expect(fired).toBe(true);
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  test('CA-5: no inline styles', () => {
+    expect(html).not.toContain(' style=');
+  });
+});

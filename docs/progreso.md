@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 021 login on narrow screens and panel side navigation (branch `spec/021-admin-layout`)
+
+- **Done:** `/odd:cambio` classified it as M (design departure). Spec 021 approved by Mario; decision 025 (design change): no seal on the login below 900 px; the panel's email and "Cerrar sesión" move from the top bar to a side navigation that for now holds only "Ver catálogo público" (each section comes with its spec); on narrow screens the navigation sits above the content. `diseno/LEEME.md` departures updated.
+- **Tests:** 155 pass. Types, Biome and build pass.
+- **Security:** not run (front end only, no server change).
+
+**Untested:** the wide layout at 1440 px in a real browser (the session's Chrome kept a 219 px viewport); check with DevTools.
+
+**Next:** Mario checks 390 px and 1440 px in DevTools; merge PR #15, then this PR. Then spec 003.
+
 ## 2026-12-08 — Spec 002 CA-11 checked by hand in the browser (XS, branch `docs/close-002-020`)
 
 - **Done:** login screen, wrong attempts, lockout, show/hide password, success, `/admin` guard, logout, focus outline and CSP console all pass in Chrome against `wrangler dev`. Details and two UX observations in spec 002, "Untested".
