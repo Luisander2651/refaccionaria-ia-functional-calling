@@ -1,4 +1,5 @@
 import { AdminHome } from './admin/AdminHome';
+import { Bitacora } from './admin/Bitacora';
 import { Login } from './admin/Login';
 
 function Home() {
@@ -15,6 +16,7 @@ function Home() {
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/admin/login') return <Login />;
+  if (path === '/admin/bitacora') return <Bitacora />;
   if (path === '/admin') return <AdminHome />;
   return <Home />;
 }

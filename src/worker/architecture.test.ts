@@ -52,3 +52,16 @@ test('CA-9 / A-6: HealthResponse is imported from shared/ by both the Worker and
   expect(importers.some((f) => f.startsWith('src/worker/'))).toBe(true);
   expect(importers.some((f) => f.startsWith('src/web/'))).toBe(true);
 });
+
+test('spec 004 CA-3: no source file updates or deletes audit_log', () => {
+  const offenders = sourceFiles(resolve(root, 'src'))
+    .filter((f) => {
+      const code = readFileSync(f, 'utf8');
+      return (
+        /\b(update|delete)\(\s*audit_log\b/.test(code) ||
+        /\b(UPDATE\s+audit_log|DELETE\s+FROM\s+audit_log)\b/i.test(code)
+      );
+    })
+    .map(rel);
+  expect(offenders).toEqual([]);
+});
