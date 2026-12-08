@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 021 closed (XS, branch `docs/close-021`)
+
+- **Done:** PR #15 (close specs 002 and 020) and PR #16 (spec 021) merged. Spec 021 marked Done. After review Mario found the seal above the form between 900 and 950 px; fixed in the same PR (`flex-wrap: nowrap` from 900 px) and checked by him in DevTools, along with the wide layout.
+
+**Next:** spec 003 (request rate limits) before releasing 0.2.0; then the release, the production admin and CA-12 of spec 002.
+
 ## 2026-12-08 — Spec 021 login on narrow screens and panel side navigation (branch `spec/021-admin-layout`)
 
 - **Done:** `/odd:cambio` classified it as M (design departure). Spec 021 approved by Mario; decision 025 (design change): no seal on the login below 900 px; the panel's email and "Cerrar sesión" move from the top bar to a side navigation that for now holds only "Ver catálogo público" (each section comes with its spec); on narrow screens the navigation sits above the content. `diseno/LEEME.md` departures updated.
