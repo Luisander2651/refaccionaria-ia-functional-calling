@@ -60,9 +60,7 @@
       "indexes": {
         "admins_email_unique": {
           "name": "admins_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -162,17 +160,12 @@
       "indexes": {
         "audit_log_at": {
           "name": "audit_log_at",
-          "columns": [
-            "at"
-          ],
+          "columns": ["at"],
           "isUnique": false
         },
         "audit_log_kind_at": {
           "name": "audit_log_kind_at",
-          "columns": [
-            "kind",
-            "at"
-          ],
+          "columns": ["kind", "at"],
           "isUnique": false
         }
       },
@@ -180,13 +173,9 @@
         "audit_log_admin_id_admins_id_fk": {
           "name": "audit_log_admin_id_admins_id_fk",
           "tableFrom": "audit_log",
-          "columnsFrom": [
-            "admin_id"
-          ],
+          "columnsFrom": ["admin_id"],
           "tableTo": "admins",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -237,11 +226,7 @@
       "indexes": {
         "login_attempts_pair": {
           "name": "login_attempts_pair",
-          "columns": [
-            "email",
-            "ip",
-            "attempted_at"
-          ],
+          "columns": ["email", "ip", "attempted_at"],
           "isUnique": false
         }
       },
@@ -299,9 +284,7 @@
       "indexes": {
         "sessions_admin": {
           "name": "sessions_admin",
-          "columns": [
-            "admin_id"
-          ],
+          "columns": ["admin_id"],
           "isUnique": false
         }
       },
@@ -309,13 +292,9 @@
         "sessions_admin_id_admins_id_fk": {
           "name": "sessions_admin_id_admins_id_fk",
           "tableFrom": "sessions",
-          "columnsFrom": [
-            "admin_id"
-          ],
+          "columnsFrom": ["admin_id"],
           "tableTo": "admins",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }

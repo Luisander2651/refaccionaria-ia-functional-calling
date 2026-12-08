@@ -125,8 +125,8 @@ Departures from the design (decision 029):
 
 | Criterion | Test |
 | --------- | ---- |
-| CA-1 | `scripts/schema-sync.test.ts` (existing) + `src/worker/db/audit.test.ts` (columns exist on the local D1) |
-| CA-2 | `src/worker/db/audit.test.ts` (raw `UPDATE` and `DELETE` throw; the row is unchanged) |
+| CA-1 | `scripts/schema-sync.test.ts` (existing) + `scripts/audit-log.test.ts` (columns exist on the local D1) |
+| CA-2 | `scripts/audit-log.test.ts` (raw `UPDATE` and `DELETE` throw; the row is unchanged) |
 | CA-3 | `src/worker/architecture.test.ts` (no `update(auditLog)` / `delete(auditLog)` / `UPDATE audit_log` / `DELETE FROM audit_log` under `src/`; the route answers 404 to `PUT`/`PATCH`/`DELETE`) |
 | CA-4 | `src/worker/services/audit.test.ts` (batch with a fake change table: success writes both; a failing statement leaves neither; invalid entries throw) |
 | CA-5 | `src/worker/routes/audit.test.ts` |
