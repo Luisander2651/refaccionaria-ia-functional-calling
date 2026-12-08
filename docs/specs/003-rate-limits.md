@@ -1,6 +1,6 @@
 # Spec 003 — Request rate limits (429)
 
-- **Status:** In progress
+- **Status:** Done (PR #18, merged 2026-12-08; CA-8 production part checked after release 0.2.0)
 - **Size:** L (the index had it as M; it adds new functionality to login, which is in the high-risk domain "sessions and authentication")
 - **Branch:** `spec/003-rate-limits`
 - **Depends on:** spec 001 (Worker and middleware); spec 002 (login route and screen)
@@ -148,9 +148,9 @@ Rama `spec/003-rate-limits` en este equipo (plugin odd 0.2.0). Lo actualizan sol
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 31 | 46,191 | 6,886,382 | 28,740 | 7 | $2.18 |
-| **Total** | claude-opus-5-5 | 31 | 46,191 | 6,886,382 | 28,740 |  | $2.18 |
+| Sesión principal | claude-opus-5-5 | 41 | 56,958 | 9,362,600 | 37,144 | 11 | $2.90 |
+| **Total** | claude-opus-5-5 | 41 | 56,958 | 9,362,600 | 37,144 |  | $2.90 |
 
-**Costo estimado total:** $2.18 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/003-rate-limits","carril":null,"version":"0.2.0","desde":"2026-12-08T16:12:39.171Z","respuestas":31,"entrada":64,"escrituraCache":46127,"lecturaCache":6886382,"salida":28740,"minutos":7,"costo":2.1829674,"porModelo":{"claude-opus-5-5":{"respuestas":31,"entrada":64,"escrituraCache":46127,"lecturaCache":6886382,"salida":28740}}} -->
+**Costo estimado total:** $2.90 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/003-rate-limits","carril":null,"version":"0.2.0","desde":"2026-12-08T16:12:39.171Z","respuestas":41,"entrada":86,"escrituraCache":56872,"lecturaCache":9362600,"salida":37144,"minutos":11,"costo":2.900104,"porModelo":{"claude-opus-5-5":{"respuestas":41,"entrada":86,"escrituraCache":56872,"lecturaCache":9362600,"salida":37144}}} -->
 <!-- /odd-consumo:rama:spec/003-rate-limits -->

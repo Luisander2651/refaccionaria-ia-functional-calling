@@ -47,7 +47,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | [002](002-admin-login.md) | Admin login and sessions | L | Done | 001 | P-07 | `funcionamiento.md` §3; S-01 to S-04 |
 | [020](020-drizzle.md) | Drizzle ORM for D1 data access and drizzle-kit migrations (applied by wrangler); spec 002 data access migrated | L | Done | 002 | — | Changes the query rule (S-06); decision on approval. Before 006, so every table is born in Drizzle |
 | [021](021-admin-layout.md) | Login without the seal on narrow screens; panel side navigation with the email and "Cerrar sesión" | M | Done | 002 | — | Decision 025, design change (login seal on mobile; session moves from the top bar to the side navigation). Sections of the navigation come with 004, 007, 008, 014, 017 |
-| [003](003-rate-limits.md) | Request rate limits (429): Workers Rate Limiting binding, login 10/min and API 120/min per IP | L | In progress | 001, 002 | P-07 | S-02, S-10. P-04 answered (decision 026). Size raised from M: new functionality in login (high risk) |
+| [003](003-rate-limits.md) | Request rate limits (429): Workers Rate Limiting binding, login 10/min and API 120/min per IP | L | Done | 001, 002 | P-07 | S-02, S-10. P-04 answered (decision 026). Size raised from M: new functionality in login (high risk) |
 | 004 | Audit log | M | To write | 001 | — | S-12; used by 008, 013 and 014 |
 
 ### Phase 1 — Catalog data
