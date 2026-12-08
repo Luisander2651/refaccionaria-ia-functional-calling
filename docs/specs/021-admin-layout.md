@@ -37,7 +37,7 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 
 | Criterion | Test |
 | --------- | ---- |
-| CA-1 | `src/web/admin/admin-css.test.ts` (the `@media (max-width: 899px)` rule hides `.auth-seal-wrap`) + `Login.test.tsx` (the seal is still rendered) + **manual**: DevTools device mode at 390 px and at 1440 px |
+| CA-1 | `src/web/admin/admin-css.test.ts` (the `@media (max-width: 899px)` rule hides `.auth-seal-wrap`; from 900 px `.auth-main` doesn't wrap) + `Login.test.tsx` (the seal is still rendered) + **manual**: DevTools device mode at 390 px and at 1440 px |
 | CA-2 | `src/web/admin/AdminHome.test.tsx` (the `header` markup has no email and no "Cerrar sesión") |
 | CA-3 | `AdminHome.test.tsx` (nav label, order, `href="/"`, email with `<script>` rendered escaped) |
 | CA-4 | `AdminHome.test.tsx` (the button calls the `onLogout` passed to the shell) + `src/web/api/auth.test.ts` (already covers `logout`) + **manual** in the browser |
@@ -51,6 +51,7 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 ## Implementation notes
 
 - **As planned:** `AdminHome.tsx` (top bar with the brand only; `nav` "Panel" with "Ver catálogo público" and the session block; the content in `main` beside it), `admin.css` (`.admin-layout` stacked by default, a row with a 240 px navigation from 900 px; `.auth-seal-wrap` hidden below 900 px; focus outline extended to the panel's links). New tests `AdminHome.test.tsx` and `admin-css.test.ts`; the existing shell test in `Login.test.tsx` still passes.
+- **Fixed after Mario's check (2026-12-08):** between 900 and ~950 px the seal still dropped above the form. The flex row wrapped by the items' base widths (440 + 420 + a gap of 6vw) plus the scrollbar, not at 900 px. From 900 px the login row now has `flex-wrap: nowrap`, so the seal and the card shrink a little (about 410 and 390 px at 900 px) instead of wrapping; below 900 px the seal is hidden. No width left where the seal goes above the form.
 - **Added on the way:** the panel title may break inside a word (`overflow-wrap: anywhere`); at very narrow widths "administración" overflowed.
 - **Checked in Chrome against `wrangler dev` (narrow viewport, 219 px):** the login shows only the card; `/admin` has the brand alone in the top bar and the navigation above the content with the email and "Cerrar sesión"; both media rules are served.
 - **Untested:** the wide layout (navigation as a left column at 900 px and wider) and the login seal at 1440 px in a real browser: the window kept a 219 px viewport. Check in DevTools device mode at 1440 px and at 390 px. Logout from the new button was not clicked in the browser (covered by the unit test; the API is unchanged and was checked in spec 002).
@@ -69,9 +70,9 @@ Rama `spec/021-admin-layout` en este equipo (plugin odd 0.2.0). Lo actualizan so
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 4 | 3,989 | 562,793 | 3,922 | 1 | $0.21 |
-| **Total** | claude-opus-5-5 | 4 | 3,989 | 562,793 | 3,922 |  | $0.21 |
+| Sesión principal | claude-opus-5-5 | 16 | 24,161 | 2,391,759 | 16,624 | 5 | $0.93 |
+| **Total** | claude-opus-5-5 | 16 | 24,161 | 2,391,759 | 16,624 |  | $0.93 |
 
-**Costo estimado total:** $0.21 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/021-admin-layout","carril":null,"version":"0.2.0","desde":"2026-12-08T15:58:14.613Z","respuestas":4,"entrada":8,"escrituraCache":3981,"lecturaCache":562793,"salida":3922,"minutos":1,"costo":0.2109356,"porModelo":{"claude-opus-5-5":{"respuestas":4,"entrada":8,"escrituraCache":3981,"lecturaCache":562793,"salida":3922}}} -->
+**Costo estimado total:** $0.93 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/021-admin-layout","carril":null,"version":"0.2.0","desde":"2026-12-08T15:58:14.613Z","respuestas":16,"entrada":32,"escrituraCache":24129,"lecturaCache":2391759,"salida":16624,"minutos":5,"costo":0.9316048,"porModelo":{"claude-opus-5-5":{"respuestas":16,"entrada":32,"escrituraCache":24129,"lecturaCache":2391759,"salida":16624}}} -->
 <!-- /odd-consumo:rama:spec/021-admin-layout -->

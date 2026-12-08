@@ -22,6 +22,11 @@ describe('admin.css', () => {
     expect(narrow).toMatch(/\.auth-seal-wrap\s*\{\s*display:\s*none;/);
   });
 
+  test('CA-1: from 900 px the seal and the card never wrap (no seal above the form)', () => {
+    const wide = mediaBlock('min-width: 900px');
+    expect(wide).toMatch(/\.auth-main\s*\{\s*flex-wrap:\s*nowrap;/);
+  });
+
   test('CA-1: the seal is not hidden outside that rule', () => {
     const outside = css.replace(mediaBlock('max-width: 899px'), '');
     expect(outside).not.toMatch(/\.auth-seal-wrap\s*\{[^}]*display:\s*none/);

@@ -293,6 +293,11 @@
   overflow-wrap: anywhere;
 }
 @media (min-width: 900px) {
+  /* The seal and the card stay side by side and shrink instead of wrapping
+     (wrapping would put the seal above the form up to ~950 px). */
+  .auth-main {
+    flex-wrap: nowrap;
+  }
   .admin-layout {
     flex-direction: row;
     align-items: flex-start;
