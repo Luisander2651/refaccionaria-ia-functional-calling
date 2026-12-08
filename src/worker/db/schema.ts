@@ -3,7 +3,8 @@
  * the migrations in migrations/ (applied by wrangler). Property names are the column names,
  * snake_case, so row types read the same as the SQL. Dates are ISO 8601 UTC text.
  */
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
+import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /** Spec 002: panel admins. Email stored trimmed and lowercase. */
 export const admins = sqliteTable('admins', {
@@ -87,4 +88,32 @@ export const brands = sqliteTable(
   (t) => [uniqueIndex('brands_name_key_unique').on(t.name_key)],
 );
 
-export const schema = { admins, sessions, login_attempts, audit_log, brands };
+/**
+ * Spec 006 (decisions 010, 019 and 031): parts. Prices in integer cents, margin in hundredths of
+ * a percent; the database itself refuses impossible prices. Every price comes from
+ * `shared/pricing.ts`.
+ */
+export const parts = sqliteTable(
+  'parts',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    brand_id: text('brand_id')
+      .notNull()
+      .references(() => brands.id),
+    buy_cents: integer('buy_cents').notNull(),
+    margin_bp: integer('margin_bp').notNull(),
+    sell_cents: integer('sell_cents').notNull(),
+    active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (t) => [
+    index('parts_brand').on(t.brand_id),
+    check('parts_buy_positive', sql`${t.buy_cents} > 0`),
+    check('parts_margin_not_negative', sql`${t.margin_bp} >= 0`),
+    check('parts_sell_not_below_buy', sql`${t.sell_cents} >= ${t.buy_cents}`),
+  ],
+);
+
+export const schema = { admins, sessions, login_attempts, audit_log, brands, parts };

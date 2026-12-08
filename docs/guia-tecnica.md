@@ -93,7 +93,7 @@ What goes where:
 
 ## 4. Data model
 
-**Parts (decision 010):** `id` (UUID), `name`, `brand_id`, `buy_price` (integer cents), `margin` (percentage, two decimals), `sell_price` (integer cents, calculated), plus technical timestamps (`created_at`, `updated_at`). Nothing else: no codes, part numbers, synonyms, measurements or image.
+**Parts (decisions 010 and 031, spec 006):** `id` (UUID), `name`, `brand_id`, `buy_cents` (integer cents), `margin_bp` (hundredths of a percent: 35.5 % → 3550), `sell_cents` (integer cents, calculated), `active` (decision 019), plus technical timestamps (`created_at`, `updated_at`). Database checks refuse a buy price of 0 or less, a negative margin and a sell price below the buy price. Nothing else: no codes, part numbers, synonyms, measurements or image. Every price comes from `shared/pricing.ts` (the only place with price arithmetic).
 
 Parts also carry the technical flag `active` (decision 019); inactive parts are never public.
 

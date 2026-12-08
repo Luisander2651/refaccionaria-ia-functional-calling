@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 006 parts and price rules implemented (branch `spec/006-parts`)
+
+- **Done:** spec 005 closed (Done). Spec 006 approved by Mario; decision 031 (integer cents and hundredths of a percent; limits $0.01–$1,000,000, margin 0–1,000 %, changes −90 % to +1,000 %; rounding). `shared/pricing.ts` with every price rule, `shared/parts.ts` (admin and public contracts), table `parts` with database checks and the FK to brands.
+- **Tests:** 237 pass. Types, Biome and build pass. Local migration applied.
+- **Security:** no findings.
+
+**Next:** Mario reviews the PR. Then spec 007 (brand screen) and 008 (part CRUD), or 009 (public search).
+
 ## 2026-12-08 — Spec 005 brands implemented (branch `spec/005-brands`)
 
 - **Done:** spec 004 closed (Done; Mario's 390/1440 px check not confirmed yet). Spec 005 approved by Mario; decision 030: brand names are the same brand ignoring capitals, accents and spaces (unique `name_key`). Table `brands`, migration, brand service (list, get, find by name, create, rename) and contracts. No screen or route yet (spec 007).

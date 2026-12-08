@@ -29,6 +29,13 @@
       "when": 1796755064046,
       "tag": "20261208183744_brands",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796755954087,
+      "tag": "20261208185234_parts",
+      "breakpoints": true
     }
   ]
 }
