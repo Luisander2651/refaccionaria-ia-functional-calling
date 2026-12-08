@@ -128,7 +128,13 @@ Not delegated: every task is in the high-risk domain "catalog prices" or is a co
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
+- **T1:** `shared/pricing.ts`: `sellFromMargin`, `marginFromSell`, `validSellPrice`, `checkPrice`, `priceFromInput`, `changePrice`, with every division in `BigInt` (`ceilDiv`, `roundHalfUp`); results are refused with a reason, never clamped. Percentages are hundredths of a percent too (10 % → 1000).
+- **T2:** `shared/parts.ts` (`PartName`, `AdminPart`, `PublicPart` with `.strip()`), `parts` in `schema.ts` with three named `CHECK` constraints and the FK; migration `20261208185234_parts.sql` (generated, only adds; applied locally). D1 enforces the FK (tested).
+- **T3:** `guia-tecnica.md` §4 (column names, checks), `funcionamiento.md` §5 (limits), `seguridad.md` (S-13 coverage).
+- **Untested:** nothing manual: no screen or route in this spec.
+- **Architecture:** respects A-1 to A-7; the price rules are in `shared/` so the panel can preview with the same code (spec 008), and the server stays the authority.
+- **Security:** `/odd:seguridad` on the diff: no findings. Integer-only money with BigInt divisions; database checks as a second line; public allow-list in place for specs 009 and 010. `bun audit`: only the known esbuild advisory.
+- **Tests:** 237 pass (13 pricing tests including a 10,000-case property test). Types, Biome (the one known CSS warning) and build pass.
 
 ### Consumption
 
