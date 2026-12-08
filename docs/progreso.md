@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 002 CA-11 checked by hand in the browser (XS, branch `docs/close-002-020`)
+
+- **Done:** login screen, wrong attempts, lockout, show/hide password, success, `/admin` guard, logout, focus outline and CSP console all pass in Chrome against `wrangler dev`. Details and two UX observations in spec 002, "Untested".
+
+**Untested:** the 390 px layout (window could not be resized); CA-12 after release 0.2.0.
+
 ## 2026-12-06 — Specs 002 and 020 closed (XS, branch `docs/close-002-020`)
 
 - **Done:** PR #12 (spec 002) and PR #14 (spec 020) merged; both marked Done in their headers and in the spec index. Consumption tables of the 020 branch and of `diseno actualizar` brought up to date. Spec 002 still has its manual checks: CA-11 (browser clicks) and CA-12 (production CPU, after the 0.2.0 release).
