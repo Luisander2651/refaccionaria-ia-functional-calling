@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Release 0.2.1; login CPU accepted as a risk (branch `docs/login-cpu-riesgo`)
+
+- **Release 0.2.1** (fix 001 only): PR #21, tag `v0.2.1` on `27b8941`, run [48116664398](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48116664398), approved by Mario. Restore point `00000007-00000000-0000513b-884468b7612966a95903b4e78fe17b13`; no migrations; Worker version `5ff6e592-7054-442f-ae0f-9e42011634a2`; health check passed.
+- **Checked:** the production admin's hash was rehashed to 25,000 at its first login (Mario read `password_iterations` with a read-only `wrangler d1 execute`). With `wrangler tail`: correct logins 14–22 ms of CPU (median 17, 7 samples), `me` 1–3 ms, `logout` 2–4 ms. Halving the iterations didn't lower the login.
+- **Decision 028:** the login's CPU over 10 ms is accepted as a low risk (`seguridad.md`, Accepted risks) and watched for "exceeded CPU" (1102) in the Worker logs.
+
+**Next:** spec 004 (audit log) or 005 (brands), per the index. Open low items in Pending: the lockout's IPv6 key (a fix), logins spread over many IPs (to accept or not).
+
 ## 2026-12-08 — Release 0.2.0 and fix 001 login CPU (branches `publicar/v0.2.0`, `fix/001-login-cpu`)
 
 - **Release 0.2.0** (`/odd:publicar`): specs 002, 020, 021 and 003. PR #19, tag `v0.2.0` on `71d6718`, run [48108228714](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48108228714), approved by Mario.
