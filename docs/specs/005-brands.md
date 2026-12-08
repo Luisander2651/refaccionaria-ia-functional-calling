@@ -1,6 +1,6 @@
 # Spec 005 — Brands
 
-- **Status:** In progress
+- **Status:** Done (PR #24, merged 2026-12-08)
 - **Size:** M (data and rules for one entity; no screen, no route, no high-risk domain)
 - **Branch:** `spec/005-brands`
 - **Depends on:** spec 001
@@ -68,9 +68,9 @@ Rama `spec/005-brands` en este equipo (plugin odd 0.2.0). Lo actualizan solos lo
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 3,356 | 1,287,850 | 3,547 | 1 | $0.35 |
-| **Total** | claude-opus-5-5 | 3 | 3,356 | 1,287,850 | 3,547 |  | $0.35 |
+| Sesión principal | claude-opus-5-5 | 10 | 16,316 | 4,343,708 | 14,050 | 6 | $1.23 |
+| **Total** | claude-opus-5-5 | 10 | 16,316 | 4,343,708 | 14,050 |  | $1.23 |
 
-**Costo estimado total:** $0.35 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/005-brands","carril":null,"version":"0.2.0","desde":"2026-12-08T18:34:16.815Z","respuestas":3,"entrada":6,"escrituraCache":3350,"lecturaCache":1287850,"salida":3547,"minutos":1,"costo":0.34528400000000004,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":3350,"lecturaCache":1287850,"salida":3547}}} -->
+**Costo estimado total:** $1.23 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/005-brands","carril":null,"version":"0.2.0","desde":"2026-12-08T18:34:16.815Z","respuestas":10,"entrada":20,"escrituraCache":16296,"lecturaCache":4343708,"salida":14050,"minutos":6,"costo":1.2313016,"porModelo":{"claude-opus-5-5":{"respuestas":10,"entrada":20,"escrituraCache":16296,"lecturaCache":4343708,"salida":14050}}} -->
 <!-- /odd-consumo:rama:spec/005-brands -->
