@@ -7,17 +7,28 @@ import { navigate } from './navigate';
 export function AdminShell({ email, onLogout }: { email: string; onLogout?: () => void }) {
   return (
     <div className="admin-page">
+      {/* Decision 025: the top bar has the store name only; the session is in the side navigation. */}
       <header className="admin-header">
         <span className="admin-brand">Refacciones Tortilleras</span>
-        <span className="admin-user">{email}</span>
-        <button type="button" className="admin-logout" onClick={onLogout}>
-          Cerrar sesión
-        </button>
       </header>
-      <main className="admin-body">
-        <h1>Panel de administración</h1>
-        <p>Las secciones del panel llegan en las siguientes versiones.</p>
-      </main>
+      <div className="admin-layout">
+        {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
+        <nav aria-label="Panel" className="admin-nav">
+          <a href="/" className="admin-nav-link">
+            Ver catálogo público
+          </a>
+          <div className="admin-session">
+            <span className="admin-user">{email}</span>
+            <button type="button" className="admin-logout" onClick={onLogout}>
+              Cerrar sesión
+            </button>
+          </div>
+        </nav>
+        <main className="admin-body">
+          <h1>Panel de administración</h1>
+          <p>Las secciones del panel llegan en las siguientes versiones.</p>
+        </main>
+      </div>
     </div>
   );
 }

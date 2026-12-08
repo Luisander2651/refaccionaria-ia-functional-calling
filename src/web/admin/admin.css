@@ -210,6 +210,7 @@
 .auth-page a:focus-visible,
 .auth-page button:focus-visible,
 .auth-page input:focus-visible,
+.admin-page a:focus-visible,
 .admin-page button:focus-visible {
   outline: var(--focus-outline);
   outline-offset: 2px;
@@ -228,7 +229,43 @@
   font-family: var(--font-title);
   font-weight: 800;
   font-size: 22px;
-  margin-right: auto;
+}
+/* Side navigation (decision 025): a column at the left from 900 px; above the content below. */
+.admin-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-nav-link:hover {
+  background: var(--color-brand-yellow-soft);
+}
+.admin-session {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--color-border);
 }
 .admin-user {
   font-size: 14px;
@@ -248,9 +285,28 @@
   cursor: pointer;
 }
 .admin-body {
-  padding: 24px 16px;
+  flex: 1;
+  min-width: 0;
   max-width: 960px;
-  margin: 0 auto;
+}
+.admin-body h1 {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  .admin-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 24px;
+  }
+  .admin-nav {
+    flex: 0 0 240px;
+  }
+}
+/* Decision 025: below 900 px the seal and the card no longer fit side by side; only the card shows. */
+@media (max-width: 899px) {
+  .auth-seal-wrap {
+    display: none;
+  }
 }
 .admin-loading {
   padding: 24px 16px;

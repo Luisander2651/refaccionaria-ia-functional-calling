@@ -50,7 +50,13 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and what was left untested. Security: result or why it doesn't apply. -->
+- **As planned:** `AdminHome.tsx` (top bar with the brand only; `nav` "Panel" with "Ver catálogo público" and the session block; the content in `main` beside it), `admin.css` (`.admin-layout` stacked by default, a row with a 240 px navigation from 900 px; `.auth-seal-wrap` hidden below 900 px; focus outline extended to the panel's links). New tests `AdminHome.test.tsx` and `admin-css.test.ts`; the existing shell test in `Login.test.tsx` still passes.
+- **Added on the way:** the panel title may break inside a word (`overflow-wrap: anywhere`); at very narrow widths "administración" overflowed.
+- **Checked in Chrome against `wrangler dev` (narrow viewport, 219 px):** the login shows only the card; `/admin` has the brand alone in the top bar and the navigation above the content with the email and "Cerrar sesión"; both media rules are served.
+- **Untested:** the wide layout (navigation as a left column at 900 px and wider) and the login seal at 1440 px in a real browser: the window kept a 219 px viewport. Check in DevTools device mode at 1440 px and at 390 px. Logout from the new button was not clicked in the browser (covered by the unit test; the API is unchanged and was checked in spec 002).
+- **Architecture:** web app only; respects A-1 to A-7.
+- **Security:** `odd:seguridad` not run: front end only, no route, permission or data change; the email is escaped (CA-3 test).
+- **Tests:** 155 pass. Types, Biome and build pass.
 
 ### Consumption
 
