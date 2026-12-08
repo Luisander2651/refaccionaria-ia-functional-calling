@@ -156,9 +156,11 @@ Rama `spec/008-parts-crud` en este equipo (plugin odd 0.2.0). Lo actualizan solo
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 6 | 12,707 | 3,225,925 | 11,355 | 9 | $0.94 |
-| **Total** | claude-opus-5-5 | 6 | 12,707 | 3,225,925 | 11,355 |  | $0.94 |
+| Sesión principal | claude-opus-5-5 | 23 | 50,399 | 12,861,804 | 43,590 | 15 | $3.70 |
+| odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 19 | 96,361 | 1,175,627 | 41,765 | 4 | $0.78 |
+| **Total** | claude-opus-5-5 | 23 | 50,399 | 12,861,804 | 43,590 |  | $3.70 |
+| **Total** | claude-sonnet-5-5 | 19 | 96,361 | 1,175,627 | 41,765 |  | $0.78 |
 
-**Costo estimado total:** $0.94 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":6,"entrada":14,"escrituraCache":12693,"lecturaCache":3225925,"salida":11355,"minutos":9,"costo":0.935806,"porModelo":{"claude-opus-5-5":{"respuestas":6,"entrada":14,"escrituraCache":12693,"lecturaCache":3225925,"salida":11355}}} -->
+**Costo estimado total:** $4.47 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":42,"entrada":88,"escrituraCache":146672,"lecturaCache":14037431,"salida":85355,"minutos":15,"costo":4.472202,"porModelo":{"claude-opus-5-5":{"respuestas":23,"entrada":50,"escrituraCache":50349,"lecturaCache":12861804,"salida":43590},"claude-sonnet-5-5":{"respuestas":19,"entrada":38,"escrituraCache":96323,"lecturaCache":1175627,"salida":41765}}} -->
 <!-- /odd-consumo:rama:spec/008-parts-crud -->

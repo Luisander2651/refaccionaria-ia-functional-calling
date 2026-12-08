@@ -11,7 +11,7 @@ export function parsePesos(text: string): number | null {
   const m = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(t);
   if (!m) return null;
   const whole = Number((m[1] as string).replace(/,/g, ''));
-  const frac = Number(((m[2] ?? '') + '00').slice(0, 2));
+  const frac = Number(`${m[2] ?? ''}00`.slice(0, 2));
   const cents = whole * 100 + frac;
   return Number.isSafeInteger(cents) ? cents : null;
 }
@@ -32,7 +32,7 @@ export function parsePercent(text: string): number | null {
   const t = text.replace(/\s+/g, '').replace(/%$/, '');
   const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
   if (!m) return null;
-  const bp = Number(m[1]) * 100 + Number(((m[2] ?? '') + '00').slice(0, 2));
+  const bp = Number(m[1]) * 100 + Number(`${m[2] ?? ''}00`.slice(0, 2));
   return Number.isSafeInteger(bp) ? bp : null;
 }
 
