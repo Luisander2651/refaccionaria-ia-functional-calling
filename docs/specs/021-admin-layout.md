@@ -1,10 +1,10 @@
 # Spec 021 — Login without the seal on narrow screens; panel side navigation with the session
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M (from `/odd:cambio`: a deliberate departure from the design on two screens, front end only, one module)
 - **Branch:** `spec/021-admin-layout`
 - **Depends on:** spec 002 (login screen and the minimal `/admin` page)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -12,7 +12,7 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 
 **Architecture:** no changes. Only the web app (`src/web/admin/`): `Login.tsx`, `AdminHome.tsx`, `admin.css`. The session API (`/api/auth/me`, `/api/auth/logout`) is used as it is.
 
-**Design:** screens "Inicio de sesión — Sello pintado" (`diseno/prototipo/Acceso.dc.html`) and the shared "admin header + side navigation" (`diseno/prototipo/Refacciones.dc.html`). Two departures, recorded on approval as a design change in `docs/decisiones.md`:
+**Design:** screens "Inicio de sesión — Sello pintado" (`diseno/prototipo/Acceso.dc.html`) and the shared "admin header + side navigation" (`diseno/prototipo/Refacciones.dc.html`). Two departures, recorded as a design change in decision 025:
 
 1. Login: the design puts the seal above the card on mobile; here the seal is hidden whenever the seal and the card no longer fit side by side.
 2. Panel: the design puts the admin's name and "Cerrar sesión" at the right of the yellow top bar; here they go at the end of the side navigation, at every width.
@@ -55,3 +55,17 @@ On a phone the admin sees only the login form, without the seal on top. In the p
 ### Consumption
 
 <!-- Written automatically by odd's hooks on the spec branch. -->
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/021-admin-layout -->
+Rama `spec/021-admin-layout` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 4 | 3,989 | 562,793 | 3,922 | 1 | $0.21 |
+| **Total** | claude-opus-5-5 | 4 | 3,989 | 562,793 | 3,922 |  | $0.21 |
+
+**Costo estimado total:** $0.21 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/021-admin-layout","carril":null,"version":"0.2.0","desde":"2026-12-08T15:58:14.613Z","respuestas":4,"entrada":8,"escrituraCache":3981,"lecturaCache":562793,"salida":3922,"minutos":1,"costo":0.2109356,"porModelo":{"claude-opus-5-5":{"respuestas":4,"entrada":8,"escrituraCache":3981,"lecturaCache":562793,"salida":3922}}} -->
+<!-- /odd-consumo:rama:spec/021-admin-layout -->

@@ -349,3 +349,17 @@ Decided by: Mario Gutierrez (approving spec 020).
 - **Discarded alternatives:** keeping hand-written `prepare().bind()` (no types from the schema, hand-written migrations); `drizzle-kit migrate` (the release workflow would change and drizzle-kit would need the Cloudflare token); Drizzle only for new tables (two styles side by side); drizzle-zod (easy to leak the buy price in a public schema).
 - **What changes:** decision 002 (stack: data access with Drizzle). The technical rule "always `prepare(...).bind(...)`" in `CLAUDE.md`, `guia-tecnica.md` §3 and `seguridad.md` S-06 is replaced by the rule above. Also updated: `guia-tecnica.md` §1, §2 and §6, `arquitectura.md` §2, `seguridad.md` S-14 (minimum version), the profile (Migrations) and the spec index (020).
 - **For non-programmers:** nothing visible; the code talks to the database through a library that checks the queries' types and writes the database changes.
+
+## 025 — Design change: no seal on the login on narrow screens; the session goes in the panel's side navigation (2026-12-08)
+
+Decided by: Mario Gutierrez, when approving spec 021.
+
+- **What was decided:**
+  - **Login:** below 900 px wide (where the seal and the card no longer fit side by side) the seal is hidden and only the card shows. The design puts the seal above the card on mobile.
+  - **Panel:** the yellow top bar shows only the store name. The admin's email and "Cerrar sesión" go at the end of the side navigation, at every width. The design puts them at the right of the top bar.
+  - The side navigation is built now with only "Ver catálogo público" and the session block; each section (Refacciones, Marcas, Conexiones MCP, Propuestas, Bitácora) is added by the spec that builds its screen.
+  - On narrow screens the side navigation sits above the content, always visible, as in the design (no hamburger menu).
+- **Why:** on a phone the seal pushed the form below the fold; the admin prefers to keep the top bar clean and have the session with the navigation.
+- **Discarded alternatives:** putting every section in the navigation now, disabled or "Próximamente"; waiting for spec 008 to build the navigation; moving the session only on mobile; a hamburger menu.
+- **What changes:** decision 003 (two departures from the reference). Updated `diseno/LEEME.md` (departures table and the spec column) and spec 002 is unchanged (its screens are adjusted by spec 021).
+- **For non-programmers:** on a phone the login shows only the form; in the panel, the email and "Cerrar sesión" are in the side menu instead of the top bar.

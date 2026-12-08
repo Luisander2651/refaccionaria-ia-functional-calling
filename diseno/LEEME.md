@@ -17,7 +17,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | ------ | ------------------------- | ----- |
 | Catálogo (public search and results) | `prototipo/Main.dc.html` | 009 |
 | Ficha de refacción (product page) | `prototipo/Ficha.dc.html` | 010 |
-| Inicio de sesión — "Sello pintado" since 2026-12-04 (login, error, lockout) | `prototipo/Acceso.dc.html` (`AccesoSello.dc.html` is the same variant, kept as the designer named it) | 002 |
+| Inicio de sesión — "Sello pintado" since 2026-12-04 (login, error, lockout) | `prototipo/Acceso.dc.html` (`AccesoSello.dc.html` is the same variant, kept as the designer named it) | 002, 021 |
 | Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
 | Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
 | Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 |
@@ -43,6 +43,8 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
 | Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
 | Inicio de sesión | Title "¡Qué gusto verte!"; brand tag "Gutiérrez" | Title "Acceso al panel"; brand tag "Refaccionaria Gutiérrez" (Mario, 2026-12-04) | 023 |
+| Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
+| Admin header + side navigation | Admin name and "Cerrar sesión" at the right of the yellow top bar | Top bar with the store name only; email and "Cerrar sesión" at the end of the side navigation, at every width (spec 021) | 025 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
 
 Not covered by any decision yet, to settle in the spec that builds the screen:
