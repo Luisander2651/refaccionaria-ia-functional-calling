@@ -1,6 +1,6 @@
 # Spec 002 — Admin login and sessions
 
-- **Status:** In progress
+- **Status:** Done (PR #12, merged 2026-12-04; CA-11 checked by hand on 2026-12-08 except the 390 px layout; CA-12 production CPU still to check after the release that includes this spec)
 - **Size:** L
 - **Branch:** `spec/002-admin-login`
 - **Depends on:** spec 001
@@ -235,6 +235,10 @@ Contracts (`shared/auth.ts`, `shared/errors.ts`) and the migration go first, in 
   - `bun audit`: 0 vulnerabilities.
 - **Tests:** 129 pass (42 new). Types, Biome and build pass.
 - **Untested:** the browser interactions of CA-11 (manual, `bun run dev`) and CA-12 (CPU of a production login with `wrangler tail`, after the release that includes this spec).
+- **CA-11 manual check (2026-12-08, Chrome against `wrangler dev`, after the merge):**
+  - Passed: `/admin` without a session goes to `/admin/login`; the "Sello pintado" texts, title and tag; show/hide password (`type` and `aria-pressed` switch); a wrong login shows "Correo o contraseña incorrectos" with the remaining attempts (4 down to 1); the 6th attempt shows the amber lockout box with the retry time; a correct login (typed by the admin) opens `/admin` with the email and "Cerrar sesión"; "Cerrar sesión" returns to `/admin/login` and `/api/auth/me` then answers 401; the session cookie is not readable from JavaScript (HttpOnly); focus outline visible on email, password, the eye button and the submit button; no console messages (no CSP errors) on load and through the whole flow.
+  - Not checked: the 390 px layout (the browser window could not be resized; check it with DevTools device mode).
+  - Observations, not defects against the spec: the 5th failure shows only "Correo o contraseña incorrectos." with no hint that the next try is locked (the spec answers `locked` from the 6th, CA-3); `/admin/login` with an open session stays on the login instead of going to `/admin` (not required by the spec).
 
 ### Consumption
 

@@ -1,6 +1,6 @@
 # Spec 020 — Drizzle for D1 data access and migrations
 
-- **Status:** In progress
+- **Status:** Done (PR #14, merged 2026-12-06)
 - **Size:** L (from `/odd:cambio`: it changes a technical rule and the migration workflow, and touches the data access of sessions and login, a high-risk domain)
 - **Branch:** `spec/020-drizzle`
 - **Depends on:** spec 002 (its data access is migrated; this branch starts from `spec/002-admin-login` and is rebased on `main` once PR #12 merges)
@@ -166,9 +166,9 @@ Rama `spec/020-drizzle` en este equipo (plugin odd 0.2.0). Lo actualizan solos l
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 47 | 62,580 | 24,011,454 | 50,551 | 17 | $6.13 |
-| **Total** | claude-opus-5-5 | 47 | 62,580 | 24,011,454 | 50,551 |  | $6.13 |
+| Sesión principal | claude-opus-5-5 | 56 | 99,906 | 26,919,482 | 54,801 | 23 | $6.98 |
+| **Total** | claude-opus-5-5 | 56 | 99,906 | 26,919,482 | 54,801 |  | $6.98 |
 
-**Costo estimado total:** $6.13 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/020-drizzle","carril":null,"version":"0.2.0","desde":"2026-12-04T22:50:58.544Z","respuestas":47,"entrada":94,"escrituraCache":62486,"lecturaCache":24011454,"salida":50551,"minutos":17,"costo":6.1261168,"porModelo":{"claude-opus-5-5":{"respuestas":47,"entrada":94,"escrituraCache":62486,"lecturaCache":24011454,"salida":50551}}} -->
+**Costo estimado total:** $6.98 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/020-drizzle","carril":null,"version":"0.2.0","desde":"2026-12-04T22:50:58.544Z","respuestas":56,"entrada":114,"escrituraCache":99792,"lecturaCache":26919482,"salida":54801,"minutos":23,"costo":6.9793324000000005,"porModelo":{"claude-opus-5-5":{"respuestas":56,"entrada":114,"escrituraCache":99792,"lecturaCache":26919482,"salida":54801}}} -->
 <!-- /odd-consumo:rama:spec/020-drizzle -->
