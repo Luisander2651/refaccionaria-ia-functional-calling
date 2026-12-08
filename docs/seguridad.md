@@ -105,6 +105,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Risk:** a price changes and nobody can tell who, when, from what to what, or from which note.
 - **Required:** every catalog change, every new product and every deactivation or reactivation writes an audit entry (admin, timestamp, old value, new value, origin and proposal) in the same batch as the change; rejecting a proposal records who and when on the proposal; no route or tool updates or deletes audit entries.
 - **Tested:** manual edit, approved price change, approved new product and approved deactivation each create exactly one correct entry; approving a batch of N creates N entries; a rejection creates none and leaves the catalog unchanged; there is no audit UPDATE/DELETE route.
+- **Covered so far:** spec 004 (decision 029): the `audit_log` table refuses UPDATE and DELETE by triggers; `auditStatement` validates each entry and goes in the caller's batch (both saved or neither); no route or data function changes entries. Still to do: the entries of manual edits (spec 008) and approvals (spec 014).
 
 **S-14 — Vulnerable or tampered dependencies.** OWASP A03 · ASVS V15.
 

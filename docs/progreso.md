@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 004 audit log implemented (branch `spec/004-audit-log`)
+
+- **Done:** spec 004 raised to L (audit log is high risk) and approved by Mario; decision 029 (append-only by triggers; design change for "Bitácora": no CSV, Desactivación/Reactivación, "Propuesta de Claude"). Table `audit_log` with two migrations (generated + custom triggers), `auditStatement` for the batches of specs 008 and 014, `GET /api/admin/audit` with filters and pages of 50, "Bitácora" screen and nav link (built by `odd:implementador` in parallel).
+- **Tests:** 206 pass. Types, Biome and build pass. Checked by hand in `wrangler dev` with 60 local sample entries.
+- **Security:** no findings.
+
+**Untested:** 390 px and 1440 px of the new screen (check in DevTools).
+
+**Next:** Mario reviews the PR and the layouts. Then spec 005 (brands).
+
 ## 2026-12-08 — Release 0.2.0 and fix 001 login CPU (branches `publicar/v0.2.0`, `fix/001-login-cpu`)
 
 - **Release 0.2.0** (`/odd:publicar`): specs 002, 020, 021 and 003. PR #19, tag `v0.2.0` on `71d6718`, run [48108228714](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48108228714), approved by Mario.

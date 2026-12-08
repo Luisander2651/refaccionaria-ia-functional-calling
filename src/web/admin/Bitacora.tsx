@@ -119,8 +119,12 @@ export function queryFor(filters: Filters, now: Date = new Date()): AuditQuery {
   };
 }
 
+/**
+ * Whether anything narrows the list. The default period (30 days) does: "Todavía no hay cambios
+ * registrados" is only true with "Todo" and nothing else set.
+ */
 function hasActiveFilters(f: Filters): boolean {
-  return f.q.trim() !== '' || f.kind !== '' || f.origin !== '' || f.period !== '30d';
+  return f.q.trim() !== '' || f.kind !== '' || f.origin !== '' || f.period !== 'all';
 }
 
 function Values({ entry }: { entry: AuditEntry }) {

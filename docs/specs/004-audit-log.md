@@ -151,15 +151,24 @@ Departures from the design (decision 029):
 
 ## Implementation notes
 
-<!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
+- **T1 (main session):** `shared/audit.ts` (contracts, with the per-kind value rules in `valuesFitKind`), `audit_log` in `schema.ts`, migration `20261208175254_audit_log.sql` (generated) and `20261208175255_audit_log_append_only.sql` (custom, the two triggers). `testing/localEnv.ts` now splits drizzle-kit files on `--> statement-breakpoint` (trigger bodies contain `;`); hand-written files still split on `;` after removing comments. Wrangler applies both locally without changes.
+- **T2 (main session):** `db/audit.ts` (`insertAuditEntry` returns the unexecuted insert; `listAuditEntries` with `LIKE ... ESCAPE ''` through Drizzle's `sql` tag), `services/audit.ts` (`auditStatement`, `readAudit`), `routes/audit.ts` mounted under `adminRoutes`. Timestamps must be UTC (`Z`); an offset is refused.
+  - The CA-1/CA-2 test lives in `scripts/audit-log.test.ts`, not in `src/worker/db/`: it needs raw `prepare()` to prove the triggers, and `scripts/db-rules.test.ts` forbids `prepare()` under `db/`.
+  - A route test first "found" the route open without a session; the bug was in the test (an explicit `undefined` took the default cookie). The real app answers 401, checked separately.
+- **T3 (`odd:implementador`, worktree, in parallel with T2):** `api/audit.ts`, `admin/Bitacora.tsx` (pure `BitacoraView` + stateful page with a 300 ms search debounce and an error box "No se pudo cargar la bitácora. Intenta de nuevo."), `AdminShell` with `current` and `children`, the nav link, the route, CSS. **Corrected in review:** the empty state treated the default 30 days as "no filter", so it could say "Todavía no hay cambios registrados." while older entries existed; now only "Todo" with nothing else set counts as no filter.
+- **Checked by hand in `wrangler dev`** (60 local sample entries): formatting, "—" on create, `<script>` shown as text, "Bitácora" marked in the nav, "Todo" → 50 + "Cargar más" → 60, kind filter, search with no results. The order is by id (insertion), which matches time in real use; the sample script inserted newest first, so it looked reversed.
+- **Untested:** the 390 px and 1440 px layouts (the session's browser window is fixed); the stateful page's effects have no automatic test. Biome reports one warning (`noDescendingSpecificity`) in `admin.css`, not an error.
+- **Architecture:** respects A-1 to A-7; A-4 is concrete in `auditStatement`. No new component or integration.
+- **Security:** `/odd:seguridad`: no findings. Session required (test); filters bound and `LIKE` escaped; origin text rendered as text (test and by hand); entries can't change (triggers + architecture test + no route); errors generic. `bun audit`: only the known esbuild advisory.
+- **Tests:** 206 pass. Types, Biome and build pass.
 
 ### Consumption
 
 <!-- The table is written automatically by odd's hooks on the spec branch. Below, by hand: -->
 
-- **Parallel tasks:** —
-- **Main-session corrections to delegated work:** —
-- **Rework rounds:** —
+- **Parallel tasks:** T3 (agent, ~4 min) in parallel with T2 (main session).
+- **Main-session corrections to delegated work:** one (empty-state rule).
+- **Rework rounds:** none.
 
 ### Consumo
 
@@ -168,9 +177,11 @@ Rama `spec/004-audit-log` en este equipo (plugin odd 0.2.0). Lo actualizan solos
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 7,137 | 1,050,040 | 7,940 | 1 | $0.40 |
-| **Total** | claude-opus-5-5 | 3 | 7,137 | 1,050,040 | 7,940 |  | $0.40 |
+| Sesión principal | claude-opus-5-5 | 43 | 58,857 | 16,483,574 | 42,800 | 17 | $4.45 |
+| odd:implementador: Spec 004 T3: Bitácora screen | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 | 3 | $0.38 |
+| **Total** | claude-opus-5-5 | 43 | 58,857 | 16,483,574 | 42,800 |  | $4.45 |
+| **Total** | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 |  | $0.38 |
 
-**Costo estimado total:** $0.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":3,"entrada":6,"escrituraCache":7131,"lecturaCache":1050040,"salida":7940,"minutos":1,"costo":0.404487,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":7131,"lecturaCache":1050040,"salida":7940}}} -->
+**Costo estimado total:** $4.83 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":56,"entrada":112,"escrituraCache":112054,"lecturaCache":16959712,"salida":62999,"minutos":17,"costo":4.8297771,"porModelo":{"claude-opus-5-5":{"respuestas":43,"entrada":86,"escrituraCache":58771,"lecturaCache":16483574,"salida":42800},"claude-sonnet-5-5":{"respuestas":13,"entrada":26,"escrituraCache":53283,"lecturaCache":476138,"salida":20199}}} -->
 <!-- /odd-consumo:rama:spec/004-audit-log -->

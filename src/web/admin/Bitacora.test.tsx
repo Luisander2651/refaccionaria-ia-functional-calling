@@ -164,8 +164,12 @@ describe('BitacoraView', () => {
   });
 
   test('CA-8: the two empty states', () => {
-    expect(render()).toContain('Todavía no hay cambios registrados.');
-    const filtered = render({ filters: { ...DEFAULT_FILTERS, kind: 'price' } });
+    // The default 30 days may hide older entries, so it counts as a filter.
+    expect(render()).toContain('No hay cambios con estos filtros.');
+    expect(render({ filters: { ...DEFAULT_FILTERS, period: 'all' } })).toContain(
+      'Todavía no hay cambios registrados.',
+    );
+    const filtered = render({ filters: { ...DEFAULT_FILTERS, period: 'all', kind: 'price' } });
     expect(filtered).toContain('No hay cambios con estos filtros.');
     expect(filtered).not.toContain('Todavía no hay');
   });
