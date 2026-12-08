@@ -380,3 +380,16 @@ Decided by: Mario Gutierrez, answering P-04 while spec 003 was drafted and appro
 - **Assumption:** the binding is available on Workers Free at no cost (Cloudflare's page doesn't say). Confirmed at the next release's deploy; if refused, nothing else changed in production and the fallback (login counters in D1) needs a new decision.
 - **What changes:** `arquitectura.md` (§4.1 login flow, §5 integrations), `seguridad.md` (S-02, S-10, Pending), `guia-tecnica.md` §6, P-04 answered; spec 003.
 - **For non-programmers:** someone trying many logins from one place gets "wait a minute" after 10 tries in a minute; the rest of the site allows 120 requests a minute per visitor.
+
+## 027 — PBKDF2 down to 25,000 iterations; passwords are rehashed at login (2026-12-08)
+
+Decided by: Mario Gutierrez, approving fix 001.
+
+- **What was decided:**
+  - PBKDF2-SHA256 for admin passwords goes from 50,000 to **25,000 iterations** (decision 022 said: if a production login doesn't fit the 10 ms of CPU, the count is lowered with a new decision).
+  - After a correct password, if the stored hash has a different count than the current one, the password is hashed again with a new salt and the current count and saved. Sessions are not revoked. The same path works if the count is raised some day.
+- **Why:** after release 0.2.0, `wrangler tail` showed production logins at 11–18 ms of CPU (fix 001). The 50,000 had been sized on the development machine. Passwords are generated with 24 random characters (144 bits), so 25,000 iterations keep a leaked hash impractical to crack.
+- **Discarded alternatives:** resetting the existing admin's password with the script instead of rehashing; moving the database or the auth to Supabase (it doesn't remove the Worker's CPU limit and loses the free restore point).
+- **Effects, once per admin:** the first login after the release costs the old verify plus the new hash (about 1.5×); until then, a wrong password for that email takes longer than one for an unknown email. Both end at that admin's first login.
+- **What changes:** decision 022 (the count); `src/worker/services/password.ts`, `src/worker/services/auth.ts`, `src/worker/db/admins.ts`; spec 002 (CA-12 note); `docs/funcionamiento.md` if it names the count.
+- **For non-programmers:** logging in to the panel costs less server time, so it fits the free plan; the admin doesn't need to change the password.

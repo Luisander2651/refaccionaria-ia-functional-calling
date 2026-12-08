@@ -90,11 +90,11 @@ Sesión `a922b6ae`, desde 2026-12-08T15:55:31.894Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 92 | 146,855 | 18,013,224 | 73,982 | 38 | $5.82 |
+| Sesión principal | claude-opus-5-5 | 127 | 184,539 | 27,724,222 | 97,725 | 70 | $8.42 |
 | web-fetch: Check Workers rate limiting binding | claude-haiku-5-5 | 4 | 40,737 | 32,040 | 2,949 | 0 | $0.01 |
-| **Total** | claude-opus-5-5 | 92 | 146,855 | 18,013,224 | 73,982 |  | $5.82 |
+| **Total** | claude-opus-5-5 | 127 | 184,539 | 27,724,222 | 97,725 |  | $8.42 |
 | **Total** | claude-haiku-5-5 | 4 | 40,737 | 32,040 | 2,949 |  | $0.01 |
 
-**Costo estimado total:** $5.82 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.2.0","desde":"2026-12-08T15:55:31.894Z","hasta":null,"respuestas":96,"entrada":220,"escrituraCache":187372,"lecturaCache":18045264,"salida":76931,"minutos":38,"costo":5.823236575,"porModelo":{"claude-opus-5-5":{"respuestas":92,"entrada":210,"escrituraCache":146645,"lecturaCache":18013224,"salida":73982},"claude-haiku-5-5":{"respuestas":4,"entrada":10,"escrituraCache":40727,"lecturaCache":32040,"salida":2949}}} -->
+**Costo estimado total:** $8.43 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.2.0","desde":"2026-12-08T15:55:31.894Z","hasta":null,"respuestas":131,"entrada":318,"escrituraCache":224958,"lecturaCache":27756262,"salida":100674,"minutos":70,"costo":8.428618175,"porModelo":{"claude-opus-5-5":{"respuestas":127,"entrada":308,"escrituraCache":184231,"lecturaCache":27724222,"salida":97725},"claude-haiku-5-5":{"respuestas":4,"entrada":10,"escrituraCache":40727,"lecturaCache":32040,"salida":2949}}} -->
 <!-- /odd-consumo:cambio:2026-12-08T15:55:31.894Z -->

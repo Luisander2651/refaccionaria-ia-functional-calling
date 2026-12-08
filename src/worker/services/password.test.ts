@@ -31,7 +31,8 @@ test('CA-9: the stored iteration count is the one used to verify', async () => {
   expect(await verifyPassword('pw', old)).toBe(true);
   expect(await verifyPassword('pw', { ...old, iterations: 2_000 })).toBe(false);
   expect((await hashPassword('pw')).iterations).toBe(PBKDF2_ITERATIONS);
-  expect(PBKDF2_ITERATIONS).toBe(50_000);
+  // Fix 001 (decision 027): 50,000 went over the free plan's 10 ms of CPU in production.
+  expect(PBKDF2_ITERATIONS).toBe(25_000);
 });
 
 test('CA-9: constant-time comparison handles equal, different and different-length arrays', () => {

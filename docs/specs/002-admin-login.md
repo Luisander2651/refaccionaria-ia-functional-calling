@@ -159,7 +159,7 @@ Differences from the design: only the title and the brand tag (decision 023). Th
   - A wrong login shows the error and the remaining attempts; a lockout shows the time to retry.
   - Messages are rendered as text.
   - A successful login goes to `/admin`. `/admin` without a session goes to `/admin/login`. "Cerrar sesión" logs out and returns to `/admin/login`.
-- **CA-12: CPU** (P-07, manual).
+- **CA-12: CPU** (P-07, manual). *Failed in production after release 0.2.0 (11–18 ms); corrected by fix 001 (25,000 iterations, rehash at login, decision 027).*
   - The iteration count starts at **50,000**.
   - After the release that includes this spec, a production login is observed with `wrangler tail`, whose `cpuTime` must be under 10 ms.
   - If it isn't, the count is lowered with a new decision. The generated 24-character passwords keep a leaked hash impractical to crack.
