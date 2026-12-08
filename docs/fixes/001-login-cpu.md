@@ -1,11 +1,11 @@
 # Fix 001 — Login uses more CPU than the free plan allows
 
-- **Status:** Diagnosed
+- **Status:** In progress
 - **Format:** full (from `/odd:cambio`: a bug against CA-12 of spec 002, in the high-risk domain "sessions and authentication")
 - **Origin:** spec 002
 - **Branch:** `fix/001-login-cpu`
 - **Found by:** the session, with `wrangler tail` on production after release 0.2.0, 2026-12-08
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 - **Version:** PATCH
 - **Released in:** —
 
@@ -78,3 +78,17 @@ No data is wrong. The production admin's hash (50,000 iterations) is valid; it o
 ### Consumption
 
 <!-- Written automatically by odd's hooks on the fix branch. -->
+
+### Consumo
+
+<!-- odd-consumo:rama:fix/001-login-cpu -->
+Rama `fix/001-login-cpu` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 2 | 3,307 | 599,609 | 3,281 | 0 | $0.20 |
+| **Total** | claude-opus-5-5 | 2 | 3,307 | 599,609 | 3,281 |  | $0.20 |
+
+**Costo estimado total:** $0.20 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"fix/001-login-cpu","carril":null,"version":"0.2.0","desde":"2026-12-08T17:05:47.615Z","respuestas":2,"entrada":4,"escrituraCache":3303,"lecturaCache":599609,"salida":3281,"minutos":0,"costo":0.2020728,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":3303,"lecturaCache":599609,"salida":3281}}} -->
+<!-- /odd-consumo:rama:fix/001-login-cpu -->

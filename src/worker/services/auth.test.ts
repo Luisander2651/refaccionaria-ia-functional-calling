@@ -3,6 +3,7 @@ import type { Env } from '../env';
 import { insertTestAdmin } from '../testing/admins';
 import { createLocalEnv } from '../testing/localEnv';
 import { getSession, login, logout } from './auth';
+import { PBKDF2_ITERATIONS, verifyPassword } from './password';
 
 let env: Env;
 let dispose: () => Promise<void>;
@@ -94,4 +95,44 @@ test('attempts older than 24 h are deleted on later attempts, failed ones includ
   expect((await count())?.n).toBe(1);
   await login(env, bad, ip, at(24 * 60 + 1));
   expect((await count())?.n).toBe(1);
+});
+
+type AdminRow = { password_hash: string; password_salt: string; password_iterations: number };
+const adminRow = (email: string) =>
+  env.DB.prepare(
+    'SELECT password_hash, password_salt, password_iterations FROM admins WHERE email = ?',
+  )
+    .bind(email)
+    .first<AdminRow>();
+
+test('fix 001: a hash stored with another count is rehashed at a correct login', async () => {
+  const email = 'rehash@example.com';
+  await insertTestAdmin(env, email, 'its-password', 1_000);
+  const before = (await adminRow(email)) as AdminRow;
+  expect(before.password_iterations).toBe(1_000);
+
+  // A wrong password leaves the row alone.
+  expect((await login(env, { email, password: 'nope' }, '10.9.0.1', at(0))).kind).toBe('invalid');
+  expect(await adminRow(email)).toEqual(before);
+
+  // A correct one logs in and rewrites the hash with the current count and a new salt.
+  expect((await login(env, { email, password: 'its-password' }, '10.9.0.2', at(1))).kind).toBe(
+    'ok',
+  );
+  const after = (await adminRow(email)) as AdminRow;
+  expect(after.password_iterations).toBe(PBKDF2_ITERATIONS);
+  expect(after.password_salt).not.toBe(before.password_salt);
+  expect(
+    await verifyPassword('its-password', {
+      hash: after.password_hash,
+      salt: after.password_salt,
+      iterations: after.password_iterations,
+    }),
+  ).toBe(true);
+
+  // The next login with the same password still works and doesn't rewrite it again.
+  expect((await login(env, { email, password: 'its-password' }, '10.9.0.3', at(2))).kind).toBe(
+    'ok',
+  );
+  expect(await adminRow(email)).toEqual(after);
 });

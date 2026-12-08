@@ -28,4 +28,4 @@ A fix is **always PATCH**: it doesn't break contracts, doesn't add functionality
 
 | Fix | Name | Format | Origin | Status | Released in | Notes |
 | --- | ---- | ------ | ------ | ------ | ----------- | ----- |
-| [001](001-login-cpu.md) | Login uses more CPU than the free plan allows | Full | 002 | Diagnosed | — | CA-12 of spec 002; PBKDF2 to 25,000 and rehash at login (decision 027 on approval) |
+| [001](001-login-cpu.md) | Login uses more CPU than the free plan allows | Full | 002 | In progress | — | CA-12 of spec 002; PBKDF2 to 25,000 and rehash at login (decision 027) |
