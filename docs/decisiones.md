@@ -393,3 +393,17 @@ Decided by: Mario Gutierrez, approving fix 001.
 - **Effects, once per admin:** the first login after the release costs the old verify plus the new hash (about 1.5×); until then, a wrong password for that email takes longer than one for an unknown email. Both end at that admin's first login.
 - **What changes:** decision 022 (the count); `src/worker/services/password.ts`, `src/worker/services/auth.ts`, `src/worker/db/admins.ts`; spec 002 (CA-12 note); `docs/funcionamiento.md` if it names the count.
 - **For non-programmers:** logging in to the panel costs less server time, so it fits the free plan; the admin doesn't need to change the password.
+
+## 029 — Audit log: append-only in the database; design change for the "Bitácora" screen (2026-12-08)
+
+Decided by: Mario Gutierrez, approving spec 004.
+
+- **What was decided:**
+  - The audit log is one table, `audit_log`, that the database itself keeps append-only: triggers refuse any `UPDATE` or `DELETE`. Entries are written only through `auditStatement`, which returns the insert for the caller's own D1 batch, so a catalog change and its entry are saved together or not at all (A-4, S-12).
+  - Each entry: when, admin (id and email snapshot), kind (`price`, `create`, `edit`, `deactivate`, `reactivate`), part (id and name snapshot), old and new values as JSON with a fixed set of keys (prices in cents, margin in hundredths of a percent), origin (`manual` or `proposal`, with the proposal id and Claude's origin text). Kept forever.
+  - No foreign key to `parts` (it doesn't exist yet and SQLite can't add one later without rebuilding the table).
+  - Design change, screen "Bitácora": no "Exportar CSV"; "Eliminación" becomes "Desactivación" and "Reactivación" is added (decision 019); origin "Nota de compra" becomes "Propuesta de Claude" with its origin text (decisions 017, 018); no part codes (decision 010); the admin shown by email.
+- **Why:** a price must be traceable to who changed it, when, from what to what and from which proposal; an audit trail that the application could edit would not prove anything. CSV export isn't needed yet.
+- **Discarded alternatives:** append-only only by convention in the code (a bug or a future route could change entries); CSV export now (later through `/odd:cambio`, escaping formula cells).
+- **What changes:** spec 004; `diseno/LEEME.md` (departures); `guia-tecnica.md` (custom migrations for triggers); `seguridad.md` (S-12).
+- **For non-programmers:** the panel gets a "Bitácora" page listing every catalog change; nobody, not even the system, can edit or delete what it records.

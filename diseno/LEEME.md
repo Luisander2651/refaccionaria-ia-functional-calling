@@ -46,10 +46,11 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
 | Admin header + side navigation | Admin name and "Cerrar sesión" at the right of the yellow top bar | Top bar with the store name only; email and "Cerrar sesión" at the end of the side navigation, at every width (spec 021) | 025 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
+| Bitácora | "Exportar CSV"; kinds Precio, Alta, Edición, Eliminación; origin "Nota de compra"; part codes; admin name | No CSV; kinds Precio, Alta, Edición, Desactivación, Reactivación; origin "Manual" or "Propuesta de Claude" with its origin text; no codes; admin email (spec 004) | 029 |
 
 Not covered by any decision yet, to settle in the spec that builds the screen:
 
-- **Bitácora:** "Exportar CSV" is not in `funcionamiento.md` (spec 004; a CSV export must escape formulas — CSV injection).
+- ~~**Bitácora:** "Exportar CSV" is not in `funcionamiento.md`~~ — settled by decision 029: not built for now.
 - **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" (spec 014; batch approval is decided — decision 018 — but approving by match level is not). "Ver conversación" no longer applies (decision 017).
 - ~~**Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists~~ — settled by decision 022: counted by typed email, the same for any email.
 

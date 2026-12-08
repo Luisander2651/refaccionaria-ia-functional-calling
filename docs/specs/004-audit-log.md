@@ -1,10 +1,10 @@
 # Spec 004 — Audit log
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** L (the index had it as M; the audit log is a high-risk domain in the profile)
 - **Branch:** `spec/004-audit-log`
 - **Depends on:** spec 001; spec 002 (admins, `requireAdmin`); spec 021 (side navigation)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -83,7 +83,7 @@ Contracts in `shared/audit.ts`: `AuditKind`, `AuditOrigin`, `AuditValue`, `Audit
 - **"Cargar más"** while `nextBefore` isn't null. Empty state: **"Todavía no hay cambios registrados."**; with filters and no results: **"No hay cambios con estos filtros."**
 - `/admin/bitacora` without a session goes to `/admin/login`.
 
-Departures from the design (recorded as a design change when approved):
+Departures from the design (decision 029):
 - No "Exportar CSV" button (Mario, 2026-12-08).
 - Kinds: "Eliminación" becomes "Desactivación" and "Reactivación" is added (decision 019).
 - Origin "Nota de compra" becomes "Propuesta de Claude" with its origin text (decisions 017, 018).
@@ -160,3 +160,17 @@ Departures from the design (recorded as a design change when approved):
 - **Parallel tasks:** —
 - **Main-session corrections to delegated work:** —
 - **Rework rounds:** —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/004-audit-log -->
+Rama `spec/004-audit-log` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 7,137 | 1,050,040 | 7,940 | 1 | $0.40 |
+| **Total** | claude-opus-5-5 | 3 | 7,137 | 1,050,040 | 7,940 |  | $0.40 |
+
+**Costo estimado total:** $0.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/004-audit-log","carril":null,"version":"0.2.0","desde":"2026-12-08T17:43:27.383Z","respuestas":3,"entrada":6,"escrituraCache":7131,"lecturaCache":1050040,"salida":7940,"minutos":1,"costo":0.404487,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":7131,"lecturaCache":1050040,"salida":7940}}} -->
+<!-- /odd-consumo:rama:spec/004-audit-log -->
