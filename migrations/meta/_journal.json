@@ -8,6 +8,20 @@
       "when": 1796425387979,
       "tag": "20261204230307_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796752374314,
+      "tag": "20261208175254_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796752375616,
+      "tag": "20261208175255_audit_log_append_only",
+      "breakpoints": true
     }
   ]
 }

@@ -45,4 +45,30 @@ export const login_attempts = sqliteTable(
   (t) => [index('login_attempts_pair').on(t.email, t.ip, t.attempted_at)],
 );
 
-export const schema = { admins, sessions, login_attempts };
+/**
+ * Spec 004 (decision 029): audit log, append-only. Triggers in a custom migration refuse
+ * UPDATE and DELETE. No FK to parts (spec 006; SQLite can't add one later). Values are JSON
+ * text validated by `shared/audit.ts`.
+ */
+export const audit_log = sqliteTable(
+  'audit_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: text('at').notNull(),
+    admin_id: text('admin_id')
+      .notNull()
+      .references(() => admins.id),
+    admin_email: text('admin_email').notNull(),
+    kind: text('kind').notNull(),
+    part_id: text('part_id').notNull(),
+    part_name: text('part_name').notNull(),
+    old_value: text('old_value'),
+    new_value: text('new_value').notNull(),
+    origin: text('origin').notNull(),
+    proposal_id: text('proposal_id'),
+    origin_text: text('origin_text'),
+  },
+  (t) => [index('audit_log_at').on(t.at), index('audit_log_kind_at').on(t.kind, t.at)],
+);
+
+export const schema = { admins, sessions, login_attempts, audit_log };
