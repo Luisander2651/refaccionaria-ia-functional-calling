@@ -1,13 +1,13 @@
 # Fix 001 — Login uses more CPU than the free plan allows
 
-- **Status:** In progress
+- **Status:** Done (PR #20, merged 2026-12-08)
 - **Format:** full (from `/odd:cambio`: a bug against CA-12 of spec 002, in the high-risk domain "sessions and authentication")
 - **Origin:** spec 002
 - **Branch:** `fix/001-login-cpu`
 - **Found by:** the session, with `wrangler tail` on production after release 0.2.0, 2026-12-08
 - **Approved by:** Mario Gutierrez, 2026-12-08
 - **Version:** PATCH
-- **Released in:** —
+- **Released in:** 0.2.1
 
 ## Symptom
 
@@ -89,9 +89,9 @@ Rama `fix/001-login-cpu` en este equipo (plugin odd 0.2.0). Lo actualizan solos 
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 2 | 3,307 | 599,609 | 3,281 | 0 | $0.20 |
-| **Total** | claude-opus-5-5 | 2 | 3,307 | 599,609 | 3,281 |  | $0.20 |
+| Sesión principal | claude-opus-5-5 | 9 | 13,825 | 2,744,333 | 11,253 | 4 | $0.84 |
+| **Total** | claude-opus-5-5 | 9 | 13,825 | 2,744,333 | 11,253 |  | $0.84 |
 
-**Costo estimado total:** $0.20 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"fix/001-login-cpu","carril":null,"version":"0.2.0","desde":"2026-12-08T17:05:47.615Z","respuestas":2,"entrada":4,"escrituraCache":3303,"lecturaCache":599609,"salida":3281,"minutos":0,"costo":0.2020728,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":3303,"lecturaCache":599609,"salida":3281}}} -->
+**Costo estimado total:** $0.84 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"fix/001-login-cpu","carril":null,"version":"0.2.0","desde":"2026-12-08T17:05:47.615Z","respuestas":9,"entrada":18,"escrituraCache":13807,"lecturaCache":2744333,"salida":11253,"minutos":4,"costo":0.8430336,"porModelo":{"claude-opus-5-5":{"respuestas":9,"entrada":18,"escrituraCache":13807,"lecturaCache":2744333,"salida":11253}}} -->
 <!-- /odd-consumo:rama:fix/001-login-cpu -->

@@ -14,6 +14,11 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.2.1 — 2026-12-08
+
+### Fixed
+- Logging in to the panel took more server time than the free plan allows; it now fits. The admin keeps the same password: it is updated automatically at the next login (fix 001).
+
 ## 0.2.0 — 2026-12-08
 
 The admin can log in to the panel. Requests are limited so nobody can overload the site from one place.
