@@ -1,10 +1,10 @@
 # Spec 003 — Request rate limits (429)
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** L (the index had it as M; it adds new functionality to login, which is in the high-risk domain "sessions and authentication")
 - **Branch:** `spec/003-rate-limits`
 - **Depends on:** spec 001 (Worker and middleware); spec 002 (login route and screen)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-08
 
 ## Goal
 
@@ -12,7 +12,7 @@ Every request to `/api/*` is counted per IP, and over the limit it gets a 429 be
 
 ## References
 
-- P-04 (answered by Mario when this spec was drafted, 2026-12-08): counters in the **Workers Rate Limiting binding**; **10 logins per minute per IP**, **120 requests per minute per IP** for the rest of `/api/*`, **60 per minute per token** for `/mcp` (applied in spec 017). Recorded as decision 026 on approval.
+- P-04 (answered by Mario when this spec was drafted, 2026-12-08): counters in the **Workers Rate Limiting binding**; **10 logins per minute per IP**, **120 requests per minute per IP** for the rest of `/api/*`, **60 per minute per token** for `/mcp` (applied in spec 017). Decision 026.
 - `seguridad.md`: S-02 (stricter login rate limit, 429), S-10 (request rate limit), and the Pending item "Login has no request rate limit yet" (from the spec 002 review).
 - Decision 022 (the email + IP lockout stays as it is); P-07 (free plan limits).
 - Cloudflare docs, "Rate Limiting" binding (read 2026-12-08): `ratelimits` in `wrangler.jsonc`, `simple.period` only 10 or 60 s, `limit({ key })` returns `{ success }`; counts are approximate and per Cloudflare location, not global; wrangler ≥ 4.36.0. The page doesn't say which plans include it.
@@ -116,7 +116,7 @@ Not delegated: the spec is small and its core (login order, the limit itself) is
 
 ## Open questions that affect it
 
-- **P-04:** answered (see References); becomes decision 026 on approval.
+- **P-04:** answered (see References), decision 026.
 - **P-07:** free plan. **Assumption:** the Rate Limiting binding is available on Workers Free at no cost (the Cloudflare page doesn't say). It is confirmed by the deploy of the next release (CA-8). If the deploy refuses it, nothing else has changed in production (this spec has no migration), the previous version keeps running, and the fallback (counters in D1 for login only) needs a new decision.
 
 ## Implementation notes
@@ -130,3 +130,17 @@ Not delegated: the spec is small and its core (login order, the limit itself) is
 - **Parallel tasks:** not delegated.
 - **Main-session corrections to delegated work:** none.
 - **Rework rounds:** none.
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/003-rate-limits -->
+Rama `spec/003-rate-limits` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 2 | 6,199 | 394,737 | 6,331 | 1 | $0.24 |
+| **Total** | claude-opus-5-5 | 2 | 6,199 | 394,737 | 6,331 |  | $0.24 |
+
+**Costo estimado total:** $0.24 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/003-rate-limits","carril":null,"version":"0.2.0","desde":"2026-12-08T16:12:39.171Z","respuestas":2,"entrada":4,"escrituraCache":6195,"lecturaCache":394737,"salida":6331,"minutos":1,"costo":0.23655840000000003,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":6195,"lecturaCache":394737,"salida":6331}}} -->
+<!-- /odd-consumo:rama:spec/003-rate-limits -->

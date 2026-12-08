@@ -47,7 +47,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | [002](002-admin-login.md) | Admin login and sessions | L | Done | 001 | P-07 | `funcionamiento.md` §3; S-01 to S-04 |
 | [020](020-drizzle.md) | Drizzle ORM for D1 data access and drizzle-kit migrations (applied by wrangler); spec 002 data access migrated | L | Done | 002 | — | Changes the query rule (S-06); decision on approval. Before 006, so every table is born in Drizzle |
 | [021](021-admin-layout.md) | Login without the seal on narrow screens; panel side navigation with the email and "Cerrar sesión" | M | Done | 002 | — | Decision 025, design change (login seal on mobile; session moves from the top bar to the side navigation). Sections of the navigation come with 004, 007, 008, 014, 017 |
-| [003](003-rate-limits.md) | Request rate limits (429): Workers Rate Limiting binding, login 10/min and API 120/min per IP | L | Draft | 001, 002 | P-07 | S-02, S-10. P-04 answered when drafted (decision 026 on approval). Size raised from M: new functionality in login (high risk) |
+| [003](003-rate-limits.md) | Request rate limits (429): Workers Rate Limiting binding, login 10/min and API 120/min per IP | L | In progress | 001, 002 | P-07 | S-02, S-10. P-04 answered (decision 026). Size raised from M: new functionality in login (high risk) |
 | 004 | Audit log | M | To write | 001 | — | S-12; used by 008, 013 and 014 |
 
 ### Phase 1 — Catalog data
@@ -75,7 +75,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| 017 | MCP base: `/mcp` endpoint (stateless Streamable HTTP), OAuth with the admin login, MCP connections in the panel (list, revoke), `/mcp` request rate limit, `docs/mcp-instalacion.md`; removes `ANTHROPIC_API_KEY` from `.dev.vars.example` and `scripts/check-bundle.test.ts` | L | To write | 002, 003 | P-04, P-07, P-14, P-16 | `funcionamiento.md` §6.1; decisions 017 and 020; A-7; S-01, S-11, S-15. First task checks P-14; if it fails, fall back to local stdio with a new decision |
+| 017 | MCP base: `/mcp` endpoint (stateless Streamable HTTP), OAuth with the admin login, MCP connections in the panel (list, revoke), `/mcp` request rate limit, `docs/mcp-instalacion.md`; removes `ANTHROPIC_API_KEY` from `.dev.vars.example` and `scripts/check-bundle.test.ts` | L | To write | 002, 003 | P-07, P-14, P-16 | `funcionamiento.md` §6.1; decisions 017 and 020; A-7; S-01, S-11, S-15. First task checks P-14; if it fails, fall back to local stdio with a new decision |
 | 018 | Read tools `buscar_refaccion` and `obtener_detalle` | L | To write | 006, 017 | — | `funcionamiento.md` §6.2; A-3; S-07 (output allow-list) |
 | 019 | Proposal tools `proponer_cambio_precio` (single and batch), `proponer_alta`, `proponer_baja` and `listar_propuestas`: batches, superseding, 200 lines / 1,000 per day limits, proposals migration | L | To write | 004, 018 | P-07, P-15 | `funcionamiento.md` §6.3–6.6; decisions 006, 018, 020; A-2, A-3; S-07, S-10 |
 | 014 | Review and approval: batches whole or row by row, reject, deactivations, outdated and superseded rows, audited | L | To write | 008, 019 | P-15 | `funcionamiento.md` §6.7–6.8; decisions 006, 011, 012, 018, 019; S-08, S-12. Split when written if it passes ~12 criteria |
