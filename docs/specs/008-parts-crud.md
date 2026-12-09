@@ -156,11 +156,11 @@ Rama `spec/008-parts-crud` en este equipo (plugin odd 0.2.0). Lo actualizan solo
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 23 | 50,399 | 12,861,804 | 43,590 | 15 | $3.70 |
-| odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 19 | 96,361 | 1,175,627 | 41,765 | 4 | $0.78 |
-| **Total** | claude-opus-5-5 | 23 | 50,399 | 12,861,804 | 43,590 |  | $3.70 |
-| **Total** | claude-sonnet-5-5 | 19 | 96,361 | 1,175,627 | 41,765 |  | $0.78 |
+| Sesión principal | claude-opus-5-5 | 28 | 57,271 | 15,808,809 | 45,844 | 18 | $4.36 |
+| odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 | 6 | $0.99 |
+| **Total** | claude-opus-5-5 | 28 | 57,271 | 15,808,809 | 45,844 |  | $4.36 |
+| **Total** | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 |  | $0.99 |
 
-**Costo estimado total:** $4.47 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":42,"entrada":88,"escrituraCache":146672,"lecturaCache":14037431,"salida":85355,"minutos":15,"costo":4.472202,"porModelo":{"claude-opus-5-5":{"respuestas":23,"entrada":50,"escrituraCache":50349,"lecturaCache":12861804,"salida":43590},"claude-sonnet-5-5":{"respuestas":19,"entrada":38,"escrituraCache":96323,"lecturaCache":1175627,"salida":41765}}} -->
+**Costo estimado total:** $5.36 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":60,"entrada":126,"escrituraCache":163923,"lecturaCache":18317351,"salida":93287,"minutos":18,"costo":5.357132,"porModelo":{"claude-opus-5-5":{"respuestas":28,"entrada":62,"escrituraCache":57209,"lecturaCache":15808809,"salida":45844},"claude-sonnet-5-5":{"respuestas":32,"entrada":64,"escrituraCache":106714,"lecturaCache":2508542,"salida":47443}}} -->
 <!-- /odd-consumo:rama:spec/008-parts-crud -->
