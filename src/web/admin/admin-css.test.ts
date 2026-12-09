@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Spec 021 (decision 025): layout rules by width. Layout itself is checked by hand
 // (DevTools at 390 px and 1440 px); these tests pin the rules that produce it.
 
 const css = readFileSync(join(import.meta.dir, 'admin.css'), 'utf8');
+// Every stylesheet of the panel: the shared one and each screen's own.
+const allCss = readdirSync(import.meta.dir)
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => readFileSync(join(import.meta.dir, f), 'utf8'))
+  .join(' ');
 
 function mediaBlock(query: string): string {
   const start = css.indexOf(`@media (${query})`);
@@ -32,11 +37,29 @@ describe('admin.css', () => {
     expect(outside).not.toMatch(/\.auth-seal-wrap\s*\{[^}]*display:\s*none/);
   });
 
-  test('CA-5: the navigation is stacked by default and a left column from 900 px', () => {
-    expect(css).toMatch(/\.admin-layout\s*\{[^}]*flex-direction:\s*column;/);
-    const wide = mediaBlock('min-width: 900px');
-    expect(wide).toMatch(/\.admin-layout\s*\{[^}]*flex-direction:\s*row;/);
-    expect(wide).toMatch(/\.admin-nav\s*\{[^}]*flex:\s*0 0 240px;/);
+  test('spec 022 CA-3/CA-4: side bar from 1024 px; tab bar and "Más" only below it', () => {
+    expect(css).toMatch(/\.admin-side\s*\{\s*display:\s*none;/);
+    const wide = mediaBlock('min-width: 1024px');
+    expect(wide).toMatch(/\.admin-shell\s*\{[^}]*grid-template-columns:\s*var\(--side-width\)/);
+    expect(wide).toMatch(/\.admin-side\s*\{[^}]*display:\s*flex;/);
+    expect(wide).toMatch(
+      /\.admin-tabbar,\s*\.admin-more,\s*\.admin-top-logout,\s*\.only-m\s*\{\s*display:\s*none;/,
+    );
+  });
+
+  test('spec 022 CA-1: no loose colors, fonts or radii — only the design system variables', () => {
+    expect(allCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(allCss).not.toMatch(/font-family:\s*(?!var\()/);
+    expect(allCss).not.toMatch(/border-radius:\s*\d/);
+  });
+
+  test('spec 022 CA-5: controls 44 px or more; fields and buttons use the 48 px control height', () => {
+    expect(css).toMatch(/\.btn\s*\{[^}]*min-height:\s*var\(--control-height\)/);
+    expect(css).toMatch(
+      /\.panel-field input,\s*\.panel-field select,\s*\.panel-input\s*\{[^}]*height:\s*var\(--control-height\)/,
+    );
+    expect(css).toMatch(/\.icon-btn\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/);
+    expect(css).toMatch(/\.admin-tab\s*\{[^}]*min-height:\s*60px;/);
   });
 
   test('CA-5: focus outline on links and buttons of the panel', () => {

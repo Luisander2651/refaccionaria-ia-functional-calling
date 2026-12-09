@@ -1,0 +1,70 @@
+/* Bitácora (spec 004): three columns per row — when and who; kind, part and change; origin. */
+.bitacora-when {
+  flex: 1 1 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bitacora-date {
+  font-size: 14px;
+  font-weight: 800;
+}
+.bitacora-admin {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.bitacora-what {
+  flex: 999 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bitacora-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bitacora-part {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.bitacora-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.bitacora-value {
+  display: flex;
+  gap: 4px;
+}
+.bitacora-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bitacora-values strong {
+  color: var(--color-text);
+}
+.bitacora-origin {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.bitacora-origin-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.bitacora-more {
+  align-self: flex-start;
+}

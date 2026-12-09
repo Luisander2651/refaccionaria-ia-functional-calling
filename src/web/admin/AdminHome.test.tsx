@@ -1,9 +1,9 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AdminShell } from './AdminHome';
+import { AdminShell, initialOf } from './AdminHome';
 
-// Spec 021 (decision 025): the top bar has the store name only; the email and
-// "Cerrar sesión" live at the end of the side navigation.
+// Spec 022 (design system v1 §7.9; decisions 034, 036): black top bar; side bar with the session
+// on top from 1024 px; below, a bottom tab bar whose "Más" holds the session.
 
 function part(html: string, open: string, close: string): string {
   const start = html.indexOf(open);
@@ -14,109 +14,75 @@ function part(html: string, open: string, close: string): string {
 }
 
 describe('AdminShell', () => {
-  const html = renderToStaticMarkup(<AdminShell email="admin@example.com" />);
+  const html = renderToStaticMarkup(<AdminShell email="admin@example.com" current="marcas" />);
 
-  test('CA-2: the top bar has the store name and no session controls', () => {
+  test('CA-3: top bar with the logo and "Gutiérrez"; its only control is the phone logout icon', () => {
     const header = part(html, '<header', '</header>');
-    // Decision 033: the design's logo with the login's brand tag.
-    expect(header).toContain('Refaccionaria Gutiérrez');
-    expect(header).toContain('Panel de administración');
     expect(header).toContain('class="panel-logo"');
+    expect(header).toContain('Gutiérrez');
+    expect(header).toContain('Panel');
     expect(header).not.toContain('admin@example.com');
-    expect(header).not.toContain('Cerrar sesión');
-    expect(header).not.toContain('<button');
+    expect(header.match(/<button/g)).toHaveLength(1);
+    expect(header).toContain('aria-label="Cerrar sesión"');
+    expect(header).toContain('admin-top-logout');
   });
 
-  test('CA-3: side navigation with the public catalog link, then the session block', () => {
-    const nav = part(html, '<nav', '</nav>');
-    expect(nav).toContain('aria-label="Panel"');
-    expect(nav).toContain('href="/"');
-    const marcas = nav.indexOf('href="/admin/marcas"');
-    expect(marcas).toBeGreaterThan(-1);
-    // Spec 008: Refacciones is the first link, then Marcas.
-    const refacciones = nav.indexOf('href="/admin/refacciones"');
-    expect(refacciones).toBeGreaterThan(-1);
-    expect(refacciones).toBeLessThan(marcas);
-    // Spec 007: Marcas comes before Bitácora.
-    expect(marcas).toBeLessThan(nav.indexOf('href="/admin/bitacora"'));
-    const bitacora = nav.indexOf('href="/admin/bitacora"');
-    const link = nav.indexOf('Ver catálogo público');
-    const email = nav.indexOf('admin@example.com');
-    const logout = nav.indexOf('Cerrar sesión');
-    expect(bitacora).toBeGreaterThan(-1);
-    expect(link).toBeGreaterThan(bitacora);
-    expect(email).toBeGreaterThan(link);
-    expect(logout).toBeGreaterThan(email);
-    // The navigation comes before the content (above it on narrow screens).
-    expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('<main'));
+  test('CA-3: side bar — avatar and email first, sections, public link, "Cerrar sesión" last', () => {
+    const side = part(html, '<nav aria-label="Panel"', '</nav>');
+    const order = [
+      'class="admin-avatar">A<',
+      'admin@example.com',
+      'href="/admin/refacciones"',
+      'href="/admin/marcas"',
+      'href="/admin/bitacora"',
+      'Ver catálogo público',
+      'Cerrar sesión',
+    ].map((t) => side.indexOf(t));
+    for (const i of order) expect(i).toBeGreaterThan(-1);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html.indexOf('<nav aria-label="Panel"')).toBeLessThan(html.indexOf('<main'));
   });
 
-  test('spec 007: Marcas is marked as the current page on its screen', () => {
-    const out = renderToStaticMarkup(<AdminShell email="a@x.com" current="marcas" />);
-    expect(part(out, '<a href="/admin/marcas"', '</a>')).toContain('aria-current="page"');
-    expect(part(out, '<a href="/admin/bitacora"', '</a>')).not.toContain('aria-current');
+  test('CA-3/CA-4: only the current section has aria-current, in the side bar and the tab bar', () => {
+    expect(html.match(/aria-current="page"/g)).toHaveLength(2);
+    expect(part(html, '<a href="/admin/marcas"', '</a>')).toContain('aria-current="page"');
+    const tabs = part(html, '<nav aria-label="Secciones"', '</nav>');
+    expect(part(tabs, '<a href="/admin/marcas"', '</a>')).toContain('aria-current="page"');
+    expect(part(tabs, '<a href="/admin/bitacora"', '</a>')).not.toContain('aria-current');
   });
 
-  test('spec 008: Refacciones is marked as the current page on its screens', () => {
-    const out = renderToStaticMarkup(<AdminShell email="a@x.com" current="refacciones" />);
-    expect(part(out, '<a href="/admin/refacciones"', '</a>')).toContain('aria-current="page"');
-    expect(part(out, '<a href="/admin/marcas"', '</a>')).not.toContain('aria-current');
+  test('CA-4: tab bar with Refacciones, Marcas, Bitácora and a closed "Más"', () => {
+    const tabs = part(html, '<nav aria-label="Secciones"', '</nav>');
+    for (const t of ['Refacciones', 'Marcas', 'Bitácora', 'Más']) expect(tabs).toContain(t);
+    expect(tabs).toContain('aria-expanded="false"');
+    expect(tabs).toContain('aria-controls="admin-more"');
+    expect(html).not.toContain('id="admin-more"');
   });
 
-  test('spec 004: only the current page link has aria-current, and children replace the home text', () => {
-    expect(html).not.toContain('aria-current');
+  test('CA-4: "Más" open shows the email, the public link and "Cerrar sesión"', () => {
+    const out = renderToStaticMarkup(<AdminShell email="admin@example.com" initialMoreOpen />);
+    const more = part(out, '<div id="admin-more"', '</div>');
+    expect(more).toContain('admin@example.com');
+    expect(more).toContain('href="/"');
+    expect(more).toContain('Cerrar sesión');
+    expect(out).toContain('aria-expanded="true"');
+  });
+
+  test('children replace the home text; no inline styles; the email is text', () => {
     const out = renderToStaticMarkup(
-      <AdminShell email="a@x.com" current="bitacora">
+      <AdminShell email="<b>x</b>@x.com">
         <h1>Otra</h1>
       </AdminShell>,
     );
-    expect(out).toContain('aria-current="page"');
-    expect(part(out, '<a href="/admin/bitacora"', '</a>')).toContain('aria-current="page"');
-    expect(out).toContain('<h1>Otra</h1>');
-    expect(part(out, '<main', '</main>')).not.toContain('Panel de administración');
+    expect(part(out, '<main', '</main>')).toContain('<h1>Otra</h1>');
+    expect(out).not.toContain('Las secciones del panel');
+    expect(out).toContain('&lt;b&gt;x&lt;/b&gt;@x.com');
+    expect(out).not.toContain(' style=');
   });
 
-  test('CA-3: the email is rendered as text, escaped', () => {
-    const out = renderToStaticMarkup(<AdminShell email="<script>x</script>@x.com" />);
-    expect(out).toContain('&lt;script&gt;x&lt;/script&gt;@x.com');
-    expect(out).not.toContain('<script>');
-  });
-
-  test('CA-4: "Cerrar sesión" calls the logout handler', () => {
-    const onLogout = mock(() => {});
-    const el = AdminShell({ email: 'a@x.com', onLogout });
-    // Find the button element in the tree and fire its handler.
-    const stack: unknown[] = [el];
-    let fired = false;
-    while (stack.length) {
-      const node = stack.pop() as { type?: unknown; props?: Record<string, unknown> } | null;
-      if (!node || typeof node !== 'object') continue;
-      if (Array.isArray(node)) {
-        stack.push(...node);
-        continue;
-      }
-      const props = node.props ?? {};
-      if (node.type === 'button' && typeof props.onClick === 'function') {
-        (props.onClick as () => void)();
-        fired = true;
-      }
-      if (props.children !== undefined) stack.push(props.children);
-    }
-    expect(fired).toBe(true);
-    expect(onLogout).toHaveBeenCalledTimes(1);
-  });
-
-  test('CA-5: no inline styles', () => {
-    expect(html).not.toContain(' style=');
-  });
-
-  test('fix 002: frame as the design — checkered strip, nav icons, current page in yellow', () => {
-    expect(html).toContain('<div aria-hidden="true" class="admin-cloth"></div>');
-    const nav = part(html, '<nav', '</nav>');
-    for (const href of ['/admin/marcas', '/admin/bitacora', '/']) {
-      expect(part(nav, `<a href="${href}"`, '</a>')).toContain('class="panel-icon"');
-    }
-    expect(part(nav, '<button', '</button>')).toContain('class="btn btn-secondary"');
-    expect(html).not.toContain(' style=');
+  test('the avatar letter comes from the email', () => {
+    expect(initialOf('mario@x.com')).toBe('M');
+    expect(initialOf('  z@x')).toBe('Z');
+    expect(initialOf('')).toBe('?');
   });
 });

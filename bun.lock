@@ -5,6 +5,8 @@
     "": {
       "name": "refacciones-functional-calling",
       "dependencies": {
+        "@fontsource/barlow": "^5.3.1",
+        "@fontsource/barlow-condensed": "^5.3.1",
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.23",
         "react": "^19.3.1",
@@ -14,8 +16,6 @@
       "devDependencies": {
         "@biomejs/biome": "^2.6.9",
         "@cloudflare/workers-types": "^5.20261201.1",
-        "@fontsource/baloo-2": "^5.3.0",
-        "@fontsource/nunito-sans": "^5.3.0",
         "@types/bun": "^1.4.5",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -133,9 +133,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fontsource/baloo-2": ["@fontsource/baloo-2@5.3.0", "", {}, "sha512-CBuxZ27jvMmD5+KaaPkMWv/yjdRNppVAd5/002yAyvyQyLNL3aZCbkx6gbAT/bjxPd1A0VMdDQjfcELI8chccQ=="],
+    "@fontsource/barlow": ["@fontsource/barlow@5.3.1", "", {}, "sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA=="],
 
-    "@fontsource/nunito-sans": ["@fontsource/nunito-sans@5.3.0", "", {}, "sha512-CctNhebQ2YYJUwVMCAkHexQg7yedfz9s8JzaETALyc9QIQuDFRlNTWXux9H5PsNLgptPkrzRDomAdLJt1sDFpQ=="],
+    "@fontsource/barlow-condensed": ["@fontsource/barlow-condensed@5.3.1", "", {}, "sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

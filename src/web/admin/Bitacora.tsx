@@ -9,6 +9,7 @@ import type {
 import type { SessionInfo } from '../../../shared/auth';
 import { fetchAudit } from '../api/audit';
 import { logout, me } from '../api/auth';
+import './bitacora.css';
 import { AdminShell } from './AdminHome';
 import { navigate } from './navigate';
 

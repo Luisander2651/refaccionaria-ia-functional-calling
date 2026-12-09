@@ -6,6 +6,7 @@ import { PART_PAGE_SIZE, type PanelPart, type PartListQuery } from '../../../sha
 import { logout, me } from '../api/auth';
 import { fetchBrands } from '../api/brands';
 import { fetchParts, type PartSaveResult, setPartActive, updatePart } from '../api/parts';
+import './parts.css';
 import { AdminShell } from './AdminHome';
 import { MONTHS } from './Bitacora';
 import { IconCheck, IconEyeOff, IconPencil, IconPlus, IconTag, IconUndo } from './Icons';

@@ -18,6 +18,7 @@ import {
   setPartActive,
   updatePart,
 } from '../api/parts';
+import './parts.css';
 import { AdminShell } from './AdminHome';
 import { Entry } from './Bitacora';
 import { IconBack, IconCheck, IconEyeOff, IconUndo } from './Icons';

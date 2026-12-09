@@ -2,79 +2,87 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import { logout, me } from '../api/auth';
 import './admin.css';
-import { IconClock, IconEye, IconList, IconLogout, IconTag, Logo } from './Icons';
+import { IconClock, IconEye, IconGrid, IconList, IconLogout, IconMore, Logo } from './Icons';
 import { navigate } from './navigate';
 
 export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora';
 
-/** The panel frame. Pages pass their content as children; without any, the home content shows. */
+/** The built sections, in navigation order (decision 036). */
+const SECTIONS: { page: AdminPage; href: string; label: string; Icon: typeof IconList }[] = [
+  { page: 'refacciones', href: '/admin/refacciones', label: 'Refacciones', Icon: IconList },
+  { page: 'marcas', href: '/admin/marcas', label: 'Marcas', Icon: IconGrid },
+  { page: 'bitacora', href: '/admin/bitacora', label: 'Bitácora', Icon: IconClock },
+];
+
+/** The avatar shows the email's first letter: the system stores no admin name (decision 036). */
+export const initialOf = (email: string) => (email.trim()[0] ?? '?').toUpperCase();
+
+/**
+ * The panel frame (design system v1 §7.9, decisions 034 and 036): black top bar; from 1024 px a
+ * side bar with the session on top; below, a bottom tab bar whose "Más" holds the session.
+ * Pages pass their content as children; without any, the home content shows.
+ */
 export function AdminShell({
   email,
   onLogout,
   current = 'home',
   children,
+  initialMoreOpen = false,
 }: {
   email: string;
   onLogout?: () => void;
   current?: AdminPage;
   children?: ReactNode;
+  initialMoreOpen?: boolean;
 }) {
+  const [moreOpen, setMoreOpen] = useState(initialMoreOpen);
+  const here = (page: AdminPage) => (current === page ? ('page' as const) : undefined);
   return (
     <div className="admin-page">
-      {/* Decision 025: the top bar has the store only; the session is in the side navigation.
-          Decision 033: logo of the design with the brand tag of the login. */}
-      <header className="admin-header">
-        <div className="admin-header-inner">
+      <header className="admin-top">
+        <div className="admin-top-inner">
           <a href="/admin" className="admin-brand">
             <Logo />
-            <span className="admin-brand-text">
-              <span className="admin-brand-tag">Refaccionaria Gutiérrez</span>
-              <span className="admin-brand-sub">Panel de administración</span>
-            </span>
+            <span className="admin-brand-name">Gutiérrez</span>
+            <span className="admin-brand-sub">Panel</span>
           </a>
+          <button
+            type="button"
+            className="btn btn-txt btn-sm admin-top-logout"
+            aria-label="Cerrar sesión"
+            onClick={onLogout}
+          >
+            <IconLogout />
+          </button>
         </div>
       </header>
-      <div aria-hidden="true" className="admin-cloth" />
-      <div className="admin-layout">
-        {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
-        <nav aria-label="Panel" className="admin-nav">
-          <a
-            href="/admin/refacciones"
-            className="admin-nav-link"
-            aria-current={current === 'refacciones' ? 'page' : undefined}
-          >
-            <IconList />
-            <span className="admin-nav-label">Refacciones</span>
-          </a>
-          <a
-            href="/admin/marcas"
-            className="admin-nav-link"
-            aria-current={current === 'marcas' ? 'page' : undefined}
-          >
-            <IconTag />
-            <span className="admin-nav-label">Marcas</span>
-          </a>
-          <a
-            href="/admin/bitacora"
-            className="admin-nav-link"
-            aria-current={current === 'bitacora' ? 'page' : undefined}
-          >
-            <IconClock />
-            <span className="admin-nav-label">Bitácora</span>
-          </a>
+      <div className="admin-shell">
+        <nav aria-label="Panel" className="admin-side">
+          <div className="admin-session">
+            <span aria-hidden="true" className="admin-avatar">
+              {initialOf(email)}
+            </span>
+            <span className="admin-user">{email}</span>
+          </div>
+          <hr className="admin-rule" />
+          {SECTIONS.map(({ page, href, label, Icon }) => (
+            <a key={page} href={href} className="admin-nav-link" aria-current={here(page)}>
+              <Icon />
+              {label}
+            </a>
+          ))}
           <a href="/" className="admin-nav-link admin-nav-public">
-            <IconEye size={18} />
+            <IconEye />
             Ver catálogo público
           </a>
-          <div className="admin-session">
-            <span className="admin-user">{email}</span>
-            <button type="button" className="btn btn-secondary" onClick={onLogout}>
-              <IconLogout size={18} />
+          <div className="admin-side-foot">
+            <button type="button" className="admin-nav-link admin-nav-button" onClick={onLogout}>
+              <IconLogout />
               Cerrar sesión
             </button>
           </div>
         </nav>
-        <main className="admin-body">
+        <main className="admin-main">
           {children ?? (
             <>
               <h1>Panel de administración</h1>
@@ -83,6 +91,37 @@ export function AdminShell({
           )}
         </main>
       </div>
+      {moreOpen ? (
+        <div id="admin-more" className="admin-more">
+          <span className="admin-user">{email}</span>
+          <a href="/" className="admin-nav-link admin-nav-public">
+            <IconEye />
+            Ver catálogo público
+          </a>
+          <button type="button" className="admin-nav-link admin-nav-button" onClick={onLogout}>
+            <IconLogout />
+            Cerrar sesión
+          </button>
+        </div>
+      ) : null}
+      <nav aria-label="Secciones" className="admin-tabbar">
+        {SECTIONS.map(({ page, href, label, Icon }) => (
+          <a key={page} href={href} className="admin-tab" aria-current={here(page)}>
+            <Icon size={22} />
+            {label}
+          </a>
+        ))}
+        <button
+          type="button"
+          className="admin-tab"
+          aria-expanded={moreOpen}
+          aria-controls="admin-more"
+          onClick={() => setMoreOpen((o) => !o)}
+        >
+          <IconMore size={22} />
+          Más
+        </button>
+      </nav>
     </div>
   );
 }

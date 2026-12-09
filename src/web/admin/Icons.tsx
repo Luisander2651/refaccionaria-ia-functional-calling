@@ -97,26 +97,45 @@ export const IconTrash = (p: IconProps) => (
   </Stroke>
 );
 
-/** The store logo of the design's header: a stack of tortillas in a red, yellow and green seal. */
-export function Logo() {
+/** The store mark of design v2: a "G" in a yellow seal (design system §6). */
+export function Logo({ size = 34 }: { size?: number }) {
   return (
-    <svg aria-hidden="true" className="panel-logo" width="44" height="44" viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="23" fill="#C8102E" />
-      <circle cx="24" cy="24" r="19.5" fill="#F6D10F" />
-      <circle cx="24" cy="24" r="16" fill="#2E7D32" />
-      <circle cx="24" cy="24" r="13" fill="#FFFFFF" />
-      <g stroke="#8A5A00" strokeWidth="1.2" fill="#D99A2B">
-        <ellipse cx="24" cy="31" rx="9" ry="3" />
-        <ellipse cx="24" cy="28" rx="9" ry="3" />
-        <ellipse cx="24" cy="25" rx="9" ry="3" />
-        <ellipse cx="24" cy="22" rx="9" ry="3" />
-      </g>
-      <g stroke="#D99A2B" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M24 11v3M17 13l1.5 2.4M31 13l-1.5 2.4" />
-      </g>
+    <svg aria-hidden="true" className="panel-logo" width={size} height={size} viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="#F5CF0A" stroke="#F5CF0A" strokeWidth="3" />
+      <circle cx="24" cy="24" r="16.5" fill="none" stroke="#161412" strokeWidth="1.5" />
+      <text
+        x="24"
+        y="32.5"
+        textAnchor="middle"
+        fontFamily="Barlow Condensed, sans-serif"
+        fontWeight="800"
+        fontSize="25"
+        fill="#161412"
+      >
+        G
+      </text>
     </svg>
   );
 }
+
+/** Navigation: Marcas (the design's "Máquinas y sistemas"). */
+export const IconGrid = (p: IconProps) => (
+  <Stroke {...p}>
+    <rect x="4" y="4" width="7" height="7" />
+    <rect x="13" y="4" width="7" height="7" />
+    <rect x="4" y="13" width="7" height="7" />
+    <rect x="13" y="13" width="7" height="7" />
+  </Stroke>
+);
+
+/** Tab bar: "Más". */
+export const IconMore = (p: IconProps) => (
+  <Stroke {...p}>
+    <circle cx="5" cy="12" r="1.5" />
+    <circle cx="12" cy="12" r="1.5" />
+    <circle cx="19" cy="12" r="1.5" />
+  </Stroke>
+);
 
 /** Breadcrumb "← Refacciones" of the part form. */
 export const IconBack = (p: IconProps) => (

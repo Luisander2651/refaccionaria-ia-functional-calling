@@ -10,6 +10,7 @@ import {
   renameBrand,
   type SaveResult,
 } from '../api/brands';
+import './marcas.css';
 import { AdminShell } from './AdminHome';
 import './admin.css';
 import { IconCheck, IconPencil, IconPlus, IconTrash } from './Icons';
