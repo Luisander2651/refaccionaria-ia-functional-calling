@@ -22,7 +22,7 @@ export const MSG_INVALID = 'Escribe un nombre de 1 a 60 caracteres.';
 export const MSG_ERROR = 'No se pudo guardar. Intenta de nuevo.';
 export const MSG_LOAD_ERROR = 'No se pudieron cargar las marcas. Intenta de nuevo.';
 
-export const partsLabel = (n: number) => (n === 1 ? '1 refacción' : `${n} refacciones`);
+export const partsLabel = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`);
 export const duplicateMessage = (name: string) => `Ya existe la marca «${name}».`;
 export const inUseMessage = (n: number) => `No se puede eliminar: tiene ${partsLabel(n)}.`;
 
