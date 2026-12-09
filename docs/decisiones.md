@@ -544,3 +544,13 @@ Decided by: Mario Gutierrez, approving spec 010.
 - **Discarded alternatives:** server-rendered HTML with a real 404 status (the site is a single-page app; not needed now).
 - **What changes:** `diseno/LEEME.md` (departures); spec 010.
 - **For non-programmers:** each part has its own page with its brand, name and price, which can be shared as a link.
+
+## 040 — Public catalog read from a cache in the Worker's memory, reloaded on change (2026-12-09)
+
+Decided by: Mario Gutierrez (his proposal), approving spec 024.
+
+- **What was decided:** the public search, brand list and product page read the active parts from a copy in each Worker instance's memory. Every request checks a version (the latest `updated_at` of parts and of brands, read through two new indexes) and reloads the whole catalog only when it changed, or when the copy is 60 s old (safety net against clocks that disagree). The panel keeps reading D1 directly.
+- **Why:** each public search read the whole `parts` table (S-17); the catalog is small (500–1,000 parts, Mario 2026-12-09), so it fits in memory and searches in well under a millisecond; reloading only on change keeps D1 reads near zero while prices stay current on the next request.
+- **Discarded alternatives:** a fixed 60 s expiry alone (a price change could show late); a copy in the visitor's browser (each visit would still read the whole table); Cloudflare's cache (doesn't work on `workers.dev`); KV (daily write limits).
+- **What changes:** `services/catalog.ts`, `db/catalog.ts`, schema and one migration (indexes only); `arquitectura.md` (Services row); `seguridad.md` (S-17 leaves Pending).
+- **For non-programmers:** the public catalog answers from memory and only asks the database for everything again when something changed in the panel.

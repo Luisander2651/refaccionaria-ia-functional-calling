@@ -1,10 +1,10 @@
 # Spec 024 — Public catalog cached in the Worker's memory, reloaded on change
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M (one module: public catalog read path; one migration that only adds indexes)
 - **Branch:** `spec/024-catalog-cache`
 - **Depends on:** specs 009, 010, 023
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 040)
 
 ## Goal
 
@@ -57,3 +57,17 @@ The public search, brand list and product page read the active parts from a copy
 ## Implementation notes
 
 —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/024-catalog-cache -->
+Rama `spec/024-catalog-cache` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 2 | 3,340 | 655,324 | 3,425 | 1 | $0.22 |
+| **Total** | claude-opus-5-5 | 2 | 3,340 | 655,324 | 3,425 |  | $0.22 |
+
+**Costo estimado total:** $0.22 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/024-catalog-cache","carril":null,"version":"0.3.0","desde":"2026-12-09T20:49:57.179Z","respuestas":2,"entrada":4,"escrituraCache":3336,"lecturaCache":655324,"salida":3425,"minutos":1,"costo":0.2162608,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":3336,"lecturaCache":655324,"salida":3425}}} -->
+<!-- /odd-consumo:rama:spec/024-catalog-cache -->
