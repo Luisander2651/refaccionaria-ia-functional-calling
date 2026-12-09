@@ -1,6 +1,6 @@
 # Spec 010 — Product page: name, brand and sell price
 
-- **Status:** In progress
+- **Status:** Done (PR #36, 2026-12-09)
 - **Size:** M
 - **Branch:** `spec/010-product-page`
 - **Depends on:** specs 009 (public catalog), 023 (catalog limit)
@@ -70,9 +70,9 @@ Rama `spec/010-product-page` en este equipo (plugin odd 0.3.0). Lo actualizan so
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 6 | 7,096 | 1,708,022 | 6,819 | 1 | $0.51 |
-| **Total** | claude-opus-5-5 | 6 | 7,096 | 1,708,022 | 6,819 |  | $0.51 |
+| Sesión principal | claude-opus-5-5 | 29 | 41,335 | 8,779,030 | 31,474 | 12 | $2.59 |
+| **Total** | claude-opus-5-5 | 29 | 41,335 | 8,779,030 | 31,474 |  | $2.59 |
 
-**Costo estimado total:** $0.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/010-product-page","carril":null,"version":"0.3.0","desde":"2026-12-09T20:28:41.462Z","respuestas":6,"entrada":12,"escrituraCache":7084,"lecturaCache":1708022,"salida":6819,"minutos":1,"costo":0.5134524,"porModelo":{"claude-opus-5-5":{"respuestas":6,"entrada":12,"escrituraCache":7084,"lecturaCache":1708022,"salida":6819}}} -->
+**Costo estimado total:** $2.59 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/010-product-page","carril":null,"version":"0.3.0","desde":"2026-12-09T20:28:41.462Z","respuestas":29,"entrada":60,"escrituraCache":41275,"lecturaCache":8779030,"salida":31474,"minutos":12,"costo":2.591901,"porModelo":{"claude-opus-5-5":{"respuestas":29,"entrada":60,"escrituraCache":41275,"lecturaCache":8779030,"salida":31474}}} -->
 <!-- /odd-consumo:rama:spec/010-product-page -->
