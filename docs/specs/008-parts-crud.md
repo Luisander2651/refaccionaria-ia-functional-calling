@@ -1,6 +1,6 @@
 # Spec 008 — Parts in the panel: list, create, edit, prices, deactivate, audited
 
-- **Status:** In progress
+- **Status:** Done (PR #28, merged 2026-12-08)
 - **Size:** L (catalog prices and the audit log are high-risk domains)
 - **Branch:** `spec/008-parts-crud`
 - **Depends on:** specs 004 (audit log), 006 (parts and price rules), 007 (brands), 021 (panel frame)
@@ -170,11 +170,11 @@ Rama `spec/008-parts-crud` en este equipo (plugin odd 0.2.0). Lo actualizan solo
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 73 | 206,489 | 23,568,562 | 78,890 | 37 | $7.32 |
+| Sesión principal | claude-opus-5-5 | 109 | 243,468 | 32,993,551 | 91,429 | 44 | $9.64 |
 | odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 | 6 | $0.99 |
-| **Total** | claude-opus-5-5 | 73 | 206,489 | 23,568,562 | 78,890 |  | $7.32 |
+| **Total** | claude-opus-5-5 | 109 | 243,468 | 32,993,551 | 91,429 |  | $9.64 |
 | **Total** | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 |  | $0.99 |
 
-**Costo estimado total:** $8.32 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":105,"entrada":216,"escrituraCache":313051,"lecturaCache":26077104,"salida":126333,"minutos":37,"costo":8.316002600000001,"porModelo":{"claude-opus-5-5":{"respuestas":73,"entrada":152,"escrituraCache":206337,"lecturaCache":23568562,"salida":78890},"claude-sonnet-5-5":{"respuestas":32,"entrada":64,"escrituraCache":106714,"lecturaCache":2508542,"salida":47443}}} -->
+**Costo estimado total:** $10.64 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":141,"entrada":292,"escrituraCache":349954,"lecturaCache":35502093,"salida":138872,"minutos":44,"costo":10.6365994,"porModelo":{"claude-opus-5-5":{"respuestas":109,"entrada":228,"escrituraCache":243240,"lecturaCache":32993551,"salida":91429},"claude-sonnet-5-5":{"respuestas":32,"entrada":64,"escrituraCache":106714,"lecturaCache":2508542,"salida":47443}}} -->
 <!-- /odd-consumo:rama:spec/008-parts-crud -->
