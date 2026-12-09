@@ -18,7 +18,10 @@ describe('AdminShell', () => {
 
   test('CA-2: the top bar has the store name and no session controls', () => {
     const header = part(html, '<header', '</header>');
-    expect(header).toContain('Refacciones Tortilleras');
+    // Decision 033: the design's logo with the login's brand tag.
+    expect(header).toContain('Refaccionaria Gutiérrez');
+    expect(header).toContain('Panel de administración');
+    expect(header).toContain('class="panel-logo"');
     expect(header).not.toContain('admin@example.com');
     expect(header).not.toContain('Cerrar sesión');
     expect(header).not.toContain('<button');
@@ -60,7 +63,7 @@ describe('AdminShell', () => {
     expect(out).toContain('aria-current="page"');
     expect(part(out, '<a href="/admin/bitacora"', '</a>')).toContain('aria-current="page"');
     expect(out).toContain('<h1>Otra</h1>');
-    expect(out).not.toContain('Panel de administración');
+    expect(part(out, '<main', '</main>')).not.toContain('Panel de administración');
   });
 
   test('CA-3: the email is rendered as text, escaped', () => {
@@ -94,6 +97,16 @@ describe('AdminShell', () => {
   });
 
   test('CA-5: no inline styles', () => {
+    expect(html).not.toContain(' style=');
+  });
+
+  test('fix 002: frame as the design — checkered strip, nav icons, current page in yellow', () => {
+    expect(html).toContain('<div aria-hidden="true" class="admin-cloth"></div>');
+    const nav = part(html, '<nav', '</nav>');
+    for (const href of ['/admin/marcas', '/admin/bitacora', '/']) {
+      expect(part(nav, `<a href="${href}"`, '</a>')).toContain('class="panel-icon"');
+    }
+    expect(part(nav, '<button', '</button>')).toContain('class="btn btn-secondary"');
     expect(html).not.toContain(' style=');
   });
 });
