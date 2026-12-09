@@ -146,13 +146,25 @@ None from `preguntas-abiertas.md`. Three asked at approval, all answered by Mari
 
 ## Implementation notes
 
-—
+- **As planned:** T1–T3 by the main session (contracts, `search_key` migration with backfill, `db/catalog.ts`, service, routes); T4 (screen) by `odd:implementador` in a worktree, in parallel. The error code is the existing `invalid_request` instead of a new `invalid_query`. Data access writes `search_key` with every name (insert and any update that sets `name`), so spec 008's service didn't change.
+- **The agent added** `src/web/catalog/catalogState.ts`: the screen's rules (debounce, stale answers, paging, URL) as plain code, because the repo has no DOM test library; tests drive it with a fake clock and check the view as markup. So typing and clicking in a real DOM are only checked by hand (CA-11).
+- **Corrected in review:**
+  - The back button changed the URL but not the results (no `popstate`): added, with a test.
+  - Field `maxLength` 100 (a longer search ended in the generic error).
+  - Title and price sizes on the system's tokens (`--text-h3`, `--text-price`; the board said 24/26 px).
+  - Chrome's own clear "×" of `type="search"` hidden: it repeated "Borrar".
+  - **The screen lived in `src/web/public/`, which is Vite's static folder** (root `src/web`): the build copied its sources and tests to `dist/` as-is (they would have been served). Moved to `src/web/catalog/`; `src/web/no-public-dir.test.ts` keeps that folder from coming back.
+- **Security review:** one medium, new S-17 (each search scans `parts`; the free D1 daily reads could run out). Mitigated here by Mario's choice: one scan per search (`count(*) over ()`), and kept in Pending for a later spec (FTS5 or a lower limit). Added the S-06 test `' OR 1=1 --`.
+- **Architecture:** respects A-1 to A-7 (route → service → `db/catalog.ts`; answers through `PublicPart`); `arquitectura.md` and `guia-tecnica.md` mention the catalog service and routes.
+- **Design:** follows design system v1 (§7.10 public frame, §7.2 `inp-y`, §7.3, §7.7, §10, §11). Reuses `btn`, `panel-alert`, `sr-only` and `Logo` from the admin CSS; `pub-*` classes on tokens. Spacing literals follow the §4 scale (no spacing tokens in the system). The 3 px bar border, the 56 px search field and the checkered strip's stripes are as in the design (no token yet). Departures in decision 037.
+- **CA-11 by hand** in `bun run dev` with 29 local sample parts, at 1440 px: search without accents ("PINON dientes" → "Piñón de 28 dientes"), brand chip, back button, "Borrar", "Ver más" (24 → 29, button gone), one `h1`, focus ring, targets ≥ 44 px, no console or CSP errors.
+- **Untested:** 390 px in a real browser (Chrome kept the window at 1920 px, as in specs 008 and 022): Mario checks it in DevTools. Production has no parts yet, so the migration's backfill only ran locally and in tests.
 
 ### Consumption
 
-- **Parallel tasks:** —
-- **Main-session corrections to delegated work:** —
-- **Rework rounds:** —
+- **Parallel tasks:** T4 (agent, ~4.5 min) while the main session did T2–T3.
+- **Main-session corrections to delegated work:** 5 (popstate, maxLength, type tokens, native clear button, folder out of Vite's `public`).
+- **Rework rounds:** 0 (fixed in the main session).
 
 ### Consumo
 

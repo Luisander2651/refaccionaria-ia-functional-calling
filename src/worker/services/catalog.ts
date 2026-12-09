@@ -14,14 +14,17 @@ import type { Env } from '../env';
 
 export async function searchCatalog(env: Env, query: CatalogQuery): Promise<CatalogPartList> {
   const filter = { words: searchWords(query.q ?? ''), brandId: query.brandId };
-  const total = await countCatalogRows(env.DB, filter);
-  const pages = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
   const page = query.page ?? 1;
-  // A page past the last answers an empty list with the real totals (R-4); no query needed.
-  const rows =
-    page > pages
-      ? []
-      : await listCatalogRows(env.DB, filter, CATALOG_PAGE_SIZE, (page - 1) * CATALOG_PAGE_SIZE);
+  const rows = await listCatalogRows(
+    env.DB,
+    filter,
+    CATALOG_PAGE_SIZE,
+    (page - 1) * CATALOG_PAGE_SIZE,
+  );
+  // Each row carries the total (one scan). An empty page 1 means no match; an empty later page
+  // is past the last, which answers the real totals (R-4) with a count.
+  const total = rows[0]?.total ?? (page > 1 ? await countCatalogRows(env.DB, filter) : 0);
+  const pages = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
   return CatalogPartList.parse({
     parts: rows.map((r) => ({
       id: r.id,

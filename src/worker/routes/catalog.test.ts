@@ -123,6 +123,10 @@ describe('CA-5: wildcards are literal; queries out of contract are 400', () => {
     expect(await parts('?q=%5C')).toMatchObject({ total: 0 });
   });
 
+  test("S-06: ' OR 1=1 -- is searched as text", async () => {
+    expect(await parts(`?q=${encodeURIComponent("' OR 1=1 --")}`)).toMatchObject({ total: 0 });
+  });
+
   test.each([
     [`?q=${'x'.repeat(101)}`],
     ['?q=a%20b%20c%20d%20e%20f%20g%20h%20i'],

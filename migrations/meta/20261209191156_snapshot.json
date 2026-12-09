@@ -60,9 +60,7 @@
       "indexes": {
         "admins_email_unique": {
           "name": "admins_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -162,17 +160,12 @@
       "indexes": {
         "audit_log_at": {
           "name": "audit_log_at",
-          "columns": [
-            "at"
-          ],
+          "columns": ["at"],
           "isUnique": false
         },
         "audit_log_kind_at": {
           "name": "audit_log_kind_at",
-          "columns": [
-            "kind",
-            "at"
-          ],
+          "columns": ["kind", "at"],
           "isUnique": false
         }
       },
@@ -181,12 +174,8 @@
           "name": "audit_log_admin_id_admins_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "admins",
-          "columnsFrom": [
-            "admin_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["admin_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -237,9 +226,7 @@
       "indexes": {
         "brands_name_key_unique": {
           "name": "brands_name_key_unique",
-          "columns": [
-            "name_key"
-          ],
+          "columns": ["name_key"],
           "isUnique": true
         }
       },
@@ -290,11 +277,7 @@
       "indexes": {
         "login_attempts_pair": {
           "name": "login_attempts_pair",
-          "columns": [
-            "email",
-            "ip",
-            "attempted_at"
-          ],
+          "columns": ["email", "ip", "attempted_at"],
           "isUnique": false
         }
       },
@@ -382,9 +365,7 @@
       "indexes": {
         "parts_brand": {
           "name": "parts_brand",
-          "columns": [
-            "brand_id"
-          ],
+          "columns": ["brand_id"],
           "isUnique": false
         }
       },
@@ -393,12 +374,8 @@
           "name": "parts_brand_id_brands_id_fk",
           "tableFrom": "parts",
           "tableTo": "brands",
-          "columnsFrom": [
-            "brand_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["brand_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -469,9 +446,7 @@
       "indexes": {
         "sessions_admin": {
           "name": "sessions_admin",
-          "columns": [
-            "admin_id"
-          ],
+          "columns": ["admin_id"],
           "isUnique": false
         }
       },
@@ -480,12 +455,8 @@
           "name": "sessions_admin_id_admins_id_fk",
           "tableFrom": "sessions",
           "tableTo": "admins",
-          "columnsFrom": [
-            "admin_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["admin_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
