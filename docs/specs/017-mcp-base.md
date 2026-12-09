@@ -1,0 +1,140 @@
+# Spec 017 — MCP base: `/mcp` endpoint with OAuth through the admin login
+
+- **Status:** Draft
+- **Size:** L (new functionality in two high-risk domains: MCP OAuth and the MCP endpoint)
+- **Branch:** `spec/017-mcp-base`
+- **Depends on:** specs 002 (admin login), 003 (rate limits)
+- **Approved by:** —
+
+## Goal
+
+The admin adds `https://<domain>/mcp` to Claude Desktop as a custom connector, logs in with their panel email and password on our page, approves the connection, and Claude Desktop is connected (with no tools yet: they come in specs 018 and 019). Without a valid token bound to an admin, `/mcp` answers 401.
+
+## References
+
+- `funcionamiento.md` §6.1, §2 (401 rule).
+- Decisions 017 (MCP server instead of an agent), 020 (OAuth with the admin login), 022 (sessions), 026 and 041 (rate limits, best effort).
+- `arquitectura.md`: component "OAuth provider", flow 4.2 "Connecting Claude Desktop", rules A-3 and A-7, integration "Claude Desktop".
+- `seguridad.md`: S-01, S-11, S-15 (OAuth tokens), S-04 (Origin), S-10.
+- Design: no board for the authorize page; it reuses the login card (design system v1 §7.11) and adds one consent card (§7.3, §7.1). Departure recorded at approval.
+
+## What was checked for P-14 (b) (2026-12-09)
+
+- **MCP:** Cloudflare's `createMcpHandler` (package `agents`) serves a **stateless** MCP server from a plain Worker: a fresh server per request, **no Durable Object** ([handler API](https://developers.cloudflare.com/agents/model-context-protocol/apis/handler-api/)).
+- **OAuth:** `@cloudflare/workers-oauth-provider` implements the authorization server (metadata, dynamic client registration, `/token`, PKCE) and validates bearer tokens before `/mcp` runs; it **needs a KV namespace** (`OAUTH_KV`) for grants and hashed tokens ([remote MCP server guide](https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/)).
+- **KV free plan:** 100,000 reads and **1,000 writes per day** ([KV limits](https://developers.cloudflare.com/kv/platform/limits/)). One connection writes a grant and its tokens; with 1 h access tokens, a full day of use refreshes ~24 times: far under the limit.
+- **Claude side:** custom connectors with remote MCP and OAuth are available in Claude Desktop on paid plans (Anthropic's support article also lists Free with one connector; to confirm by Mario — P-14 (a)). Claude connects **from Anthropic's cloud**, not from the admin's PC, and can register itself automatically (dynamic client registration) ([custom connectors](https://support.claude.com/en/articles/11175166-custom-connectors)).
+
+## Architecture
+
+- **New component:** OAuth provider (`src/worker/oauth/`), already in `arquitectura.md` §2; the library is now named there. New KV namespace `OAUTH_KV` (binding in `wrangler.jsonc`; production namespace created by Mario in the one-time setup, `deploy.md`).
+- **Worker entry:** `src/worker/index.ts` becomes the `OAuthProvider` export: API routes `/mcp` → MCP handler (`src/worker/mcp/`), everything else → the existing Hono app. `run_worker_first` adds `/mcp`, `/token`, `/register`, `/.well-known/*` and `/oauth/*`.
+- **A-7:** the provider validates the token before the MCP handler runs; the admin id comes from the token's props, and the handler checks that the admin still exists. A-3: no tool is registered in this spec; nothing under `src/worker/mcp/` imports `db/` (static test).
+- **Flow 4.2** is updated with the real endpoints (sequence diagram).
+- Requests to `/mcp` come from Anthropic's cloud, not the admin's browser: no cookies, no Origin check, CORS not needed.
+
+## Scope
+
+- Dependencies: `@cloudflare/workers-oauth-provider`, `agents` (for `createMcpHandler`) and `@modelcontextprotocol/sdk` as it requires; minimum versions in `seguridad.md` S-14.
+- OAuth endpoints from the provider: `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/register`, `/token`. Authorization at `/oauth/authorize` (our page).
+- **Authorize page** `/oauth/authorize` (React, public frame of the login): if there is no admin session, the login card (spec 002 rules: lockout, limits, same texts) with the title "Conectar Claude Desktop"; once logged in, a consent card: "**Claude Desktop** quiere conectarse a tu panel." + what it can do ("Buscar refacciones y proponer cambios; nada se aplica sin que lo apruebes en el panel.") + the client's name as text + buttons "Permitir" (`btn-pri`) and "Cancelar" (`btn-sec`).
+  - "Permitir" calls `POST /api/oauth/approve` (session + Origin, like every panel route); the server checks the pending request, completes the authorization bound to the session's admin and answers the redirect URL; the page navigates there with script (a form redirect to another origin would be blocked by `form-action 'self'`).
+  - "Cancelar" goes back to Claude with `error=access_denied`.
+- `/mcp`: Streamable HTTP, stateless; with a valid token answers `initialize` and `tools/list` (empty list); 401 with `WWW-Authenticate` pointing to the protected-resource metadata otherwise.
+- Token lifetimes (P-16): access token 1 h; refresh token 30 days, rotated on every use.
+- `/mcp` rate limit: 60 requests per minute per token (decision 026; best effort, decision 041) on a new binding `RATE_LIMIT_MCP`.
+- `docs/mcp-instalacion.md`: how to add the connector in Claude Desktop, what the admin sees, how to disconnect, and S-07's advice (review tool calls; don't mix this connector with untrusted web content or other write connectors in one conversation).
+- Clean-up: remove `ANTHROPIC_API_KEY` from `.dev.vars.example` and its checks from `scripts/check-bundle.test.ts` (decision 017).
+
+## Out of scope
+
+- Tools: read tools in spec 018, proposal tools in 019.
+- **"Conexiones MCP" screen** (list and revoke grants) and revoking all grants when an admin's password is reset: **proposed as its own spec, 025**, right after this one and before 018 (no tool can read the catalog until then). Until 025, a connection is revoked by deleting its grant with `wrangler kv` (written in `mcp-instalacion.md`).
+- Audit log entries for connections (the audit log is for catalog changes).
+
+## Data
+
+- No D1 migration. Grants and hashed tokens live in KV `OAUTH_KV`, written only by the provider library.
+
+## API
+
+| Method | Route | Permission | Receives | Returns | Errors |
+| ------ | ----- | ---------- | -------- | ------- | ------ |
+| GET | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` | Public | — | Metadata (provider) | — |
+| POST | `/register` | Public (dynamic client registration) | Client metadata | Client id | 400 |
+| POST | `/token` | Client + PKCE | Code or refresh token | Tokens | 400 / 401 |
+| GET | `/api/oauth/request` | Admin session | `?` the pending OAuth request (from `/oauth/authorize`) | Client name and scopes, as text | 400 invalid request, 401 |
+| POST | `/api/oauth/approve` | Admin session + Origin | The pending request | `{ redirectTo }` | 400, 401, 403 |
+| POST | `/mcp` | Bearer token | MCP JSON-RPC | MCP result | 401, 429 |
+
+Contracts for `/api/oauth/*` in `shared/oauth.ts`.
+
+## Screens
+
+- **Conectar Claude Desktop** (`/oauth/authorize`): login card reused (§7.11) with that title; then the consent card described in Scope. Errors: an invalid or expired request shows "**Esta solicitud de conexión ya no es válida.** Vuelve a conectar desde Claude Desktop." (`role="alert"`).
+- Design change (decision at approval): a new screen not in the boards, built from existing components.
+
+## Rules the server validates
+
+- R-1: `/mcp` requires a token issued by our provider, unexpired, unrevoked, whose admin still exists → else 401.
+- R-2: `/api/oauth/approve` requires an admin session and the same Origin; the admin id bound to the grant is the session's, never a field of the request.
+- R-3: the redirect URI must be one the client registered (provider); PKCE required.
+- R-4: tokens are stored hashed (provider) and never logged; error answers carry no token or internal detail (S-11).
+- R-5: `/mcp` over 60/min per token → 429 (best effort).
+
+## Security
+
+| Threat | What is required here | Criterion |
+| ------ | --------------------- | --------- |
+| S-01 | `/mcp` 401 without a valid token; `/api/oauth/*` 401 without session | CA-2, CA-5 |
+| S-15 | Short-lived hashed tokens bound to the admin, refresh rotation, PKCE, registered redirect URIs only, admin still exists | CA-3, CA-4, CA-6 |
+| S-04 | `/api/oauth/approve` requires the same Origin | CA-5 |
+| S-11 | No tokens or internals in logs or errors | CA-7 |
+| S-07 / A-3 | No tool registered; nothing in `src/worker/mcp/` imports `db/` | CA-8 |
+| S-10 | `/mcp` rate limit per token | CA-9 |
+| S-14 | New dependencies at minimum versions without known advisories | CA-10 |
+
+## Acceptance criteria
+
+- **CA-1:** Given the Worker, then `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource` describe our `/oauth/authorize`, `/token`, `/register` and the `/mcp` resource.
+- **CA-2:** Given no token, an invalid one, an expired one or one whose admin was deleted, when calling `/mcp`, then 401 with `WWW-Authenticate` naming the resource metadata.
+- **CA-3:** Given a registered client, when the admin logs in at `/oauth/authorize` and presses "Permitir", then the client receives a code, exchanges it with PKCE for an access token (1 h) and a refresh token (30 days), and `/mcp` answers `initialize` and an empty `tools/list` with it.
+- **CA-4:** Given a refresh token, when it is used, then a new pair is issued and the old refresh token no longer works; a code is single use; a redirect URI not registered by the client is refused.
+- **CA-5:** Given no session, `/api/oauth/request` and `/api/oauth/approve` answer 401; with a foreign Origin, `approve` answers 403; the grant's admin is always the session's.
+- **CA-6:** Given "Cancelar", then Claude receives `access_denied` and no grant is created.
+- **CA-7:** Given any OAuth or `/mcp` error, then the answer and the logs contain no token, code or secret.
+- **CA-8:** `tools/list` is empty and a static test fails if anything under `src/worker/mcp/` imports `src/worker/db/` or a catalog-writing service.
+- **CA-9:** Given one token over 60 `/mcp` requests in a minute (fake limiter), then 429; counted per token, not per IP.
+- **CA-10:** `seguridad.md` S-14 lists the new dependencies with minimum versions; `bun audit` shows no new advisory; `ANTHROPIC_API_KEY` is gone from `.dev.vars.example` and the bundle test.
+- **CA-11:** (by hand) In Claude Desktop, adding the connector opens our page, login and "Permitir" connect it, and Claude shows the server connected with no tools; `docs/mcp-instalacion.md` follows exactly those steps.
+
+## Tests
+
+| Criterion | Test |
+| --------- | ---- |
+| CA-1 | `src/worker/oauth/oauth.test.ts` |
+| CA-2 | `src/worker/mcp/mcp.test.ts` |
+| CA-3 | `src/worker/oauth/oauth.test.ts` (full flow against the local env, PKCE by hand) |
+| CA-4 | `src/worker/oauth/oauth.test.ts` |
+| CA-5 | `src/worker/routes/oauth.test.ts` |
+| CA-6 | `src/worker/routes/oauth.test.ts`; `src/web/oauth/Authorize.test.tsx` |
+| CA-7 | `src/worker/oauth/oauth.test.ts` (log spy) |
+| CA-8 | `src/worker/mcp/mcp.test.ts`; `src/worker/architecture.test.ts` |
+| CA-9 | `src/worker/middleware/rateLimit.test.ts` or `src/worker/mcp/mcp.test.ts` |
+| CA-10 | `scripts/check-bundle.test.ts`; `bun audit` |
+| CA-11 | By hand with Claude Desktop against `wrangler dev` exposed by a tunnel, or against production after the release |
+
+## Task plan
+
+Filled when implementation starts.
+
+## Open questions that affect it
+
+- **P-14 (a):** does the admin's Claude plan allow custom connectors? Anthropic's article says paid plans do (Free: one connector). Mario confirms; if not, fall back to the local stdio option of decision 017 with a new decision.
+- **P-14 (b):** answered above (stateless MCP without Durable Objects; OAuth grants in KV; within the free plan). Recorded as a decision at approval.
+- **P-16:** assumption taken: access 1 h, refresh 30 days rotated on use. Mario confirms.
+- **P-07:** CPU per `/mcp` request and per token exchange (hashing in the provider) measured in CA-11.
+
+## Implementation notes
+
+—
