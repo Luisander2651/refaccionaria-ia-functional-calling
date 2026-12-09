@@ -223,3 +223,8 @@
   background-size: 20px 20px;
   border-top: 3px solid var(--color-text);
 }
+
+/* The browser's own clear button would repeat "Borrar". */
+.pub-input::-webkit-search-cancel-button {
+  appearance: none;
+}
