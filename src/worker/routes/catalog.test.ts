@@ -5,6 +5,7 @@ import { brandKey } from '../../../shared/brands';
 import { CatalogBrandList, CatalogPartList } from '../../../shared/catalog';
 import { createApp } from '../app';
 import { insertBrandRow } from '../db/brands';
+import { CATALOG_MAX_AGE_MS, setCatalogClock } from '../services/catalog';
 import type { Env } from '../env';
 import { createLocalEnv, splitStatements } from '../testing/localEnv';
 import { insertTestPart } from '../testing/session';
@@ -57,7 +58,10 @@ beforeAll(async () => {
   await insertTestPart(env, verdugo, 'Banda 100% lona_3m');
   await insertTestPart(env, lenin, 'Termopar oculto', { active: false });
 }, 60_000);
-afterAll(() => dispose());
+afterAll(() => {
+  setCatalogClock();
+  return dispose();
+});
 
 test('CA-1: without filters, only active parts sorted by name, with totals', async () => {
   const l = await parts();
@@ -197,6 +201,8 @@ test('CA-8: the migration backfills the key of parts that already exist', async 
   const backfill = splitStatements(sql).find((s) => s.startsWith('UPDATE'));
   expect(backfill).toBeDefined();
   await env.DB.prepare(backfill as string).run();
+  // Raw SQL doesn't stamp updated_at: the cache (spec 024) sees it at its 60 s safety reload.
+  setCatalogClock(() => Date.now() + CATALOG_MAX_AGE_MS);
   expect(names(await parts('?q=embolo%20pinon%20ultimo'))).toEqual(['ÉMBOLO DE PIÑÓN Último']);
 });
 

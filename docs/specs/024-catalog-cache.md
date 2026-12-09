@@ -34,7 +34,7 @@ The public search, brand list and product page read the active parts from a copy
 - **CA-2:** Given a loaded cache and no change in D1, when 20 searches, brand lists and product pages are served, then D1 runs only the version query for them (no reload).
 - **CA-3:** Given a loaded cache, when a part is created, renamed, repriced, deactivated or reactivated through the part service, or its brand is renamed, then the very next public request shows the change.
 - **CA-4:** Given a loaded cache whose version doesn't change, when 60 s have passed since the load, then the next request reloads.
-- **CA-5:** Given no cache, when several requests arrive at the same time, then they share one reload.
+- **CA-5:** Given no cache, when several requests arrive at the same time, then each loads on its own (a request never waits on I/O started by another request: Cloudflare may cancel it with its request) and the newest copy is kept; an older load never replaces a newer copy. *(Changed with Mario while coding, 2026-12-09; it said "they share one reload".)*
 - **CA-6:** The migration adds `parts_updated_at` and `brands_updated_at`; `EXPLAIN QUERY PLAN` of the version query uses both indexes (no table scan). Backward compatible: only adds indexes.
 
 ## Tests
@@ -56,7 +56,14 @@ The public search, brand list and product page read the active parts from a copy
 
 ## Implementation notes
 
-—
+- **As planned, with one change agreed with Mario while coding:** CA-5 — requests don't share a load in flight (Cloudflare may cancel I/O started by another request); each loads on its own and the copy that started last is kept.
+- `db/catalog.ts`: `readCatalogVersion` (two `max(updated_at)` in one D1 batch) and `loadCatalogRows` (active parts with brand, and brands with active parts). The reload runs its two queries in parallel, **not** as a D1 batch: in a batch Drizzle reads rows as objects and `parts.name` / `brands.name` collide (found by spec 009's tests). The old per-search `LIKE` and count queries are gone; `search_key` stays (the copy filters on it).
+- `services/catalog.ts`: one copy per D1 binding (`WeakMap`), so tests with their own database get their own copy; injectable clock for the 60 s reload.
+- **CA-1:** specs 009 and 010's route tests pass unchanged, except the migration backfill test, which now advances the clock: a raw SQL `UPDATE` doesn't stamp `updated_at`, so the copy sees it at the 60 s reload. Changes through the panel are seen at once; a deploy starts every instance empty.
+- **CPU** (the risk in Notes), measured with 1,000 parts: reload ~1.5 ms (≈220 KB of rows), search in memory ~0.3 ms, under the 10 ms of the free plan. Confirm with `wrangler tail` after the release.
+- **Security** (`/odd:seguridad`): no findings. The copy holds public fields plus `search_key` and the brand id, which never leave (`toPublic`, `PublicPart`); outsiders can't force reloads (only panel writes move the version). S-17 leaves Pending. `bun audit`: only the known esbuild dev advisory.
+- **Architecture:** respects A-1 to A-7; `arquitectura.md` Services row mentions the copy. Doesn't touch screens.
+- **Untested:** production (next release): the indexes' effect on D1's "rows read" metric and the reload CPU in `wrangler tail`.
 
 ### Consumo
 

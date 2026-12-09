@@ -85,7 +85,11 @@ export const brands = sqliteTable(
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },
-  (t) => [uniqueIndex('brands_name_key_unique').on(t.name_key)],
+  (t) => [
+    uniqueIndex('brands_name_key_unique').on(t.name_key),
+    // Spec 024 (decision 040): the public catalog's version reads max(updated_at) from it.
+    index('brands_updated_at').on(t.updated_at),
+  ],
 );
 
 /**
@@ -113,6 +117,8 @@ export const parts = sqliteTable(
   },
   (t) => [
     index('parts_brand').on(t.brand_id),
+    // Spec 024 (decision 040): the public catalog's version reads max(updated_at) from it.
+    index('parts_updated_at').on(t.updated_at),
     check('parts_buy_positive', sql`${t.buy_cents} > 0`),
     check('parts_margin_not_negative', sql`${t.margin_bp} >= 0`),
     check('parts_sell_not_below_buy', sql`${t.sell_cents} >= ${t.buy_cents}`),

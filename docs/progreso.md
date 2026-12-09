@@ -16,6 +16,15 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-09 — Spec 024 public catalog cache in the Worker (branch `spec/024-catalog-cache`)
+
+- **Done:** PR #36 (spec 010) merged, marked Done. Spec 024 approved by Mario (his proposal); decision 040: the public catalog is served from a memory copy per Worker instance, reloaded only when `max(updated_at)` of parts or brands changes, or every 60 s; migration with two `updated_at` indexes. CA-5 changed with Mario while coding (no shared loads between requests). Measured with 1,000 parts: reload ~1.5 ms CPU, search ~0.3 ms.
+- **Tests:** 419 pass. Types and Biome pass. Local migration applied.
+- **Security:** no findings; S-17 leaves Pending.
+
+**Untested:** production rows read and CPU (next release, `wrangler tail`).
+
+**Next:** Mario reviews the PR. Then release 0.3.0 (specs 004–010, 022–024) with `/odd:publicar`, or Phase 4 (spec 017, MCP base).
 ## 2026-12-09 — Spec 010 product page (branch `spec/010-product-page`)
 
 - **Done:** PR #35 (spec 023) merged and marked Done; branch `spec/009-public-search` deleted (its code was the same as `main`; #34 had merged into it after #33 landed). Spec 010 approved by Mario; decision 039 (design change: brand, name and price only). `GET /api/catalog/parts/:id` and the page `/pieza/<id>`; catalog rows are links. Mario proposed caching the catalog in the Worker's memory, reloaded only when parts or brands change (with a 60 s safety reload): next spec, 024.

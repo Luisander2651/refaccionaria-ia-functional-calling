@@ -43,6 +43,13 @@
       "when": 1796843516646,
       "tag": "20261209191156_parts_search_key",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796850132289,
+      "tag": "20261209210212_catalog_version_indexes",
+      "breakpoints": true
     }
   ]
 }
