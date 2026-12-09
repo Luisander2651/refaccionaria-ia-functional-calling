@@ -37,14 +37,15 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 The reference for screens and flows. Imported and updated with `/odd:diseno`.
 
 - **Folder:** `diseno/`
-- **Main file:** `diseno/prototipo/Main.dc.html` (all boards in `diseno/prototipo/canvas.json`; screen list in `diseno/LEEME.md`)
-- **Readable logic:** — (static markup; the small scripts only fill sample lists)
-- **Original source:** Claude Design prototype — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
-- **Copy from:** 2026-11-29; "Inicio de sesión" updated 2026-12-04
+- **Main file:** `diseno/prototipo/V2-Refacciones.dc.html` (boards `V2-*.dc.html`, desktop and `-movil`; layout in `diseno/prototipo/canvas.json`; screen list in `diseno/LEEME.md`)
+- **Readable logic:** — (markup with a shared `<style>` block of classes; the small scripts only fill sample lists)
+- **Original source:** Claude Design prototype, page "Versión 2 (rotulado)" — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#page-5634c5cea0db
+- **Copy from:** 2026-12-08 (v2 replaces v1, decision 034)
 - **How to view it:** the Claude Design link (local `.dc.html` files need the Claude Design runtime, not exported; read them as markup)
-- **Colors and font (Colores y fuente):** fonts Baloo 2 (600–800, titles and logo) and Nunito Sans (400–800, text), self-hosted as static assets (decision 015; not loaded from Google Fonts). Colors: background `#FFFAEB`, text `#1B1B1B`, secondary text `#5C5346` / `#8A7F6A`, borders `#EADFC0`, surface `#FFFFFF`, brand yellow `#F6D10F` (header) and `#FFF4BF`, brand red `#C8102E` (logo, header border, errors) and `#FDE8EB`, green `#2E7D32` / `#E7F3E7` (success, high match), amber `#D99A2B` / `#7A4E00` / `#FCEFD2` (doubtful, warnings), links `#1F5FAD` (hover `#16467F`) and `#E6EEF9`. Focus: 3 px `#1B1B1B` outline.
+- **Design system (Sistema de diseño):** `diseno/sistema-de-diseno.md` — version 1 · Rotulado. Wins over the design files; decisions win over it.
+- **Colors and font (Colores y fuente):** see the design system (§2 color, §3 typography, §12 CSS tokens): Barlow and Barlow Condensed, self-hosted (decision 015); black `#161412`, yellow `#F5CF0A`, red `#B3141E`, page `#ECEAE4`; focus 3 px `#1F5FAD`.
 - **What wins:** if the design and `docs/decisiones.md` disagree, the decision wins. Departing from the design is recorded as a "design change" in `docs/decisiones.md`.
-- **What the design simplifies and is not copied:** sample data (parts, prices, counts, "Andrea Prueba", "Distribuidora Prueba"), lists filled in the browser, image placeholders, a finished agent conversation. Departures already decided (machines, system/type/price filters, single sell price) are listed in `diseno/LEEME.md`.
+- **What the design simplifies and is not copied:** sample data (parts, prices, counts, "Andrea Prueba", "Distribuidora Prueba"), lists filled in the browser, image placeholders, a finished agent conversation. Departures already decided (machines, systems, part types, codes, single sell price, agent screen, CSV) are listed in `diseno/LEEME.md`.
 
 ## Risk (Riesgo)
 
@@ -106,8 +107,7 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 
 - Any spec that touches the parts table follows its contract in decision 010 (id UUID, name, brand, buy price, margin, sell price; nothing else).
 - Any spec with screens reads its screen in `diseno/prototipo/` and the "departs from the decisions" table in `diseno/LEEME.md` first.
-- Panel screens are built from the shared pieces in `src/web/admin/admin.css` (`panel-card`, `panel-list`, `panel-row`, `btn`, `icon-btn`, `badge`…) and `Icons.tsx`; a piece the design has and the CSS lacks is added there, not as a screen-only class (fix 002).
-- Before the PR, compare each screen with its board, piece by piece: containers (what sits inside which white card), rows, buttons (text or icon), badges and colours, and the frame. Every difference is either fixed or listed as a design change.
+- The design system's tokens live in `src/web/styles/tokens.css` and its components are built once as shared classes in `src/web/admin/admin.css` (plus `Icons.tsx`); screens reuse them. A component the system has and the CSS lacks is added there, never as a screen-only class (fix 002). The board-by-board check before the PR is the plugin's "design review" step.
 
 ### fix
 

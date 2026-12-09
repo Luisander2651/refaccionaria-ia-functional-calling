@@ -86,18 +86,32 @@ Sesión `bd72d5d2`, de 2026-12-04T22:33:10.335Z a 2026-12-05T04:41:30.227Z (UTC)
 ## cambio — 2026-12-08
 
 <!-- odd-consumo:cambio:2026-12-08T15:55:31.894Z -->
-Sesión `a922b6ae`, desde 2026-12-08T15:55:31.894Z (UTC), en curso. Plugin odd 0.2.0.
+Sesión `a922b6ae`, de 2026-12-08T15:55:31.894Z a 2026-12-09T02:38:25.307Z (UTC). Plugin odd 0.2.0.
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 443 | 719,072 | 137,831,195 | 387,230 | 229 | $38.91 |
+| Sesión principal | claude-opus-5-5 | 450 | 722,470 | 139,812,678 | 389,508 | 237 | $39.36 |
 | odd:implementador: Spec 004 T3: Bitácora screen | claude-sonnet-5-5 | 13 | 53,309 | 476,138 | 20,199 | 3 | $0.38 |
 | odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 | 6 | $0.99 |
 | web-fetch: Check Workers rate limiting binding | claude-haiku-5-5 | 4 | 40,737 | 32,040 | 2,949 | 0 | $0.01 |
-| **Total** | claude-opus-5-5 | 443 | 719,072 | 137,831,195 | 387,230 |  | $38.91 |
+| **Total** | claude-opus-5-5 | 450 | 722,470 | 139,812,678 | 389,508 |  | $39.36 |
 | **Total** | claude-sonnet-5-5 | 45 | 160,087 | 2,984,680 | 67,642 |  | $1.38 |
 | **Total** | claude-haiku-5-5 | 4 | 40,737 | 32,040 | 2,949 |  | $0.01 |
 
-**Costo estimado total:** $40.29 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.2.0","desde":"2026-12-08T15:55:31.894Z","hasta":null,"respuestas":492,"entrada":1102,"escrituraCache":918794,"lecturaCache":140847915,"salida":457821,"minutos":229,"costo":40.287144275,"porModelo":{"claude-opus-5-5":{"respuestas":443,"entrada":1002,"escrituraCache":718070,"lecturaCache":137831195,"salida":387230},"claude-sonnet-5-5":{"respuestas":45,"entrada":90,"escrituraCache":159997,"lecturaCache":2984680,"salida":67642},"claude-haiku-5-5":{"respuestas":4,"entrada":10,"escrituraCache":40727,"lecturaCache":32040,"salida":2949}}} -->
+**Costo estimado total:** $40.75 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.2.0","desde":"2026-12-08T15:55:31.894Z","hasta":"2026-12-09T02:38:25.307Z","respuestas":499,"entrada":1120,"escrituraCache":922174,"lecturaCache":142829398,"salida":460099,"minutos":237,"costo":40.74597287500001,"porModelo":{"claude-opus-5-5":{"respuestas":450,"entrada":1020,"escrituraCache":721450,"lecturaCache":139812678,"salida":389508},"claude-sonnet-5-5":{"respuestas":45,"entrada":90,"escrituraCache":159997,"lecturaCache":2984680,"salida":67642},"claude-haiku-5-5":{"respuestas":4,"entrada":10,"escrituraCache":40727,"lecturaCache":32040,"salida":2949}}} -->
 <!-- /odd-consumo:cambio:2026-12-08T15:55:31.894Z -->
+
+## init adoptar — 2026-12-09
+
+<!-- odd-consumo:init-adoptar:2026-12-09T02:38:25.307Z -->
+Sesión `a922b6ae`, de 2026-12-09T02:38:25.307Z a 2026-12-09T02:49:22.532Z (UTC). Plugin odd 0.2.0.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 36 | 110,132 | 12,527,764 | 37,466 | 11 | $3.81 |
+| **Total** | claude-opus-5-5 | 36 | 110,132 | 12,527,764 | 37,466 |  | $3.81 |
+
+**Costo estimado total:** $3.81 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"init adoptar","version":"0.2.0","desde":"2026-12-09T02:38:25.307Z","hasta":"2026-12-09T02:49:22.532Z","respuestas":36,"entrada":76,"escrituraCache":110056,"lecturaCache":12527764,"salida":37466,"minutos":11,"costo":3.8054568,"porModelo":{"claude-opus-5-5":{"respuestas":36,"entrada":76,"escrituraCache":110056,"lecturaCache":12527764,"salida":37466}}} -->
+<!-- /odd-consumo:init-adoptar:2026-12-09T02:38:25.307Z -->

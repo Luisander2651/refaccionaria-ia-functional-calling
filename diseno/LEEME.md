@@ -1,35 +1,35 @@
 # Design
 
-Reference for screens, texts, flows and colors of Refacciones Tortilleras. New screens follow it; whatever departs from it is recorded as a "design change" in `docs/decisiones.md`, and where they disagree, **`docs/decisiones.md` wins** (decision 003).
+Reference for screens, texts, flows and colors of Refacciones Tortilleras. New screens follow it, together with the design system [`sistema-de-diseno.md`](sistema-de-diseno.md) (version 1 · Rotulado), which is the reviewed version of these files and wins over them; whatever departs from it is recorded as a "design change" in `docs/decisiones.md`, and where they disagree, **`docs/decisiones.md` wins** (decision 003).
 
-- **Original source:** Claude Design prototype "Refacciones Juquilita · vistas" — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#artboard-126d5bd587f6
-- **Main file:** `diseno/prototipo/Main.dc.html` (layout of all boards: `diseno/prototipo/canvas.json`)
-- **Readable logic:** — (the screens are static markup with inline styles; their `DCLogic` scripts are tiny and only fill sample lists)
+- **Original source:** Claude Design prototype "Refacciones Juquilita · vistas", page **"Versión 2 (rotulado)"** — https://claude.ai/artifact/5Xqu3AzfhUEvTNQdH4WzUi#page-5634c5cea0db (the page "Versión 1" was the reference until 2026-12-08; it stays in git history)
+- **Main file:** `diseno/prototipo/V2-Refacciones.dc.html` (layout of all boards: `diseno/prototipo/canvas.json`)
+- **Readable logic:** — (the screens are markup with a shared `<style>` block of classes — `btn`, `box`, `badge`, `inp`, `side`, `tabbar`… — plus some inline styles; their `DCLogic` scripts only fill sample lists)
 - **How to view it:** open the Claude Design link. The local `.dc.html` files need the Claude Design runtime (`support.js`, not exported), so locally they are read as markup, not rendered.
 
 Not edited by hand: replaced with `/odd:diseno importar` or `/odd:diseno actualizar`, which record each copy here.
 
 ## Screens
 
-Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-movil.dc.html`, which embeds the desktop one at 390 px).
+Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-movil.dc.html`, a full copy rendered at 390 px).
 
 | Screen | Where it is in the design | Specs |
 | ------ | ------------------------- | ----- |
-| Catálogo (public search and results) | `prototipo/Main.dc.html` | 009 |
-| Ficha de refacción (product page) | `prototipo/Ficha.dc.html` | 010 |
-| Inicio de sesión — "Sello pintado" since 2026-12-04 (login, error, lockout) | `prototipo/Acceso.dc.html` (`AccesoSello.dc.html` is the same variant, kept as the designer named it) | 002, 021 |
-| Refacciones (admin list, quick price edit, proposals banner) | `prototipo/Refacciones.dc.html` | 008 |
-| Editar refacción (part form, synonyms, price history, image) | `prototipo/RefaccionForm.dc.html` | 008 |
-| Categorías y máquinas → **Marcas** (decision 005) | `prototipo/Catalogos.dc.html` | 007 (built: brand tab only) |
-| Agente de notas (chat, lines read, tool calls log) | `prototipo/Agente.dc.html` | — (not built: decision 017) |
-| Propuestas por revisar (price updates, doubtful, possible new products) | `prototipo/Propuestas.dc.html` | 014 |
-| Bitácora (audit log, filters, CSV export) | `prototipo/Bitacora.dc.html` | 004 |
+| Consulta de precios — the **public catalog** (search, filter chips, results, detail at the side) | `prototipo/V2-Catalogo.dc.html` | 009 |
+| Ficha de pieza (product page) | `prototipo/V2-Ficha.dc.html` | 010 |
+| Inicio de sesión — "Sello pintado" in the v2 style (login, error, lockout) | `prototipo/V2-Acceso.dc.html` | 002, 021 |
+| Refacciones (admin table, inline price edit, proposals banner) | `prototipo/V2-Refacciones.dc.html` | 008 |
+| Editar refacción (part form, price history) | `prototipo/V2-RefaccionForm.dc.html` | 008 |
+| Máquinas y sistemas → **Marcas** (decision 005) | `prototipo/V2-Catalogos.dc.html` | 007 (built: brand list only) |
+| Agente de notas | `prototipo/V2-Agente.dc.html` | — (not built: decision 017) |
+| Propuestas por revisar | `prototipo/V2-Propuestas.dc.html` | 014 |
+| Bitácora (audit log grouped by day) | `prototipo/V2-Bitacora.dc.html` | 004 |
 
-Shared parts (built once in `src/web/admin/admin.css` as `panel-*` classes and `Icons.tsx` — fix 002; new screens reuse them): public header (yellow bar with red border, "Juquilita" logo, "Acceso admin"), public footer, and the admin header + side navigation (Refacciones, Categorías y máquinas, Agente de notas, Propuestas with counter, Bitácora, Ver catálogo público).
+Shared parts (design system §7.9–7.11): the panel frame (black top bar with yellow border and "Gutiérrez"; white side bar with the session at the top from 1024 px; bottom tab bar on phones), the public frame (yellow bar with search) and the login card. Built once in `src/web/admin/admin.css` and `Icons.tsx` (fix 002); the spec that adopts design system v1 moves them to the new style.
 
 ## Where the design departs from the decisions (the decision wins)
 
-Recorded on import (2026-11-29). Each spec applies these when it builds the screen.
+Recorded on import (2026-11-29) and reviewed with the v2 copy (2026-12-08). Each spec applies these when it builds the screen.
 
 | Screen | In the design | What the system does | Decision |
 | ------ | ------------- | -------------------- | -------- |
@@ -43,12 +43,11 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Propuestas — batches, deactivations, origin | Rows come from one note, with "Ver conversación" | Pending proposals grouped by **batch** (approve or reject whole or row by row); a third kind, **deactivation**; each row shows reason and origin (Claude's text + server stamp) instead of "Ver conversación"; superseded and outdated rows marked | 018, 019 |
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
 | Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
-| Inicio de sesión | Title "¡Qué gusto verte!"; brand tag "Gutiérrez" | Title "Acceso al panel"; brand tag "Refaccionaria Gutiérrez" (Mario, 2026-12-04) | 023 |
 | Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
-| Admin header + side navigation | Admin name and "Cerrar sesión" at the right of the yellow top bar | Top bar with the store name only; email and "Cerrar sesión" at the end of the side navigation, at every width (spec 021) | 025 |
-| Admin header | Brand tag "Juquilita" | Same logo, brand tag "Refaccionaria Gutiérrez" as on the login (fix 002) | 033 |
+| Panel navigation (side bar and tab bar) | Items "Agente" and "Máquinas y sistemas"; "Ver consulta de precios" | "Conexiones MCP" instead of "Agente"; "Marcas" instead of "Máquinas y sistemas"; "Ver catálogo público" | 005, 017 |
+| Consulta de precios | Texts for the counter ("Confírmalo antes de cotizar", "avísale al administrador"); code, part number, machines, measurements, synonyms | Stays the **public catalog** with texts for any customer (Mario, 2026-12-08); name, brand and sell price only | 005, 010, 034 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
-| Bitácora | "Exportar CSV"; kinds Precio, Alta, Edición, Eliminación; origin "Nota de compra"; part codes; admin name | No CSV; kinds Precio, Alta, Edición, Desactivación, Reactivación; origin "Manual" or "Propuesta de Claude" with its origin text; no codes; admin email (spec 004) | 029 |
+| Bitácora | "Descargar CSV"; kinds Precio, Alta, Edición, Eliminación; origin "Nota de compra" / "A mano"; part codes; admin name | No CSV; kinds Precio, Alta, Edición, Desactivación, Reactivación; origin "Manual" or "Propuesta de Claude" with its origin text; no codes; admin email (spec 004) | 029 |
 
 Not covered by any decision yet, to settle in the spec that builds the screen:
 
@@ -58,7 +57,7 @@ Not covered by any decision yet, to settle in the spec that builds the screen:
 
 ## What the design simplifies and is not copied
 
-- All data is sample data: parts, prices, counts ("248 refacciones"), dates, the admin "Andrea Prueba", the supplier "Distribuidora Prueba", the note file and the match percentages.
+- All data is sample data: parts, prices, counts ("248 piezas"), dates, the admin "Andrea Prueba" and her email and initials, the supplier "Distribuidora Prueba", the note file and the match percentages.
 - Brands Celorio, Verdugo and Lenin and their models are examples; real brands come from the catalog.
 - Lists are filled by small scripts in the browser; in the system, search, filters, pagination, match scores and prices come from the server.
 - "Foto de la pieza" boxes: parts have no image (decision 010); not built.
@@ -70,3 +69,4 @@ Not covered by any decision yet, to settle in the spec that builds the screen:
 | ---- | ------------ | -------------- | -------- |
 | 2026-11-29 | First import: 9 screens (desktop + mobile) and `canvas.json` | 002, 004, 007–014 | 003 (reference); departures under 004, 005, 006 |
 | 2026-12-04 | `/odd:diseno actualizar`: "Inicio de sesión" redesigned ("Sello pintado": painted seal, card with black border and yellow shadow, red brand tag, "Entrar al panel", show-password button, idle-session note, checkered strip); new `AccesoSello` boards (same variant); `canvas.json`. The other 16 boards are unchanged | 002 (in progress, adopted in its PR) | 023 |
+| 2026-12-08 | `/odd:diseno actualizar`: the page **"Versión 2 (rotulado)"** replaces "Versión 1" as the reference. New look: Barlow / Barlow Condensed, black-and-yellow palette, 8/12 px radii, 1280 px content; panel with a black top bar, a side bar with the session on top and a bottom tab bar on phones; Refacciones as a table from 1024 px; Bitácora grouped by day; the public catalog renamed "Consulta de precios" with a detail panel; login title back to "¡Qué gusto verte!" and brand "Gutiérrez". Files `V2-*.dc.html`; v1 boards removed (git history keeps them). Design system v1 written from it | 002, 021, 004, 007, 008 (done: restyle in one new spec); 009, 010, 014 (to write: follow v2) | 034 |

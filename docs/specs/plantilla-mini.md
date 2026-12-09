@@ -13,7 +13,7 @@
 
 **Architecture:** components it touches (`arquitectura.md` §2), or "no changes". <!-- If it adds a component or breaks a rule A-n, the spec becomes L. -->
 
-**Design:** screen "…" of the design reference, or "doesn't touch screens". <!-- If it departs from the design, say so and cite the "design change" decision. -->
+**Design:** screen "…" of the design files and the design system sections that apply (components, skeleton) with its version, or "doesn't touch screens". <!-- If it departs from the design, say so and cite the "design change" decision. -->
 
 ## Out of scope
 

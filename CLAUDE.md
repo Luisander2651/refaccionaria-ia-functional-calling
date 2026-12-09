@@ -29,7 +29,7 @@ The project profile is in `.claude/odd.md`. Every change goes through `/odd:camb
 - **A spec (M or L) is not coded until it is approved.**
 - Before the PR of a spec, or of a fix that touches high risk, run `/odd:seguridad`. A critical or high finding blocks the PR.
 - Release to production only with `/odd:publicar`, following `docs/deploy.md`.
-- **Design:** the screen reference is in the "Diseño" section of `.claude/odd.md`. New screens follow it; where it disagrees with `docs/decisiones.md`, the decision wins, and departing from it is a "design change" with its own decision. A new copy of the design comes in with `/odd:diseno`.
+- **Design:** the screen reference is in the "Diseño" section of `.claude/odd.md`: the design files (how each screen looks) and the design system `diseno/sistema-de-diseno.md` (rules and tokens; generated with `/odd:diseno sistema`, wins over the files). Screens use the system's tokens and components. New screens follow it; where it disagrees with `docs/decisiones.md`, the decision wins, and departing from it is a "design change" with its own decision. A new copy of the design comes in with `/odd:diseno`.
 
 ## What to read before coding
 

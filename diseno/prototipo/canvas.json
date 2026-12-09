@@ -4,6 +4,7 @@
   "boards": {
     "Acceso-movil.dc.html": {
       "h": 1280,
+      "page": "v1",
       "title": "Inicio de sesión · móvil 390",
       "w": 390,
       "x": 4220,
@@ -13,6 +14,7 @@
       "expand": "fill",
       "h": 900,
       "is_interactive": true,
+      "page": "v1",
       "title": "Inicio de sesión · escritorio 1440",
       "w": 1440,
       "x": 4690,
@@ -20,6 +22,7 @@
     },
     "AccesoSello-movil.dc.html": {
       "h": 1280,
+      "page": "v1",
       "title": "A · Sello pintado · móvil 390",
       "w": 390,
       "x": 6530,
@@ -29,6 +32,7 @@
       "expand": "fill",
       "h": 900,
       "is_interactive": true,
+      "page": "v1",
       "title": "A · Sello pintado · escritorio 1440",
       "w": 1440,
       "x": 7000,
@@ -36,6 +40,7 @@
     },
     "Agente-movil.dc.html": {
       "h": 2900,
+      "page": "v1",
       "title": "Agente de notas · móvil 390",
       "w": 390,
       "x": 0,
@@ -45,6 +50,7 @@
       "expand": "fill",
       "h": 2000,
       "is_interactive": true,
+      "page": "v1",
       "title": "Agente de notas · escritorio 1440",
       "w": 1440,
       "x": 470,
@@ -52,6 +58,7 @@
     },
     "Bitacora-movil.dc.html": {
       "h": 2000,
+      "page": "v1",
       "title": "Bitácora · móvil 390",
       "w": 390,
       "x": 4220,
@@ -61,6 +68,7 @@
       "expand": "fill",
       "h": 1200,
       "is_interactive": true,
+      "page": "v1",
       "title": "Bitácora · escritorio 1440",
       "w": 1440,
       "x": 4690,
@@ -68,6 +76,7 @@
     },
     "Catalogos-movil.dc.html": {
       "h": 1700,
+      "page": "v1",
       "title": "Categorías y máquinas · móvil 390",
       "w": 390,
       "x": 4220,
@@ -77,6 +86,7 @@
       "expand": "fill",
       "h": 1150,
       "is_interactive": true,
+      "page": "v1",
       "title": "Categorías y máquinas · escritorio 1440",
       "w": 1440,
       "x": 4690,
@@ -84,6 +94,7 @@
     },
     "Ficha-movil.dc.html": {
       "h": 3500,
+      "page": "v1",
       "title": "Ficha de refacción · móvil 390",
       "w": 390,
       "x": 2110,
@@ -93,6 +104,7 @@
       "expand": "fill",
       "h": 1980,
       "is_interactive": true,
+      "page": "v1",
       "title": "Ficha de refacción · escritorio 1440",
       "w": 1440,
       "x": 2580,
@@ -100,6 +112,7 @@
     },
     "Main-movil.dc.html": {
       "h": 3300,
+      "page": "v1",
       "title": "Catálogo · móvil 390",
       "w": 390,
       "x": 0,
@@ -109,6 +122,7 @@
       "expand": "fill",
       "h": 1720,
       "is_interactive": true,
+      "page": "v1",
       "title": "Catálogo · escritorio 1440",
       "w": 1440,
       "x": 470,
@@ -116,6 +130,7 @@
     },
     "Propuestas-movil.dc.html": {
       "h": 3200,
+      "page": "v1",
       "title": "Propuestas por revisar · móvil 390",
       "w": 390,
       "x": 2110,
@@ -125,6 +140,7 @@
       "expand": "fill",
       "h": 1750,
       "is_interactive": true,
+      "page": "v1",
       "title": "Propuestas por revisar · escritorio 1440",
       "w": 1440,
       "x": 2580,
@@ -132,6 +148,7 @@
     },
     "RefaccionForm-movil.dc.html": {
       "h": 3500,
+      "page": "v1",
       "title": "Editar refacción · móvil 390",
       "w": 390,
       "x": 2110,
@@ -141,6 +158,7 @@
       "expand": "fill",
       "h": 2050,
       "is_interactive": true,
+      "page": "v1",
       "title": "Editar refacción · escritorio 1440",
       "w": 1440,
       "x": 2580,
@@ -148,6 +166,7 @@
     },
     "Refacciones-movil.dc.html": {
       "h": 2900,
+      "page": "v1",
       "title": "Refacciones · móvil 390",
       "w": 390,
       "x": 0,
@@ -157,10 +176,182 @@
       "expand": "fill",
       "h": 1700,
       "is_interactive": true,
+      "page": "v1",
       "title": "Refacciones · escritorio 1440",
       "w": 1440,
       "x": 470,
       "y": 3920
+    },
+    "V2-Acceso-movil.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Inicio de sesión, móvil 390",
+      "w": 390,
+      "x": 4220,
+      "y": 0
+    },
+    "V2-Acceso.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Inicio de sesión, escritorio 1440",
+      "w": 1440,
+      "x": 4690,
+      "y": 0
+    },
+    "V2-Agente-movil.dc.html": {
+      "h": 2150,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Agente de notas, móvil 390",
+      "w": 390,
+      "x": 0,
+      "y": 6940
+    },
+    "V2-Agente.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Agente de notas, escritorio 1440",
+      "w": 1440,
+      "x": 470,
+      "y": 6940
+    },
+    "V2-Bitacora-movil.dc.html": {
+      "h": 1650,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Bitácora, móvil 390",
+      "w": 390,
+      "x": 4220,
+      "y": 6940
+    },
+    "V2-Bitacora.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Bitácora, escritorio 1440",
+      "w": 1440,
+      "x": 4690,
+      "y": 6940
+    },
+    "V2-Catalogo-movil.dc.html": {
+      "h": 2150,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Consulta de precios, móvil 390",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "V2-Catalogo.dc.html": {
+      "expand": "fill",
+      "h": 1450,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Consulta de precios, escritorio 1440",
+      "w": 1440,
+      "x": 470,
+      "y": 0
+    },
+    "V2-Catalogos-movil.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Máquinas y sistemas, móvil 390",
+      "w": 390,
+      "x": 4220,
+      "y": 3420
+    },
+    "V2-Catalogos.dc.html": {
+      "expand": "fill",
+      "h": 950,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Máquinas y sistemas, escritorio 1440",
+      "w": 1440,
+      "x": 4690,
+      "y": 3420
+    },
+    "V2-Ficha-movil.dc.html": {
+      "h": 1750,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Ficha de pieza, móvil 390",
+      "w": 390,
+      "x": 2110,
+      "y": 0
+    },
+    "V2-Ficha.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Ficha de pieza, escritorio 1440",
+      "w": 1440,
+      "x": 2580,
+      "y": 0
+    },
+    "V2-Propuestas-movil.dc.html": {
+      "h": 3100,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Propuestas por revisar, móvil 390",
+      "w": 390,
+      "x": 2110,
+      "y": 6940
+    },
+    "V2-Propuestas.dc.html": {
+      "expand": "fill",
+      "h": 1750,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Propuestas por revisar, escritorio 1440",
+      "w": 1440,
+      "x": 2580,
+      "y": 6940
+    },
+    "V2-RefaccionForm-movil.dc.html": {
+      "h": 3100,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Editar refacción, móvil 390",
+      "w": 390,
+      "x": 2110,
+      "y": 3420
+    },
+    "V2-RefaccionForm.dc.html": {
+      "expand": "fill",
+      "h": 1950,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Editar refacción, escritorio 1440",
+      "w": 1440,
+      "x": 2580,
+      "y": 3420
+    },
+    "V2-Refacciones-movil.dc.html": {
+      "h": 1650,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Refacciones, móvil 390",
+      "w": 390,
+      "x": 0,
+      "y": 3420
+    },
+    "V2-Refacciones.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "Refacciones, escritorio 1440",
+      "w": 1440,
+      "x": 470,
+      "y": 3420
     }
   },
   "createdOnFiles": {
@@ -169,18 +360,23 @@
   },
   "designSystems": [],
   "launch": {
+    "page": "v2",
     "view": "canvas"
   },
   "noteOrder": [
     "publico",
     "panel",
     "agente",
-    "login"
+    "login",
+    "v2pub",
+    "v2panel",
+    "v2agente"
   ],
   "notes": {
     "agente": {
       "kind": "title1",
       "maxW": 6130,
+      "page": "v1",
       "text": "Agente de IA y registro",
       "w": 240,
       "x": 0,
@@ -189,6 +385,7 @@
     "login": {
       "kind": "title1",
       "maxW": 6130,
+      "page": "v1",
       "text": "Propuestas de inicio de sesión",
       "w": 240,
       "x": 6530,
@@ -197,6 +394,7 @@
     "panel": {
       "kind": "title1",
       "maxW": 6130,
+      "page": "v1",
       "text": "Panel de administración",
       "w": 240,
       "x": 0,
@@ -205,7 +403,35 @@
     "publico": {
       "kind": "title1",
       "maxW": 6130,
+      "page": "v1",
       "text": "Sitio público",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "v2agente": {
+      "kind": "title1",
+      "maxW": 6130,
+      "page": "v2",
+      "text": "Agente de IA y registro",
+      "w": 240,
+      "x": 0,
+      "y": 6680
+    },
+    "v2panel": {
+      "kind": "title1",
+      "maxW": 6130,
+      "page": "v2",
+      "text": "Panel de administración",
+      "w": 240,
+      "x": 0,
+      "y": 3160
+    },
+    "v2pub": {
+      "kind": "title1",
+      "maxW": 6130,
+      "page": "v2",
+      "text": "Consulta para trabajadores",
       "w": 240,
       "x": 0,
       "y": -260
@@ -231,8 +457,35 @@
     "Bitacora-movil.dc.html",
     "Bitacora.dc.html",
     "AccesoSello-movil.dc.html",
-    "AccesoSello.dc.html"
+    "AccesoSello.dc.html",
+    "V2-Catalogo-movil.dc.html",
+    "V2-Catalogo.dc.html",
+    "V2-Ficha-movil.dc.html",
+    "V2-Ficha.dc.html",
+    "V2-Acceso-movil.dc.html",
+    "V2-Acceso.dc.html",
+    "V2-Refacciones-movil.dc.html",
+    "V2-Refacciones.dc.html",
+    "V2-RefaccionForm-movil.dc.html",
+    "V2-RefaccionForm.dc.html",
+    "V2-Catalogos-movil.dc.html",
+    "V2-Catalogos.dc.html",
+    "V2-Agente-movil.dc.html",
+    "V2-Agente.dc.html",
+    "V2-Propuestas-movil.dc.html",
+    "V2-Propuestas.dc.html",
+    "V2-Bitacora-movil.dc.html",
+    "V2-Bitacora.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "v1",
+      "name": "Versión 1"
+    },
+    {
+      "id": "v2",
+      "name": "Versión 2 (rotulado)"
+    }
+  ],
   "title": "Refacciones Juquilita · vistas"
 }

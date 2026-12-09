@@ -19,6 +19,7 @@
 - `funcionamiento.md`, section N.
 - Decisions NNN.
 - Design: screen "…" (main file and, if any, the function in the readable logic; "Diseño" section of the profile).
+- Design system: sections that apply (components 7.n, skeleton 8.n, tokens) and its version.
 
 ## Architecture
 
