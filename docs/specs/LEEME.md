@@ -69,7 +69,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 
 | Spec | Name | Size | Status | Depends on | Questions | Notes |
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
-| [009](009-public-search.md) | Search by name and brand filter (inactive parts excluded) | L | In progress | 006, 022 | — | `funcionamiento.md` §4; decisions 005, 019, 037; S-13 |
+| [009](009-public-search.md) | Search by name and brand filter (inactive parts excluded) | L | Done | 006, 022 | — | `funcionamiento.md` §4; decisions 005, 019, 037; S-13 |
 | [023](023-catalog-rate-limit.md) | Public catalog request limit: 30/min per IP on `/api/catalog/*`, apart from the API's 120/min | M | In progress | 003, 009 | — | S-17 mitigation; decision 038 (changes 026) |
 | 010 | Product page (name, brand, sell price; 404 for inactive parts) | M | To write | 009 | — | Decisions 010 and 019. Waits for 009 |
 

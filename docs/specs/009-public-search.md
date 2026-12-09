@@ -1,6 +1,6 @@
 # Spec 009 — Public catalog: search by name and brand filter
 
-- **Status:** In progress
+- **Status:** Done (PR #33, 2026-12-09)
 - **Size:** L
 - **Branch:** `spec/009-public-search`
 - **Depends on:** specs 005, 006, 022
