@@ -26,7 +26,7 @@ Format:
 ## 2026-12-08 — Spec 008 parts in the panel ready for PR (branch `spec/008-parts-crud`)
 
 - **Done:** list, quick price edit, part form, deactivate/reactivate, guarded audit (decision 032), on the design's panel pieces after fix 002. CA-12 checked by hand in `bun run dev`: two creations (margin and sell price), quick price edit, rename, brand change, deactivate, reactivate, all six in the Bitácora. `/odd:seguridad`: no findings.
-- **Next:** Mario merges the PR; then the next spec in the index.
+- **Next:** merged (PR #28) and marked Done. Next in the index: spec 009 (public search by name and brand filter), phase 3.
 - **Untested:** 390 px only with a static render of the same markup and CSS (Chrome would not narrow the window). `bun run dev` serves the build from its start: after changing screens run `bun run build`.
 
 ## 2026-12-08 — Fix 002: panel screens follow the design (branch `fix/002-panel-design`)
