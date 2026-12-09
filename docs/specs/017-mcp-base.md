@@ -1,6 +1,6 @@
 # Spec 017 — MCP base: `/mcp` endpoint with OAuth through the admin login
 
-- **Status:** Approved
+- **Status:** In progress
 - **Size:** L (new functionality in two high-risk domains: MCP OAuth and the MCP endpoint)
 - **Branch:** `spec/017-mcp-base`
 - **Depends on:** specs 002 (admin login), 003 (rate limits)
@@ -126,7 +126,18 @@ Contracts for `/api/oauth/*` in `shared/oauth.ts`.
 
 ## Task plan
 
-Filled when implementation starts.
+Approved by Mario, 2026-12-09.
+
+| Task | Files | Criteria | Risk | Done by | Depends on |
+| ---- | ----- | -------- | ---- | ------- | ---------- |
+| T1 | `package.json`, `wrangler.jsonc` (`OAUTH_KV`, `run_worker_first`, `RATE_LIMIT_MCP`), `src/worker/index.ts`, `src/worker/oauth/` (+ tests); bundle size | CA-1, CA-3, CA-4, CA-7 | High | Main session | — |
+| T2 | `shared/oauth.ts`, `src/worker/routes/oauth.ts` (+ tests) | CA-5, CA-6 | High | Main session | T1 |
+| T3 | `src/worker/mcp/` (+ tests), rate limit per token, `architecture.test.ts` | CA-2, CA-8, CA-9 | High | Main session | T1 |
+| T4 | `src/web/oauth/Authorize.tsx` (+ test), `src/web/api/oauth.ts`, `App.tsx` | CA-6 (screen) | Medium | `odd:implementador` (worktree) | T2 |
+| T5 | `docs/mcp-instalacion.md` draft; `ANTHROPIC_API_KEY` out of `.dev.vars.example` and `scripts/check-bundle.test.ts` | CA-10 (part) | Low | `odd:auxiliar` (worktree) | — |
+| T6 | CA-11 by hand (production, after release), `deploy.md`, `arquitectura.md` flow 4.2, `seguridad.md` S-14/S-15, `/odd:seguridad` | CA-10, CA-11 | — | Main session | all |
+
+T4 and T5 run in parallel with T3.
 
 ## Open questions that affect it
 
@@ -137,3 +148,17 @@ Filled when implementation starts.
 ## Implementation notes
 
 —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/017-mcp-base -->
+Rama `spec/017-mcp-base` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 12 | 26,358 | 5,054,282 | 17,243 | 5 | $1.49 |
+| **Total** | claude-opus-5-5 | 12 | 26,358 | 5,054,282 | 17,243 |  | $1.49 |
+
+**Costo estimado total:** $1.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":12,"entrada":28,"escrituraCache":26330,"lecturaCache":5054282,"salida":17243,"minutos":5,"costo":1.4874783999999999,"porModelo":{"claude-opus-5-5":{"respuestas":12,"entrada":28,"escrituraCache":26330,"lecturaCache":5054282,"salida":17243}}} -->
+<!-- /odd-consumo:rama:spec/017-mcp-base -->
