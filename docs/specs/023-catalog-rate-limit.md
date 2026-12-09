@@ -1,6 +1,6 @@
 # Spec 023 — Public catalog request limit: 30 per minute per IP
 
-- **Status:** In progress
+- **Status:** Done (PR #35, 2026-12-09)
 - **Size:** M (`/odd:cambio`: changes a rule of decision 026, one module, no new functionality in a high-risk domain)
 - **Branch:** `spec/023-catalog-rate-limit`
 - **Depends on:** specs 003 (rate limits), 009 (public catalog routes)
