@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Spec 008 parts in the panel ready for PR (branch `spec/008-parts-crud`)
+
+- **Done:** list, quick price edit, part form, deactivate/reactivate, guarded audit (decision 032), on the design's panel pieces after fix 002. CA-12 checked by hand in `bun run dev`: two creations (margin and sell price), quick price edit, rename, brand change, deactivate, reactivate, all six in the Bitácora. `/odd:seguridad`: no findings.
+- **Next:** Mario merges the PR; then the next spec in the index.
+- **Untested:** 390 px only with a static render of the same markup and CSS (Chrome would not narrow the window). `bun run dev` serves the build from its start: after changing screens run `bun run build`.
+
 ## 2026-12-08 — Fix 002: panel screens follow the design (branch `fix/002-panel-design`)
 
 - **Done:** Mario saw the panel drift from the design (lists not inside one card, filters loose, text buttons, plain header). Fix 002 builds the design's pieces once (`panel-*` classes in `admin.css`, `Icons.tsx`) and moves the frame, Bitácora and Marcas onto them. Decision 033: header with the design's logo and the brand tag "Refaccionaria Gutiérrez". New rule in `.claude/odd.md`: compare each screen with its board before the PR.

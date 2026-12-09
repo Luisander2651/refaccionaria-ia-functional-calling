@@ -122,7 +122,7 @@ Audit entries per change (spec 004 kinds): create → `create` (name, brand, pri
 | CA-9 | `shared/money.test.ts` |
 | CA-10 | `src/web/admin/Refacciones.test.tsx` + `src/web/api/parts.test.ts` |
 | CA-11 | `src/web/admin/RefaccionForm.test.tsx` + `AdminHome.test.tsx` |
-| CA-12 | **Manual** |
+| CA-12 | **Manual** — done 2026-12-08 in `bun run dev` (Chrome, 1440 px): every step and its Bitácora entry; 390 px checked with a static render of the same markup and CSS |
 
 ## Task plan
 
@@ -151,7 +151,9 @@ Audit entries per change (spec 004 kinds): create → `create` (name, brand, pri
 - **Corrected in review:** Biome template literals in `shared/money.ts`; `PartRow` inferred from the query (db rules); `.match(` instead of `.exec(` (architecture test).
 - **Design rework (fix 002):** Mario found the panel drifting from the design. After fix 002 (shared `panel-*` pieces) was merged, both screens moved onto them: filters in a card; one list card with the bar "Mostrando a–b de N · Página p de M", ruled rows and the pager at its foot; brand as a badge, sell price large with "Act. …" under it, buy price and margin on the sub-line; 44 px icon buttons (tag = edit price, pencil = edit, eye with a slash = deactivate, turning arrow = reactivate — the design's trash icon would say "delete", and parts are only deactivated, decision 019); while its price is edited the row turns yellow and becomes the form. The form got the breadcrumb "← Refacciones", the "Datos generales" and "Precio" cards (with "Últimos cambios" inside Precio) and an action bar at the end (deactivate or reactivate at the left, Cancelar and Guardar cambios at the right). Checked with a static render at 1440 px and 390 px.
 - **Architecture:** respects A-1 to A-4 (routes call services, services call `db/`, contracts only in `shared/`, audit statements returned to the caller's batch).
-- **Untested:** CA-12 by hand in `bun run dev` with real data.
+- **CA-12 (by hand, 2026-12-08, `bun run dev`, Chrome 1440 px):** created "Engrane de 32 dientes" with $600 + 30 % (preview and list: $780); created "Banda de lona, 3 m" with $1,700 and sell $2,380 (margin derived: 40 %); quick-edited the Engrane to 45 % ($870); renamed it and moved it to a new brand "Celorio"; deactivated it from the list (in-row confirmation; it left the active list) and reactivated it from "Desactivadas". The Bitácora showed the six entries in order with the right kinds, values and origin. 390 px was checked with the static render (Chrome would not narrow the window).
+- **Note for the hand check:** `bun run dev` builds the assets once at start (`vite build && wrangler dev`); after changing a screen, run `bun run build` (or restart) to see it.
+- **Security (`/odd:seguridad`):** no findings. S-01: `partRoutes` mounted under `adminRoutes` (`requireAdmin`), CA-1 tests; S-04: Origin check on mutating routes, CA-1; S-08: prices only from `priceFromInput` (`shared/pricing.ts`), client-computed values ignored, CA-3/CA-4; S-12: audit inserts guarded by `updated_at` and placed before the guarded update in one batch, race test, CA-5/CA-6; S-07: names rendered as text, CA-10; S-13: no public route touched (the admin answer carries buy price and margin; the public schema strips them, spec 006). `bun audit`: only the known dev-only esbuild advisory (Pending, Low).
 
 ### Consumption
 
@@ -168,11 +170,11 @@ Rama `spec/008-parts-crud` en este equipo (plugin odd 0.2.0). Lo actualizan solo
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 28 | 57,271 | 15,808,809 | 45,844 | 18 | $4.36 |
+| Sesión principal | claude-opus-5-5 | 73 | 206,489 | 23,568,562 | 78,890 | 37 | $7.32 |
 | odd:implementador: Spec 008 T3: parts screens | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 | 6 | $0.99 |
-| **Total** | claude-opus-5-5 | 28 | 57,271 | 15,808,809 | 45,844 |  | $4.36 |
+| **Total** | claude-opus-5-5 | 73 | 206,489 | 23,568,562 | 78,890 |  | $7.32 |
 | **Total** | claude-sonnet-5-5 | 32 | 106,778 | 2,508,542 | 47,443 |  | $0.99 |
 
-**Costo estimado total:** $5.36 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":60,"entrada":126,"escrituraCache":163923,"lecturaCache":18317351,"salida":93287,"minutos":18,"costo":5.357132,"porModelo":{"claude-opus-5-5":{"respuestas":28,"entrada":62,"escrituraCache":57209,"lecturaCache":15808809,"salida":45844},"claude-sonnet-5-5":{"respuestas":32,"entrada":64,"escrituraCache":106714,"lecturaCache":2508542,"salida":47443}}} -->
+**Costo estimado total:** $8.32 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/008-parts-crud","carril":null,"version":"0.2.0","desde":"2026-12-08T20:12:34.158Z","respuestas":105,"entrada":216,"escrituraCache":313051,"lecturaCache":26077104,"salida":126333,"minutos":37,"costo":8.316002600000001,"porModelo":{"claude-opus-5-5":{"respuestas":73,"entrada":152,"escrituraCache":206337,"lecturaCache":23568562,"salida":78890},"claude-sonnet-5-5":{"respuestas":32,"entrada":64,"escrituraCache":106714,"lecturaCache":2508542,"salida":47443}}} -->
 <!-- /odd-consumo:rama:spec/008-parts-crud -->
