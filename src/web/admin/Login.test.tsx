@@ -21,9 +21,9 @@ describe('render', () => {
   const html = renderToStaticMarkup(<LoginForm />);
   test('static texts', () => {
     for (const t of [
-      'Refaccionaria Gutiérrez',
-      'Acceso al panel',
-      'Entra al panel para mantener al día el catálogo de refacciones.',
+      '>Gutiérrez<',
+      '¡Qué gusto verte!',
+      'Entra al panel para mantener al día el catálogo.',
       'Correo',
       'Contraseña',
       'placeholder="tu@correo.com"',
@@ -39,9 +39,12 @@ describe('render', () => {
     ]) {
       expect(html).toContain(t);
     }
-    // Decision 023: the two departures from the design's words.
-    expect(html).not.toContain('¡Qué gusto verte!');
-    expect(html).not.toContain('>Gutiérrez<');
+    // Spec 022 CA-6 (decision 034): the v2 words replace those of decision 023.
+    expect(html).not.toContain('Acceso al panel');
+    expect(html).not.toContain('Refaccionaria');
+    expect(html).toContain('class="panel-logo"');
+    expect(html).toContain('class="btn btn-primary auth-submit"');
+    expect(html).not.toContain(' style=');
     expect(html).toContain('type="password"');
     // react-dom/server in this runtime prints the attribute in camelCase.
     expect(html.toLowerCase()).toContain('autocomplete="username"');
@@ -70,7 +73,7 @@ describe('render', () => {
     const out = renderToStaticMarkup(<LoginForm view={{ kind: 'rate_limited' }} />);
     expect(out).toContain('Demasiados intentos seguidos.');
     expect(out).toContain('Espera un minuto y vuelve a intentarlo.');
-    expect(out).toContain('auth-box-warning');
+    expect(out).toContain('panel-alert-warning');
     expect(out).not.toContain('Acceso bloqueado');
     expect(out).not.toContain(' style=');
   });

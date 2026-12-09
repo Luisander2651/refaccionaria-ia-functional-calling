@@ -49,7 +49,7 @@ describe('admin.css', () => {
 
   test('spec 022 CA-1: no loose colors, fonts or radii — only the design system variables', () => {
     expect(allCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(allCss).not.toMatch(/font-family:\s*(?!var\()/);
+    expect(allCss).not.toMatch(/font-family:\s*(?!\s|var\()/);
     expect(allCss).not.toMatch(/border-radius:\s*\d/);
   });
 

@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { LOCK_MINUTES } from '../../../shared/auth';
 import { login } from '../api/auth';
 import './admin.css';
+import { Logo } from './Icons';
 import { navigate } from './navigate';
 import { Seal } from './Seal';
 
@@ -30,17 +31,17 @@ export type LoginView =
   | { kind: 'rate_limited' }
   | { kind: 'error' };
 
-/** Brand tag on the login: the design says "Gutiérrez"; Mario asked for the full name (decision 023). */
-export const BRAND = 'Refaccionaria Gutiérrez';
+/** The brand and title of design v2 (decision 034, replacing the texts of decision 023). */
+export const BRAND = 'Gutiérrez';
+export const TITLE = '¡Qué gusto verte!';
+export const LEAD = 'Entra al panel para mantener al día el catálogo.';
 
 /** Decorative 24×24 stroke icon from the design; hidden from screen readers. */
 function Icon({
-  stroke,
   size = 20,
   strokeWidth = 2,
   children,
 }: {
-  stroke: string;
   size?: number;
   strokeWidth?: number;
   children: ReactNode;
@@ -53,7 +54,7 @@ function Icon({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={stroke}
+      stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -65,7 +66,7 @@ function Icon({
 
 function EyeIcon({ open }: { open: boolean }) {
   return (
-    <Icon stroke="currentColor">
+    <Icon>
       <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
       {open ? null : <path d="M4 4l16 16" />}
@@ -73,9 +74,9 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-function LockIcon({ color, size = 20 }: { color: string; size?: number }) {
+function LockIcon({ size = 20 }: { size?: number }) {
   return (
-    <Icon size={size} stroke={color}>
+    <Icon size={size}>
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V8a4 4 0 018 0v3" />
     </Icon>
@@ -103,7 +104,7 @@ export function LoginForm({
             numOctaves="2"
             stitchTiles="stitch"
           />
-          <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.1  0 0 0 0.35 0" />
+          <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.32  0 0 0 0 0.28  0 0 0 0.28 0" />
         </filter>
         <rect width="100%" height="100%" filter="url(#grano)" />
       </svg>
@@ -113,16 +114,17 @@ export function LoginForm({
         </div>
         <div className="auth-column">
           <section className="auth-card">
+            <div className="auth-brand">
+              <Logo size={40} />
+              <span className="auth-brand-name">{BRAND}</span>
+            </div>
             <div className="auth-head">
-              <span className="auth-brand">{BRAND}</span>
-              <h1 className="auth-title">Acceso al panel</h1>
-              <p className="auth-subtitle">
-                Entra al panel para mantener al día el catálogo de refacciones.
-              </p>
+              <h1 className="auth-title">{TITLE}</h1>
+              <p className="auth-subtitle">{LEAD}</p>
             </div>
             {view.kind === 'invalid' && (
-              <div role="alert" className="auth-box auth-box-error">
-                <Icon stroke="#C8102E">
+              <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
+                <Icon>
                   <path d="M12 3l10 18H2z" />
                   <path d="M12 10v5M12 18h.01" />
                 </Icon>
@@ -133,8 +135,8 @@ export function LoginForm({
               </div>
             )}
             {view.kind === 'locked' && (
-              <div role="alert" className="auth-box auth-box-warning">
-                <LockIcon color="#7A4E00" />
+              <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
+                <LockIcon />
                 <span>
                   <strong>Acceso bloqueado por {LOCK_MINUTES} minutos.</strong>{' '}
                   {lockMessage(view.retryAt)}
@@ -142,16 +144,16 @@ export function LoginForm({
               </div>
             )}
             {view.kind === 'rate_limited' && (
-              <div role="alert" className="auth-box auth-box-warning">
-                <LockIcon color="#7A4E00" />
+              <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
+                <LockIcon />
                 <span>
                   <strong>{RATE_LIMITED_TITLE}</strong> {RATE_LIMITED_TEXT}
                 </span>
               </div>
             )}
             {view.kind === 'error' && (
-              <div role="alert" className="auth-box auth-box-error">
-                <Icon stroke="#C8102E">
+              <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
+                <Icon>
                   <path d="M12 3l10 18H2z" />
                   <path d="M12 10v5M12 18h.01" />
                 </Icon>
@@ -159,7 +161,7 @@ export function LoginForm({
               </div>
             )}
             <form className="auth-form" onSubmit={onSubmit}>
-              <div className="auth-field">
+              <div className="panel-field">
                 <label htmlFor="correo">Correo</label>
                 <input
                   id="correo"
@@ -170,7 +172,7 @@ export function LoginForm({
                   required
                 />
               </div>
-              <div className="auth-field">
+              <div className="panel-field">
                 <label htmlFor="pass">Contraseña</label>
                 <div className="auth-password">
                   <input
@@ -183,7 +185,7 @@ export function LoginForm({
                   />
                   <button
                     type="button"
-                    className="auth-reveal"
+                    className="icon-btn"
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((v) => !v)}
@@ -192,15 +194,12 @@ export function LoginForm({
                   </button>
                 </div>
               </div>
-              <button type="submit" className="auth-submit" disabled={sending}>
+              <button type="submit" className="btn btn-primary auth-submit" disabled={sending}>
                 Entrar al panel
-                <Icon stroke="#FFFFFF" strokeWidth={2.5}>
-                  <path d="M9 6l6 6-6 6" />
-                </Icon>
               </button>
             </form>
             <p className="auth-note">
-              <LockIcon color="#5C5346" size={16} />
+              <LockIcon size={16} />
               <span>
                 Tu sesión se cierra sola tras un rato sin uso. ¿Olvidaste tu contraseña? Por ahora
                 la restablece el administrador desde la consola.
@@ -208,7 +207,7 @@ export function LoginForm({
             </p>
           </section>
           <a className="auth-back" href="/">
-            <Icon size={18} stroke="currentColor">
+            <Icon size={18}>
               <path d="M15 6l-6 6 6 6" />
             </Icon>
             Volver al catálogo

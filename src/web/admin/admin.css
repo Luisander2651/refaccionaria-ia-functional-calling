@@ -1,11 +1,12 @@
-/* Login — "Sello pintado" design (diseno/prototipo/Acceso.dc.html, decision 023).
-   Classes only: the CSP (style-src 'self') blocks inline styles. */
+/* Login — "Sello pintado" in the v2 style (board V2-Acceso; design system v1 §7.11; decisions 034, 025).
+   Classes only: the CSP (style-src 'self') blocks inline styles. Fields, alerts and buttons are the
+   shared components below (panel-field, panel-alert, btn, icon-btn). */
 .auth-page {
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background: var(--color-surface);
   overflow: hidden;
 }
 .auth-grain {
@@ -14,7 +15,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 .auth-main {
   position: relative;
@@ -27,162 +28,93 @@
   padding: 32px 16px;
 }
 .auth-seal-wrap {
-  flex: 0 1 440px;
+  flex: 0 1 420px;
   max-width: 100%;
   display: flex;
   justify-content: center;
 }
 .auth-seal {
-  width: min(100%, 440px);
+  width: min(100%, 420px);
   height: auto;
   display: block;
 }
 .auth-column {
-  flex: 0 1 420px;
+  flex: 0 1 400px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .auth-card {
-  background: var(--color-surface);
-  border: 3px solid var(--color-text);
-  border-radius: 20px;
-  padding: 28px 24px;
-  box-shadow: 8px 8px 0 var(--color-brand-yellow);
   display: flex;
   flex-direction: column;
   gap: 18px;
+  padding: 28px 24px;
+  background: var(--color-surface);
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--shadow-login);
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auth-brand-name {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
 }
 .auth-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.auth-brand {
-  align-self: flex-start;
-  background: var(--color-brand-red);
-  color: #ffffff;
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 20px;
-  line-height: 28px;
-  padding: 0 12px;
-  border-radius: 4px;
+  gap: 4px;
 }
 .auth-title {
   margin: 0;
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: clamp(30px, 3vw, 38px);
-  line-height: 1.1;
-  color: var(--color-text);
+  font-size: 40px;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
 }
 .auth-subtitle {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
   color: var(--color-text-secondary);
 }
 .auth-icon {
   flex: none;
 }
-.auth-box {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--color-text);
+.auth-alert-error .auth-icon {
+  color: var(--color-brand-red);
 }
-.auth-box-error {
-  background: var(--color-brand-red-soft);
-  border: 1px solid var(--color-brand-red);
-}
-.auth-box-warning {
-  background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-text);
+.auth-alert-warning .auth-icon {
+  color: var(--color-warning-text);
 }
 .auth-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.auth-field label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text);
-}
-.auth-field input {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  box-sizing: border-box;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--color-text-muted);
-  background: var(--color-surface);
-  font-family: var(--font-text);
-  font-size: 16px;
-  color: var(--color-text);
-}
 .auth-password {
   display: flex;
   gap: 8px;
-  align-items: center;
 }
 .auth-password input {
   flex: 1;
-  width: auto;
-}
-.auth-reveal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  cursor: pointer;
+  min-width: 0;
 }
 .auth-submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   min-height: 52px;
-  border-radius: 12px;
-  border: 2px solid var(--color-text);
-  background: var(--color-brand-red);
-  color: #ffffff;
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 3px 0 var(--color-text);
-}
-.auth-submit:disabled {
-  opacity: 0.7;
-  cursor: progress;
+  font-size: var(--text-lead);
 }
 .auth-note {
   margin: 0;
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 .auth-back {
@@ -191,20 +123,16 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font-weight: 800;
-  color: var(--color-link);
-}
-.auth-back:hover {
-  color: var(--color-link-hover);
+  font-weight: 700;
 }
 .auth-cloth {
   position: relative;
-  height: 64px;
-  background-color: #ffffff;
+  height: 56px;
+  background-color: var(--color-surface);
   background-image:
     linear-gradient(90deg, rgba(31, 95, 173, 0.55) 50%, transparent 50%),
     linear-gradient(rgba(31, 95, 173, 0.55) 50%, transparent 50%);
-  background-size: 22px 22px;
+  background-size: 20px 20px;
   border-top: 3px solid var(--color-text);
 }
 .auth-page a:focus-visible,
