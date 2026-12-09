@@ -22,7 +22,13 @@
   // Request rate limits (spec 003, decision 026): 60 s windows, approximate and per Cloudflare location.
   "ratelimits": [
     { "name": "RATE_LIMIT_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
-    { "name": "RATE_LIMIT_API", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+    { "name": "RATE_LIMIT_API", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } },
+    // Spec 023 (decision 038): the public catalog counts apart, 30 per minute (S-17).
+    {
+      "name": "RATE_LIMIT_CATALOG",
+      "namespace_id": "1003",
+      "simple": { "limit": 30, "period": 60 }
+    }
   ],
   "observability": { "enabled": true }
 }

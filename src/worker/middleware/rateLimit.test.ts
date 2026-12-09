@@ -4,6 +4,7 @@ import type { AppEnv, Env } from '../env';
 import {
   addressKey,
   clientKey,
+  limiterFor,
   RETRY_AFTER_SECONDS,
   rateLimit,
   resetRateLimitLog,
@@ -33,8 +34,13 @@ function app() {
   return a;
 }
 
-function env(login?: RateLimit, api?: RateLimit): Env {
-  return { DB: {} as D1Database, RATE_LIMIT_LOGIN: login, RATE_LIMIT_API: api };
+function env(login?: RateLimit, api?: RateLimit, catalog?: RateLimit): Env {
+  return {
+    DB: {} as D1Database,
+    RATE_LIMIT_LOGIN: login,
+    RATE_LIMIT_API: api,
+    RATE_LIMIT_CATALOG: catalog,
+  };
 }
 
 const ip = (v: string) => ({ 'CF-Connecting-IP': v });
@@ -163,5 +169,80 @@ describe('CA-5: fail open', () => {
     expect(res.status).toBe(200);
     expect(logSpy.mock.calls[0]).toEqual(['rate_limit_unavailable', { binding: 'RATE_LIMIT_API' }]);
     expect(JSON.stringify(logSpy.mock.calls)).not.toContain('6.6.6.6');
+  });
+});
+
+describe('spec 023: public catalog limit (decision 038)', () => {
+  test('CA-1: the 31st catalog request in a minute gets 429 with Retry-After', async () => {
+    const e = env(fakeLimiter(10), fakeLimiter(120), fakeLimiter(30));
+    const a = app();
+    for (let i = 0; i < 30; i++) {
+      const path = i % 2 ? '/api/catalog/parts?q=x' : '/api/catalog/brands';
+      expect((await a.request(path, { headers: ip('1.1.1.1') }, e)).status).toBe(200);
+    }
+    const res = await a.request('/api/catalog/parts', { headers: ip('1.1.1.1') }, e);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe(String(RETRY_AFTER_SECONDS));
+    expect(await res.json()).toEqual({ error: 'rate_limited' });
+    expect((await a.request('/api/catalog/parts', { headers: ip('2.2.2.2') }, e)).status).toBe(200);
+  });
+
+  test('CA-2: catalog and the rest of /api count apart', async () => {
+    const api = fakeLimiter(120);
+    const catalog = fakeLimiter(30);
+    const e = env(fakeLimiter(10), api, catalog);
+    const a = app();
+    for (let i = 0; i < 31; i++)
+      await a.request('/api/catalog/parts', { headers: ip('1.1.1.1') }, e);
+    // The catalog is full, the panel API is not, and the catalog never spent the API's count.
+    expect((await a.request('/api/auth/me', { headers: ip('1.1.1.1') }, e)).status).toBe(200);
+    expect((await a.request('/api/health', { headers: ip('1.1.1.1') }, e)).status).toBe(200);
+    expect(api.keys).toHaveLength(2);
+    expect(catalog.keys).toHaveLength(31);
+  });
+
+  test('CA-2: which limiter each path counts on', () => {
+    expect(limiterFor('GET', '/api/catalog/parts')).toBe('RATE_LIMIT_CATALOG');
+    expect(limiterFor('POST', '/api/catalog/parts')).toBe('RATE_LIMIT_CATALOG');
+    expect(limiterFor('GET', '/api/catalog')).toBe('RATE_LIMIT_CATALOG');
+    expect(limiterFor('GET', '/api/catalogue')).toBe('RATE_LIMIT_API');
+    expect(limiterFor('GET', '/api/admin/parts')).toBe('RATE_LIMIT_API');
+    expect(limiterFor('POST', '/api/auth/login')).toBe('RATE_LIMIT_LOGIN');
+  });
+
+  test('CA-3: same key as the rest (CF-Connecting-IP, IPv6 by /64)', async () => {
+    const catalog = fakeLimiter(30);
+    const e = env(fakeLimiter(10), fakeLimiter(120), catalog);
+    const a = app();
+    await a.request(
+      '/api/catalog/parts',
+      { headers: { 'CF-Connecting-IP': '2001:db8:1:2::9', 'X-Forwarded-For': '8.8.8.8' } },
+      e,
+    );
+    expect(catalog.keys).toEqual(['2001:db8:1:2::/64']);
+  });
+
+  test('CA-4: without the catalog binding, requests go on and one log line names it', async () => {
+    const a = app();
+    const e = env(fakeLimiter(10), fakeLimiter(120), undefined);
+    expect((await a.request('/api/catalog/parts', { headers: ip('1.1.1.1') }, e)).status).toBe(200);
+    expect((await a.request('/api/catalog/parts', { headers: ip('1.1.1.1') }, e)).status).toBe(200);
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith('rate_limit_unavailable', {
+      binding: 'RATE_LIMIT_CATALOG',
+    });
+    expect(JSON.stringify(logSpy.mock.calls)).not.toContain('1.1.1.1');
+  });
+
+  test('CA-4: a failing catalog binding also fails open', async () => {
+    const broken = {
+      limit: async () => {
+        throw new Error('down');
+      },
+    } as unknown as RateLimit;
+    const e = env(fakeLimiter(10), fakeLimiter(120), broken);
+    expect((await app().request('/api/catalog/parts', { headers: ip('1.1.1.1') }, e)).status).toBe(
+      200,
+    );
   });
 });

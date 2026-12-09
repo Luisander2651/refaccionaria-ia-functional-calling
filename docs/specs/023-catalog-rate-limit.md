@@ -1,10 +1,10 @@
 # Spec 023 — Public catalog request limit: 30 per minute per IP
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M (`/odd:cambio`: changes a rule of decision 026, one module, no new functionality in a high-risk domain)
 - **Branch:** `spec/023-catalog-rate-limit`
 - **Depends on:** specs 003 (rate limits), 009 (public catalog routes)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 038)
 
 ## Goal
 
@@ -47,6 +47,22 @@ Public catalog requests (`/api/catalog/*`) get their own limit of **30 per minut
 
 ## Implementation notes
 
-—
+- **As planned.** `limiterFor(method, path)` in `rateLimit.ts` picks the one limiter each request counts on (login, catalog, rest of `/api`); third binding `RATE_LIMIT_CATALOG` (namespace `1003`, 30/60 s). Spec 009's route test now refuses through the catalog binding.
+- **Checked by hand** in `bun run dev`: wrangler lists the three bindings; 32 catalog requests from one client → 30 × 200 and 2 × 429; `/api/health` still 200 right after.
+- **Security** (`/odd:seguridad`): no findings. Same key and fail open as spec 003; the log line names only the binding. Paths that only look like the catalog (`/api/catalogue`, `/API/catalog`, a trailing slash) count on the API limiter and answer 404 without reading D1. `bun audit`: only the known esbuild dev advisory.
+- **Architecture:** respects A-1 to A-7; `arquitectura.md` §5 and `guia-tecnica.md` §6 list the binding. **Design:** doesn't touch screens.
+- **Untested:** the third binding on the free plan in production (next release); normal use near the limit (a visit costs 2 requests, then one per search pause).
 
-### Consumption
+### Consumo
+
+<!-- odd-consumo:rama:spec/023-catalog-rate-limit -->
+Rama `spec/023-catalog-rate-limit` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 3,194 | 746,007 | 2,749 | 0 | $0.22 |
+| **Total** | claude-opus-5-5 | 3 | 3,194 | 746,007 | 2,749 |  | $0.22 |
+
+**Costo estimado total:** $0.22 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/023-catalog-rate-limit","carril":null,"version":"0.3.0","desde":"2026-12-09T19:56:55.367Z","respuestas":3,"entrada":6,"escrituraCache":3188,"lecturaCache":746007,"salida":2749,"minutos":0,"costo":0.2201454,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":3188,"lecturaCache":746007,"salida":2749}}} -->
+<!-- /odd-consumo:rama:spec/023-catalog-rate-limit -->

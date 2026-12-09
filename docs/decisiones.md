@@ -371,7 +371,7 @@ Decided by: Mario Gutierrez, answering P-04 while spec 003 was drafted and appro
 - **What was decided:**
   - Request counters live in the Cloudflare **Workers Rate Limiting** binding: no table, no D1 writes, a 60-second window. Counts are approximate and per Cloudflare location, not one worldwide count.
   - Counted per client IP (`CF-Connecting-IP`); an IPv6 address by its /64 block, so a client can't skip the limit by changing addresses inside its block (security review of spec 003).
-  - Limits per 60 s: **10 logins per IP**; **120 requests per IP** for the rest of `/api/*`; **60 requests per token** for `/mcp` (applied in spec 017).
+  - Limits per 60 s: **10 logins per IP**; **120 requests per IP** for the rest of `/api/*` (except `/api/catalog/*`: 30, decision 038); **60 requests per token** for `/mcp` (applied in spec 017).
   - Over the limit: 429 `{ "error": "rate_limited" }` with `Retry-After: 60`, checked before the Origin check, the body and any service.
   - If the binding is missing or fails, the request goes on and a log line says so (fail open); the login lockout (decision 022) still protects passwords.
   - Design addition: the login screen shows "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo." in the same amber box as the lockout; the design has no such state.
@@ -524,3 +524,13 @@ Decided by: Mario Gutierrez, approving spec 009.
 - **Discarded alternatives:** case-only search without a migration; showing the updated date; building the detail panel.
 - **What changes:** `funcionamiento.md` §4; `diseno/LEEME.md` (departures); spec 009; parts service of spec 008 (writes `search_key`).
 - **For non-programmers:** the public page finds a part even if you type it without accents or with the words in another order, and shows only name, brand and price.
+
+## 038 — Public catalog requests get their own limit of 30 per minute per IP (2026-12-09)
+
+Decided by: Mario Gutierrez, approving spec 023 after the spec 009 security review (S-17).
+
+- **What was decided:** `/api/catalog/*` is counted on its own Rate Limiting binding, `RATE_LIMIT_CATALOG`, **30 requests per 60 s per IP** (same key as decision 026: `CF-Connecting-IP`, IPv6 by /64), and not on the 120/min of the rest of `/api`. Same 429 answer, `Retry-After: 60` and fail open as decision 026. Changes decision 026's list of limits.
+- **Why:** each public search reads the whole `parts` table (S-17); with a catalog of 500–1,000 parts (Mario, 2026-12-09), one IP at 120/min could use up the free plan's daily D1 reads in ~40 minutes and stop the catalog and the panel until the next day. At 30/min it takes ~3 h, and normal use (2 requests per visit, one per search pause) stays under it.
+- **Discarded alternatives:** a full-text index (FTS5) now — not needed at this size, kept for later in Pending; a cache — the Cloudflare cache doesn't work on `workers.dev`; lowering the whole API to 30/min — would also slow the admin panel.
+- **What changes:** decision 026 (limits); `wrangler.jsonc`; `src/worker/middleware/rateLimit.ts`; `docs/seguridad.md` (S-17); `arquitectura.md`, `guia-tecnica.md` §6.
+- **For non-programmers:** someone who searches the public catalog more than 30 times in a minute has to wait a minute; normal customers won't notice.

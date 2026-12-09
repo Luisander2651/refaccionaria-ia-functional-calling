@@ -16,6 +16,15 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-09 — Spec 023 catalog request limit 30/min (branch `spec/023-catalog-rate-limit`, on top of 009)
+
+- **Done:** after the S-17 finding, Mario gave the catalog size (500–1,000 parts) and approved spec 023 (M); decision 038 changes 026: `/api/catalog/*` counts on its own binding `RATE_LIMIT_CATALOG`, 30/min per IP. Checked by hand: 30 × 200 then 429, the rest of the API unaffected.
+- **Tests:** 398 pass. Types and Biome pass.
+- **Security:** no findings.
+
+**Untested:** the third binding in production (next release).
+
+**Next:** merge PR #33 (009), then this PR (it retargets to `main`). Then spec 010.
 ## 2026-12-09 — Spec 009 public catalog search (branch `spec/009-public-search`)
 
 - **Done:** spec 009 approved by Mario; decision 037 (search ignores accents and needs every word, with a derived `search_key` column; no updated date; no detail panel). `GET /api/catalog/parts` and `/api/catalog/brands` (public, GET only, `PublicPart` allow-list); `search_key` migration with backfill; "Consulta de precios" at `/` (screen by `odd:implementador`). In review: back button, the screen moved out of Vite's static folder `src/web/public/` (it copied sources to `dist`).

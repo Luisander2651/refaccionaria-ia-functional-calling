@@ -5,7 +5,7 @@ import type { AppEnv, Env } from '../env';
 /** Seconds the client is told to wait; the bindings' window (decision 026). */
 export const RETRY_AFTER_SECONDS = 60;
 
-type LimiterName = 'RATE_LIMIT_LOGIN' | 'RATE_LIMIT_API';
+type LimiterName = 'RATE_LIMIT_LOGIN' | 'RATE_LIMIT_API' | 'RATE_LIMIT_CATALOG';
 
 /**
  * The counting unit for an address. IPv4 as it is. IPv6 by its /64 block: one client usually
@@ -73,20 +73,23 @@ async function allowed(env: Env | undefined, name: LimiterName, key: string): Pr
   }
 }
 
-/** True for the one route with the stricter limit. */
-function isLogin(method: string, path: string): boolean {
-  return method === 'POST' && path === '/api/auth/login';
+/**
+ * The limiter a request counts on: login on its own (decision 026), the public catalog on its
+ * own (decision 038: each search reads the whole parts table, S-17), the rest of /api together.
+ */
+export function limiterFor(method: string, path: string): LimiterName {
+  if (method === 'POST' && path === '/api/auth/login') return 'RATE_LIMIT_LOGIN';
+  if (path === '/api/catalog' || path.startsWith('/api/catalog/')) return 'RATE_LIMIT_CATALOG';
+  return 'RATE_LIMIT_API';
 }
 
 /**
  * Request rate limit for /api/* (spec 003, decision 026). Runs before every other /api
- * middleware: login is counted on RATE_LIMIT_LOGIN only, everything else on RATE_LIMIT_API.
+ * middleware: each request counts on one limiter only (limiterFor).
  * Over the limit: 429 rate_limited with Retry-After, before the body is read.
  */
 export const rateLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const name: LimiterName = isLogin(c.req.method, c.req.path)
-    ? 'RATE_LIMIT_LOGIN'
-    : 'RATE_LIMIT_API';
+  const name = limiterFor(c.req.method, c.req.path);
   const key = clientKey((h) => c.req.header(h));
   if (await allowed(c.env, name, key)) return next();
   c.header('Retry-After', String(RETRY_AFTER_SECONDS));
