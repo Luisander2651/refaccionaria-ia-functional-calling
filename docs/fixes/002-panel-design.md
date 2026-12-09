@@ -1,6 +1,6 @@
 # Fix 002 — Panel screens do not follow the approved design
 
-- **Status:** In progress
+- **Status:** Done (PR #27, merged 2026-12-08)
 - **Format:** full (more than 3 files; no high-risk domain, contract or migration)
 - **Origin:** specs 021 (panel frame), 004 (Bitácora) and 007 (Marcas)
 - **Branch:** `fix/002-panel-design`
@@ -64,4 +64,16 @@ No threat touched: markup and CSS only. Names and origin texts are still rendere
 - Checked by hand with a static render (sample data, `tokens.css` + `admin.css`) in Chrome at 1440 px and in 390 px frames: Bitácora and Marcas match their boards. Not yet checked in `bun run dev` with real data.
 - The design's sample shows a manual price change with a neutral badge and the others blue; taken as sample inconsistency: every "Precio" is blue.
 
-### Consumption
+### Consumo
+
+<!-- odd-consumo:rama:fix/002-panel-design -->
+Rama `fix/002-panel-design` en este equipo (plugin odd 0.2.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 32 | 69,032 | 5,120,890 | 32,946 | 6 | $2.03 |
+| **Total** | claude-opus-5-5 | 32 | 69,032 | 5,120,890 | 32,946 |  | $2.03 |
+
+**Costo estimado total:** $2.03 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"fix/002-panel-design","carril":null,"version":"0.2.0","desde":"2026-12-09T02:04:07.935Z","respuestas":32,"entrada":66,"escrituraCache":68966,"lecturaCache":5120890,"salida":32946,"minutos":6,"costo":2.0281919999999998,"porModelo":{"claude-opus-5-5":{"respuestas":32,"entrada":66,"escrituraCache":68966,"lecturaCache":5120890,"salida":32946}}} -->
+<!-- /odd-consumo:rama:fix/002-panel-design -->

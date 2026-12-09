@@ -747,3 +747,150 @@
   flex: 1 1 200px;
   width: auto;
 }
+
+/* More shared pieces (spec 008 needed them; reuse them). */
+.panel-list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.panel-crumb {
+  font-size: 14px;
+}
+.panel-crumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.panel-field-full {
+  flex: 1 1 100%;
+}
+.panel-field-sort {
+  flex: 1 1 200px;
+}
+.icon-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Refacciones list (spec 008; design "Refacciones"). */
+.parts-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.parts-name:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+.parts-badges {
+  flex: 1 1 110px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.parts-price {
+  flex: 1 1 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.parts-sell {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 800;
+}
+.parts-updated {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.parts-confirm {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+/* While its price is edited, the row turns yellow and becomes the form (design "Editando precio"). */
+.parts-editing {
+  background: var(--color-brand-yellow-soft);
+}
+.parts-quick {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.parts-quick-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.parts-quick-label {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-warning-text);
+}
+.part-price-fields .panel-field {
+  flex: 1 1 160px;
+}
+.part-price-result {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Part form (spec 008; design "Editar refacción"): section cards and an action bar at the end. */
+.part-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.part-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+.part-section > h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.part-brand-link {
+  font-size: 14px;
+}
+.part-history h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+.part-history-list .panel-row {
+  padding: 10px 0;
+}
+.part-notice {
+  color: var(--color-success);
+  font-weight: 700;
+}
+.part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.part-actions-state,
+.part-actions-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

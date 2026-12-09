@@ -2,10 +2,10 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import { logout, me } from '../api/auth';
 import './admin.css';
-import { IconClock, IconEye, IconLogout, IconTag, Logo } from './Icons';
+import { IconClock, IconEye, IconList, IconLogout, IconTag, Logo } from './Icons';
 import { navigate } from './navigate';
 
-export type AdminPage = 'home' | 'marcas' | 'bitacora';
+export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora';
 
 /** The panel frame. Pages pass their content as children; without any, the home content shows. */
 export function AdminShell({
@@ -38,6 +38,14 @@ export function AdminShell({
       <div className="admin-layout">
         {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
         <nav aria-label="Panel" className="admin-nav">
+          <a
+            href="/admin/refacciones"
+            className="admin-nav-link"
+            aria-current={current === 'refacciones' ? 'page' : undefined}
+          >
+            <IconList />
+            <span className="admin-nav-label">Refacciones</span>
+          </a>
           <a
             href="/admin/marcas"
             className="admin-nav-link"

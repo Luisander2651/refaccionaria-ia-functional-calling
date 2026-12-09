@@ -1,6 +1,6 @@
 # Spec 007 — Brand screen
 
-- **Status:** In progress
+- **Status:** Done (PR #26, merged 2026-12-08; 390 px and 1440 px checked by Mario in DevTools)
 - **Size:** M (one screen and its routes over the brand service of spec 005; behind the existing `requireAdmin`)
 - **Branch:** `spec/007-brand-screen`
 - **Depends on:** specs 002 (session), 005 (brands), 006 (parts, for the "can't delete with parts" rule), 021 (panel frame)
@@ -52,7 +52,7 @@ The admin lists, creates, renames and deletes brands from the panel ("Marcas"), 
 - **Test helper:** `src/worker/testing/session.ts` (`adminSession`, `insertTestPart`) for route tests.
 - **Fixed during the manual check:** the "Ya existe la marca…" message stayed on screen after starting another action (it even named the old spelling after a rename); it now clears when the name field changes or another row action starts.
 - **Checked by hand in `wrangler dev`:** create "Lenín"; "LENIN" refused with the duplicate message; rename to "Lenin Industrial"; with one local sample part, the row shows "No se puede eliminar: tiene 1 refacción." and the API answers 409 `brand_in_use`; create "Temporal", "Eliminar" asks "¿Eliminar la marca Temporal?", "Sí, eliminar" removes it. Local data left: brand "Lenin Industrial" with the part "Rodillo de prueba".
-- **Untested:** 390 px and 1440 px (the session's browser window is fixed): check in DevTools.
+- **Checked by Mario in DevTools (2026-12-08):** 390 px and 1440 px look right.
 - **Architecture:** respects A-1 to A-7.
 - **Security:** `/odd:seguridad` on the diff: no findings. Routes behind `requireAdmin`, the Origin check and the rate limit; bodies strict with zod; ids checked as UUIDs; the delete is guarded twice (count and foreign key); names rendered as text. `bun audit`: only the known esbuild advisory.
 
@@ -67,9 +67,9 @@ Rama `spec/007-brand-screen` en este equipo (plugin odd 0.2.0). Lo actualizan so
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 4,435 | 1,436,188 | 4,611 | 1 | $0.40 |
-| **Total** | claude-opus-5-5 | 3 | 4,435 | 1,436,188 | 4,611 |  | $0.40 |
+| Sesión principal | claude-opus-5-5 | 42 | 52,175 | 21,415,802 | 39,290 | 18 | $5.33 |
+| **Total** | claude-opus-5-5 | 42 | 52,175 | 21,415,802 | 39,290 |  | $5.33 |
 
-**Costo estimado total:** $0.40 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/007-brand-screen","carril":null,"version":"0.2.0","desde":"2026-12-08T19:03:28.505Z","respuestas":3,"entrada":6,"escrituraCache":4429,"lecturaCache":1436188,"salida":4611,"minutos":1,"costo":0.40162660000000006,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":4429,"lecturaCache":1436188,"salida":4611}}} -->
+**Costo estimado total:** $5.33 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/007-brand-screen","carril":null,"version":"0.2.0","desde":"2026-12-08T19:03:28.505Z","respuestas":42,"entrada":92,"escrituraCache":52083,"lecturaCache":21415802,"salida":39290,"minutos":18,"costo":5.329743400000001,"porModelo":{"claude-opus-5-5":{"respuestas":42,"entrada":92,"escrituraCache":52083,"lecturaCache":21415802,"salida":39290}}} -->
 <!-- /odd-consumo:rama:spec/007-brand-screen -->

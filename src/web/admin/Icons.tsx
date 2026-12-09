@@ -117,3 +117,30 @@ export function Logo() {
     </svg>
   );
 }
+
+/** Breadcrumb "← Refacciones" of the part form. */
+export const IconBack = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M15 6l-6 6 6 6" />
+  </Stroke>
+);
+
+/**
+ * Deactivate a part (not in the design, which deletes: parts are deactivated, decision 019).
+ * The design's eye with a slash across it.
+ */
+export const IconEyeOff = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="M4 4l16 16" />
+  </Stroke>
+);
+
+/** Reactivate a part: an arrow turning back. */
+export const IconUndo = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M9 14l-5-5 5-5" />
+    <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+  </Stroke>
+);

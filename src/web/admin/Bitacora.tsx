@@ -45,7 +45,20 @@ const PERIOD_LABELS: Record<Period, string> = {
 };
 const PERIOD_ORDER: Period[] = ['30d', '7d', 'year', 'all'];
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+export const MONTHS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
 
 const FIELD_LABELS: Record<keyof AuditValue, string> = {
   name: 'Nombre',
@@ -164,7 +177,7 @@ function Values({ entry }: { entry: AuditEntry }) {
   );
 }
 
-function Entry({ entry }: { entry: AuditEntry }) {
+export function Entry({ entry }: { entry: AuditEntry }) {
   return (
     <li className="panel-row">
       <div className="bitacora-when">

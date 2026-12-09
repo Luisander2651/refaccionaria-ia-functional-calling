@@ -445,6 +445,20 @@ Decided by: Mario Gutierrez, approving spec 006.
 - **What changes:** spec 006; `guia-tecnica.md` §4 (column names); `funcionamiento.md` §5 (limits).
 - **For non-programmers:** prices go from one cent to a million pesos and margins up to 1,000 %; anything outside that is refused so a typo can't slip into the catalog.
 
+## 032 — Parts in the panel: stale edits refused; design change for "Refacciones" and "Editar refacción" (2026-12-08)
+
+Decided by: Mario Gutierrez, approving spec 008.
+
+- **What was decided:**
+  - Every edit, deactivation and reactivation of a part carries the `updatedAt` the admin saw; if the part changed since, the request is refused (409 `stale`) and neither the change nor an audit entry is written. The audit insert is conditional on the update having happened, in the same batch (A-4).
+  - Parts are never deleted from the panel (decision 019); a no-op edit writes nothing.
+  - The list keeps the design's quick price edit ("Editando precio"), with buy price and margin or sell price and a live preview (Mario, 2026-12-08).
+  - Design change: no codes, part numbers, systems, part types, synonyms, measurements, machines or photo (decision 010); buy price + margin or sell price instead of one "Precio vigente" (decisions 004, 012); "Eliminar" becomes "Desactivar"/"Reactivar" (decision 019); filters Buscar, Marca, Estado and Ordenar (no "Sistema"); no proposals banner and no "Ver ficha pública" until specs 014 and 010.
+- **Why:** an audit entry must record the value that was really replaced; with two people (or two tabs) editing, the second save would otherwise log a wrong "old value".
+- **Discarded alternatives:** last write wins; editing the price only in the part's page.
+- **What changes:** spec 008; `db/audit.ts` gains a guarded insert; `diseno/LEEME.md`.
+- **For non-programmers:** if someone else changed a part while you were editing it, the system asks you to reload instead of overwriting.
+
 ## 033 — Design change: the panel header shows the design's logo with the brand tag "Refaccionaria Gutiérrez" (2026-12-08)
 
 Decided by: Mario Gutierrez, in fix 002.
