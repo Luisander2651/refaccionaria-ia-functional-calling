@@ -468,3 +468,21 @@ Decided by: Mario Gutierrez, in fix 002.
 - **Discarded alternatives:** "Juquilita" as in the design (different from the login); "Refacciones Tortilleras" (the previous plain text).
 - **What changes:** decision 025 ("store name only" now means logo + brand tag + panel line); `diseno/LEEME.md` departures table.
 - **For non-programmers:** the panel's top bar now has the logo and the same name as the login page.
+
+## 034 — Design change: the design's "Versión 2 (rotulado)" is the reference, with a written design system (2026-12-08)
+
+Decided by: Mario Gutierrez, with `/odd:diseno actualizar`.
+
+- **What was decided:**
+  - The page "Versión 2 (rotulado)" of the Claude Design prototype replaces "Versión 1" as the screen reference (`diseno/prototipo/V2-*.dc.html`).
+  - `diseno/sistema-de-diseno.md` (version 1 · Rotulado) is the reviewed version of those files: screens follow it. If it and the design files disagree, the system wins; if it and a decision disagree, the decision wins.
+  - **Panel on phones:** the sections go in a bottom tab bar (as v2), replacing "the side navigation sits above the content" of decision 025. From 1024 px, a side bar with the session (avatar, name, email) at the top and "Cerrar sesión" at the bottom; that keeps decision 025's "session in the side navigation".
+  - **Brand and login text:** the brand is "Gutiérrez" (login card and panel top bar) and the login title is "¡Qué gusto verte!", as in v2. This replaces the texts of decisions 023 ("Acceso al panel", "Refaccionaria Gutiérrez") and 033.
+  - **Public catalog:** v2 calls it "Consulta de precios" with texts for the counter; it stays the **public** catalog, with texts for any customer (spec 009).
+  - **Vocabulary:** "refacción" in the panel, "pieza" in public pages and counts.
+  - Departures that still hold (decisions 004, 005, 010, 017, 019, 029) are listed in `diseno/LEEME.md`.
+- **Why:** a more legible, sign-like look for a parts counter, and one written set of tokens and components so screens stop drifting from the design (fix 002).
+- **Discarded alternatives:** keeping both versions in the repo (v1 stays in git history); the menu above the content on phones; keeping "Acceso al panel" / "Refaccionaria Gutiérrez"; turning the catalog into a counter tool.
+- **What changes:** decisions 023, 025 (navigation on phones) and 033 (texts); `diseno/LEEME.md`; `.claude/odd.md` (Design). The done screens (specs 002/021, 004, 007, 008) no longer match the design: one new spec moves them to design system v1. Specs 009, 010 and 014 are written against v2.
+- **For non-programmers:** the site gets a new look (black and yellow, condensed letters, big prices). On a phone the panel's menu moves to buttons at the bottom of the screen. The store name shown is "Gutiérrez".
+

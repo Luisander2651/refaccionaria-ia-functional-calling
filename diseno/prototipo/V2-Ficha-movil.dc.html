@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Ficha de pieza (móvil)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ECEAE4}
+*{box-sizing:border-box}
+a{color:#1F5FAD}a:hover{color:#174A87}
+:focus-visible{outline:3px solid #1F5FAD;outline-offset:2px}
+.root{font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.5;color:#161412;background:#ECEAE4;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+.cond{font-family:'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;line-height:1.02;margin:0;letter-spacing:-0.01em}
+.h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1;margin:0}
+.h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;line-height:1.15;margin:0}
+.lead{font-size:18px;color:#57524A;margin:0;max-width:60ch}
+.sm{font-size:14px}.mut{color:#57524A}
+@media (max-width:1023px){.only-d{display:none !important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;font-family:Barlow,sans-serif;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;border:2px solid #161412;transition:transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn-pri{background:#161412;color:#F5CF0A}.btn-pri:hover{color:#F5CF0A;background:#2B2824}
+.btn-sec{background:#FFFFFF;color:#161412}.btn-sec:hover{color:#161412;background:#F5F4F0}
+.btn-ok{background:#2E7D32;border-color:#2E7D32;color:#FFFFFF}.btn-ok:hover{color:#FFFFFF}
+.btn-del{background:#FFFFFF;border-color:#B3141E;color:#B3141E}
+.btn-txt{background:transparent;border-color:transparent;color:#161412;padding:0 10px}
+.btn-sm{min-height:44px;padding:0 14px;font-size:15px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:1px solid #D6D2C8;background:#FFFFFF;color:#161412;cursor:pointer}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label,.lbl{font-size:15px;font-weight:700}
+.inp{height:48px;width:100%;padding:0 14px;border-radius:8px;border:1px solid #7F786C;background:#FFFFFF;font-family:Barlow,sans-serif;font-size:16px;color:#161412}
+.inp-y{border:2px solid #161412}
+.box{background:#FFFFFF;border:1px solid #D6D2C8;border-radius:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700;line-height:22px;white-space:nowrap;border:1px solid transparent}
+.b-n{background:#F5F4F0;border-color:#D6D2C8;color:#161412}.b-g{background:#E3F1E4;color:#1F5E23}.b-b{background:#E4ECF7;color:#174A87}
+.b-a{background:#FCEFC7;color:#7A4E00}.b-r{background:#FBE7E8;color:#B3141E}.b-y{background:#F5CF0A;color:#161412}
+.code{font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:0.02em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+.kv dt{font-size:14px;color:#57524A}.kv dd{margin:0;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ginga{background-color:#FFFFFF;background-image:linear-gradient(90deg,rgba(31,95,173,.55) 50%,transparent 50%),linear-gradient(rgba(31,95,173,.55) 50%,transparent 50%);background-size:20px 20px}
+/* admin */
+.shell{display:block}
+.side{display:none}
+.tabbar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#161412;border-top:3px solid #F5CF0A}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:600}
+.tabbar a[aria-current=page]{color:#F5CF0A}
+.main{padding:20px 16px 32px;display:flex;flex-direction:column;gap:20px;min-width:0}
+/* catálogo */
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D6D2C8;border-radius:12px}
+.pitem{border-bottom:1px solid #D6D2C8}
+.pitem a{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;color:#161412;text-decoration:none}
+.pthumb{width:64px;height:64px;border-radius:8px;background:#ECEAE4;display:flex;align-items:center;justify-content:center;color:#57524A}
+.pprice{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;text-align:right}
+.split{display:flex;flex-direction:column;gap:24px}
+@media (min-width:768px){
+.wrap{padding-left:32px;padding-right:32px}
+.h1{font-size:48px}.h2{font-size:32px}
+.main{padding:28px 32px 48px}
+}
+@media (min-width:1024px){
+.only-m{display:none !important}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:#FFFFFF;border-right:1px solid #D6D2C8}
+.tabbar{display:none}
+.plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:transparent;border:0}
+.pitem{border:1px solid #D6D2C8;border-radius:12px;background:#FFFFFF}
+.pitem a{grid-template-columns:1fr;padding:12px;gap:10px;height:100%;align-content:start}
+.pthumb{width:100%;height:150px}
+.pprice{text-align:left}
+.split{flex-direction:row;align-items:flex-start}
+}
+@media (min-width:1280px){.plist{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</helmet>
+<div class="root">
+<header style="background: #F5CF0A; border-bottom: 3px solid #161412"><div class="wrap" style="display: flex; align-items: center; gap: 10px; min-height: 60px"><a href="V2-Catalogo-movil.dc.html" class="btn btn-txt btn-sm" style="padding-left: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 6l-6 6 6 6"></path></svg>Buscar otra pieza</a><span style="margin-left: auto; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 48 48" style="flex: none"><circle cx="24" cy="24" r="22" fill="#F5CF0A" stroke="#161412" stroke-width="3"></circle><circle cx="24" cy="24" r="16.5" fill="none" stroke="#161412" stroke-width="1.5"></circle><text x="24" y="32.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="25" fill="#161412">G</text></svg><span class="cond" style="font-weight: 800; font-size: 22px">Gutiérrez</span></span></div></header><main class="wrap" style="padding-top: 20px; padding-bottom: 32px; max-width: 880px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; gap: 8px"><span class="badge b-n">Rodillos</span></div><h1 class="h1">Rodillo de masa 8" inoxidable</h1><div class="box" style="padding: 20px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="cond" style="font-weight: 800; font-size: 64px; line-height: 1">$1,850.00</span><span class="mut">Actualizado el 21 nov 2026. Antes: $1,720.00</span></div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid #D6D2C8; border-radius: 8px"><span style="display: flex; flex-direction: column"><span class="sm mut">Código</span><span class="code" style="font-size: 26px">ROD-0142</span></span><button type="button" class="ibtn" aria-label="Copiar código"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V4H4v12h4"></path></svg></button></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid #D6D2C8; border-radius: 8px"><span style="display: flex; flex-direction: column"><span class="sm mut">Número de parte del fabricante</span><span class="code" style="font-size: 26px">CEL-88213</span></span><button type="button" class="ibtn" aria-label="Copiar número de parte del fabricante"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V4H4v12h4"></path></svg></button></div></div></div><div class="split" style="gap: 16px"><section class="box" style="flex: 1 1 0; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 10px"><h2 class="h3">Máquinas</h2><ul style="list-style: none; margin: 0; padding: 0"><li style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #D6D2C8"><strong>Celorio <span class="code">C-60</span></strong><span class="sm mut">Delantero y trasero</span></li><li style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #D6D2C8"><strong>Celorio <span class="code">C-80</span></strong><span class="sm mut">Delantero</span></li><li style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #D6D2C8"><strong>Celorio <span class="code">C-100</span></strong><span class="sm mut">Con chumacera ROD-0158</span></li></ul></section><section class="box" style="flex: 1 1 0; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 10px"><h2 class="h3">Datos</h2><dl class="kv"><dt>Largo</dt><dd>8" (203 mm)</dd><dt>Diámetro</dt><dd>3" (76 mm)</dd><dt>Eje</dt><dd>1" con cuñero de 1/4"</dd><dt>Material</dt><dd>Acero inoxidable 304</dd><dt>También le dicen</dt><dd>rodillo laminador, cilindro de masa, RM-8</dd></dl></section></div><div role="img" aria-label="Foto del rodillo" style="height: 220px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D6D2C8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#57524A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg></div></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 1750}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
