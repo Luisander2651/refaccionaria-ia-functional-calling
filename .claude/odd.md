@@ -106,6 +106,8 @@ Project-specific rules that do not fit above. Each skill reads its subsection an
 
 - Any spec that touches the parts table follows its contract in decision 010 (id UUID, name, brand, buy price, margin, sell price; nothing else).
 - Any spec with screens reads its screen in `diseno/prototipo/` and the "departs from the decisions" table in `diseno/LEEME.md` first.
+- Panel screens are built from the shared pieces in `src/web/admin/admin.css` (`panel-card`, `panel-list`, `panel-row`, `btn`, `icon-btn`, `badge`…) and `Icons.tsx`; a piece the design has and the CSS lacks is added there, not as a screen-only class (fix 002).
+- Before the PR, compare each screen with its board, piece by piece: containers (what sits inside which white card), rows, buttons (text or icon), badges and colours, and the frame. Every difference is either fixed or listed as a design change.
 
 ### fix
 

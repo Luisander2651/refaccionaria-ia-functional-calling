@@ -1,0 +1,119 @@
+/**
+ * Panel icons, with the same strokes as the design (diseno/prototipo/*.dc.html).
+ * Decorative only: the text or aria-label of their button or link says what they do.
+ * No inline styles (CSP style-src 'self'): size and spacing come from admin.css.
+ */
+
+import type { ReactNode } from 'react';
+
+type IconProps = { size?: 18 | 20 | 22 };
+
+function Stroke({ size = 20, children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="panel-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** Navigation: Refacciones. */
+export const IconList = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+  </Stroke>
+);
+
+/** Navigation: Marcas (the design's "Categorías y máquinas"); also "Editar precio". */
+export const IconTag = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M3 12V4h8l10 10-8 8z" />
+    <circle cx="8" cy="8" r="1.5" />
+  </Stroke>
+);
+
+/** Navigation: Propuestas; also the proposals banner. */
+export const IconInbox = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M3 13l3-8h12l3 8v6H3z" />
+    <path d="M3 13h5l1 3h6l1-3h5" />
+  </Stroke>
+);
+
+/** Navigation: Bitácora. */
+export const IconClock = (p: IconProps) => (
+  <Stroke {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Stroke>
+);
+
+/** Navigation: Ver catálogo público; also "Ver ficha pública". */
+export const IconEye = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Stroke>
+);
+
+export const IconLogout = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
+  </Stroke>
+);
+
+export const IconPlus = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Stroke>
+);
+
+export const IconCheck = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M5 12l5 5 9-10" />
+  </Stroke>
+);
+
+export const IconPencil = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    <path d="M13 7l4 4" />
+  </Stroke>
+);
+
+export const IconTrash = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+  </Stroke>
+);
+
+/** The store logo of the design's header: a stack of tortillas in a red, yellow and green seal. */
+export function Logo() {
+  return (
+    <svg aria-hidden="true" className="panel-logo" width="44" height="44" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#C8102E" />
+      <circle cx="24" cy="24" r="19.5" fill="#F6D10F" />
+      <circle cx="24" cy="24" r="16" fill="#2E7D32" />
+      <circle cx="24" cy="24" r="13" fill="#FFFFFF" />
+      <g stroke="#8A5A00" strokeWidth="1.2" fill="#D99A2B">
+        <ellipse cx="24" cy="31" rx="9" ry="3" />
+        <ellipse cx="24" cy="28" rx="9" ry="3" />
+        <ellipse cx="24" cy="25" rx="9" ry="3" />
+        <ellipse cx="24" cy="22" rx="9" ry="3" />
+      </g>
+      <g stroke="#D99A2B" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M24 11v3M17 13l1.5 2.4M31 13l-1.5 2.4" />
+      </g>
+    </svg>
+  );
+}

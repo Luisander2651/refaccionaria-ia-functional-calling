@@ -16,6 +16,12 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-08 — Fix 002: panel screens follow the design (branch `fix/002-panel-design`)
+
+- **Done:** Mario saw the panel drift from the design (lists not inside one card, filters loose, text buttons, plain header). Fix 002 builds the design's pieces once (`panel-*` classes in `admin.css`, `Icons.tsx`) and moves the frame, Bitácora and Marcas onto them. Decision 033: header with the design's logo and the brand tag "Refaccionaria Gutiérrez". New rule in `.claude/odd.md`: compare each screen with its board before the PR.
+- **Next:** merge the fix; then spec 008 merges `main` and moves Refacciones and the part form onto the same pieces (list bar, icon buttons, quick edit as a yellow row, form section cards, breadcrumb, bottom action bar) before its CA-12 hand check and PR.
+- **Untested:** checked with a static render at 1440 px and 390 px; not yet in `bun run dev` with real data.
+
 ## 2026-12-08 — Spec 007 brand screen implemented (branch `spec/007-brand-screen`)
 
 - **Done:** spec 006 closed (Done). Spec 007 approved by Mario: routes `/api/admin/brands` (list with part counts, create, rename, delete only without parts) and the "Marcas" screen with its nav link.

@@ -177,4 +177,30 @@ describe('BitacoraView', () => {
   test('CA-8: no inline styles', () => {
     expect(render({ entries: [base], nextBefore: 1 })).not.toContain(' style=');
   });
+
+  test('fix 002: filters in a white card; all entries in one list card, coloured by kind', () => {
+    const html = render({
+      entries: [
+        base,
+        { ...base, id: 2, kind: 'create', oldValue: null },
+        {
+          ...base,
+          id: 3,
+          kind: 'deactivate',
+          oldValue: { active: true },
+          newValue: { active: false },
+        },
+        { ...base, id: 4, kind: 'edit', origin: 'proposal', originText: 'x' },
+      ],
+    });
+    expect(html).toContain('<section class="panel-card" aria-label="Filtros">');
+    expect(html.match(/<section class="panel-list" aria-label="Registros">/g)).toHaveLength(1);
+    expect(html.match(/<li class="panel-row">/g)).toHaveLength(4);
+    expect(html).toContain('<span class="badge badge-info">Precio</span>');
+    expect(html).toContain('<span class="badge badge-success">Alta</span>');
+    expect(html).toContain('<span class="badge badge-danger">Desactivación</span>');
+    expect(html).toContain('<span class="badge">Edición</span>');
+    expect(html).toContain('<span class="badge">Manual</span>');
+    expect(html).toContain('<span class="badge badge-warning">Propuesta de Claude</span>');
+  });
 });

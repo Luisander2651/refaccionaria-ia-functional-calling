@@ -444,3 +444,13 @@ Decided by: Mario Gutierrez, approving spec 006.
 - **Discarded alternatives:** storing pesos with decimals or the margin as a float; clamping out-of-range values.
 - **What changes:** spec 006; `guia-tecnica.md` §4 (column names); `funcionamiento.md` §5 (limits).
 - **For non-programmers:** prices go from one cent to a million pesos and margins up to 1,000 %; anything outside that is refused so a typo can't slip into the catalog.
+
+## 033 — Design change: the panel header shows the design's logo with the brand tag "Refaccionaria Gutiérrez" (2026-12-08)
+
+Decided by: Mario Gutierrez, in fix 002.
+
+- **What was decided:** the panel's yellow bar shows the design's logo (tortilla seal), the red tag "Refaccionaria Gutiérrez" and below it "PANEL DE ADMINISTRACIÓN". The design says "Juquilita".
+- **Why:** the same brand the login shows (decision 023); the panel and the login look like one product.
+- **Discarded alternatives:** "Juquilita" as in the design (different from the login); "Refacciones Tortilleras" (the previous plain text).
+- **What changes:** decision 025 ("store name only" now means logo + brand tag + panel line); `diseno/LEEME.md` departures table.
+- **For non-programmers:** the panel's top bar now has the logo and the same name as the login page.

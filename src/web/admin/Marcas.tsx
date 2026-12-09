@@ -12,6 +12,7 @@ import {
 } from '../api/brands';
 import { AdminShell } from './AdminHome';
 import './admin.css';
+import { IconCheck, IconPencil, IconPlus, IconTrash } from './Icons';
 import { navigate } from './navigate';
 
 /** "Marcas" screen (spec 007; design "Categorías y máquinas", brand tab; decisions 005, 030). */
@@ -83,120 +84,133 @@ export function MarcasView({
 }: MarcasViewProps) {
   return (
     <>
-      <h1>Marcas</h1>
-      <p className="bitacora-lead">
-        Cada refacción pertenece a una marca; la marca también es su categoría en el catálogo.
-      </p>
-
-      <form className="marcas-new" onSubmit={onCreate}>
-        <div className="bitacora-field">
-          <label htmlFor="marca-nueva">Nueva marca</label>
-          <input
-            id="marca-nueva"
-            maxLength={60}
-            value={newName}
-            onChange={(e) => onNewNameChange?.(e.target.value)}
-          />
+      <div className="panel-head">
+        <div className="panel-head-text">
+          <h1>Marcas</h1>
+          <p className="panel-lead">
+            Cada refacción pertenece a una marca; la marca también es su categoría en el catálogo.
+          </p>
         </div>
-        <button type="submit" className="marcas-button marcas-primary" disabled={busy}>
-          Agregar
-        </button>
-      </form>
-      {createMessage ? (
-        <p role="alert" className="bitacora-error">
-          {createMessage}
-        </p>
-      ) : null}
+      </div>
 
       {loadError ? (
-        <p role="alert" className="bitacora-error">
+        <p role="alert" className="panel-error">
           {MSG_LOAD_ERROR}
         </p>
       ) : null}
 
-      {loaded && !loadError && brands.length === 0 ? (
-        <p className="bitacora-empty">Todavía no hay marcas. Agrega la primera arriba.</p>
-      ) : null}
+      <section className="panel-list" aria-label="Marcas">
+        <form className="panel-list-add" onSubmit={onCreate}>
+          <div className="panel-field panel-field-wide">
+            <label htmlFor="marca-nueva">Nueva marca</label>
+            <input
+              id="marca-nueva"
+              maxLength={60}
+              placeholder="Nombre del fabricante"
+              value={newName}
+              onChange={(e) => onNewNameChange?.(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            <IconPlus size={18} />
+            Agregar
+          </button>
+          {createMessage ? (
+            <p role="alert" className="panel-error panel-row-message">
+              {createMessage}
+            </p>
+          ) : null}
+        </form>
 
-      {brands.length > 0 ? (
-        <ul className="marcas-list">
-          {brands.map((b) => {
-            const mode = row?.id === b.id ? row.mode : null;
-            return (
-              <li key={b.id} className="marcas-row">
-                {mode === 'edit' ? (
-                  <form className="marcas-edit" onSubmit={onSaveEdit}>
-                    <label htmlFor={`marca-${b.id}`} className="marcas-sr">
-                      Nombre de la marca
-                    </label>
-                    <input
-                      id={`marca-${b.id}`}
-                      maxLength={60}
-                      value={editName}
-                      onChange={(e) => onEditNameChange?.(e.target.value)}
-                    />
-                    <button type="submit" className="marcas-button marcas-primary" disabled={busy}>
-                      Guardar
-                    </button>
-                    <button type="button" className="marcas-button" onClick={onCancel}>
-                      Cancelar
-                    </button>
-                  </form>
-                ) : (
-                  <>
-                    <span className="marcas-name">{b.name}</span>
-                    <span className="marcas-count">{partsLabel(b.parts)}</span>
-                    {mode === 'confirm' ? (
-                      <span className="marcas-actions">
-                        <span className="marcas-question">¿Eliminar la marca {b.name}?</span>
-                        <button
-                          type="button"
-                          className="marcas-button marcas-danger"
-                          disabled={busy}
-                          onClick={() => onConfirmDelete?.(b)}
-                        >
-                          Sí, eliminar
-                        </button>
-                        <button type="button" className="marcas-button" onClick={onCancel}>
-                          Cancelar
-                        </button>
+        {loaded && !loadError && brands.length === 0 ? (
+          <p className="panel-empty">Todavía no hay marcas. Agrega la primera arriba.</p>
+        ) : null}
+
+        {brands.length > 0 ? (
+          <ul className="panel-rows">
+            {brands.map((b) => {
+              const mode = row?.id === b.id ? row.mode : null;
+              return (
+                <li key={b.id} className="panel-row">
+                  {mode === 'edit' ? (
+                    <form className="marcas-edit" onSubmit={onSaveEdit}>
+                      <label htmlFor={`marca-${b.id}`} className="sr-only">
+                        Nombre de la marca
+                      </label>
+                      <input
+                        id={`marca-${b.id}`}
+                        className="panel-input"
+                        maxLength={60}
+                        value={editName}
+                        onChange={(e) => onEditNameChange?.(e.target.value)}
+                      />
+                      <button type="button" className="btn btn-secondary" onClick={onCancel}>
+                        Cancelar
+                      </button>
+                      <button type="submit" className="btn btn-primary" disabled={busy}>
+                        <IconCheck size={18} />
+                        Guardar
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <span className="panel-row-main">
+                        <span className="panel-row-title">{b.name}</span>
                       </span>
-                    ) : (
-                      <span className="marcas-actions">
-                        <button
-                          type="button"
-                          className="marcas-button"
-                          aria-label={`Editar ${b.name}`}
-                          onClick={() => onStartEdit?.(b)}
-                        >
-                          Editar
-                        </button>
-                        {b.parts > 0 ? (
-                          <span className="marcas-note">{inUseMessage(b.parts)}</span>
-                        ) : (
+                      <span className="panel-row-meta">{partsLabel(b.parts)}</span>
+                      {mode === 'confirm' ? (
+                        <span className="panel-row-actions">
+                          <span className="panel-note">¿Eliminar la marca {b.name}?</span>
+                          <button type="button" className="btn btn-secondary" onClick={onCancel}>
+                            Cancelar
+                          </button>
                           <button
                             type="button"
-                            className="marcas-button"
-                            aria-label={`Eliminar ${b.name}`}
-                            onClick={() => onAskDelete?.(b)}
+                            className="btn btn-danger"
+                            disabled={busy}
+                            onClick={() => onConfirmDelete?.(b)}
                           >
-                            Eliminar
+                            Sí, eliminar
                           </button>
-                        )}
-                      </span>
-                    )}
-                  </>
-                )}
-                {mode && rowMessage ? (
-                  <p role="alert" className="bitacora-error marcas-row-message">
-                    {rowMessage}
-                  </p>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+                        </span>
+                      ) : (
+                        <span className="panel-row-actions">
+                          {b.parts > 0 ? (
+                            <span className="panel-note">{inUseMessage(b.parts)}</span>
+                          ) : null}
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={`Editar ${b.name}`}
+                            onClick={() => onStartEdit?.(b)}
+                          >
+                            <IconPencil />
+                          </button>
+                          {b.parts > 0 ? null : (
+                            <button
+                              type="button"
+                              className="icon-btn icon-btn-danger"
+                              aria-label={`Eliminar ${b.name}`}
+                              onClick={() => onAskDelete?.(b)}
+                            >
+                              <IconTrash />
+                            </button>
+                          )}
+                        </span>
+                      )}
+                    </>
+                  )}
+                  {mode && rowMessage ? (
+                    <p role="alert" className="panel-error panel-row-message">
+                      {rowMessage}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </section>
     </>
   );
 }
