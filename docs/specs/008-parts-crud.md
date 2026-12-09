@@ -141,13 +141,25 @@ Audit entries per change (spec 004 kinds): create → `create` (name, brand, pri
 
 <!-- When done: what changed from the plan and why, what each agent did, what was corrected in review and what was left untested. -->
 
+- **T1 (contracts) and T2 (services, guarded audit, routes):** main session. T2 added `insertAuditEntryIfPartStamp` (Drizzle `insert().select()` from `parts` guarded by `updated_at`) and runs the audit inserts before the guarded update in one D1 batch (decision 032); the race test proves two concurrent PATCHes give one `ok`, one `stale` and one audit entry.
+- **T3 (screens):** agent `odd:implementador` in a worktree. Choices it made, kept after review:
+  - after creating a part the admin goes back to the list (not to the new part's page);
+  - "Desactivar refacción" in the form also asks for confirmation (the spec only asked in the list);
+  - on `stale` the list shows the notice and reloads; the form shows the notice ("Recarga para ver la versión actual") but does not reload, so the admin's typing is not lost;
+  - singular count line ("1 refacción activa en el catálogo.");
+  - its Spanish messages ("El margen debe estar entre 0 % y 1000 %.", "Escribe el margen o el precio de venta, pero no los dos.", "Quedará en $X de venta, con margen de Y %.").
+- **Corrected in review:** Biome template literals in `shared/money.ts`; `PartRow` inferred from the query (db rules); `.match(` instead of `.exec(` (architecture test).
+- **Design rework (fix 002):** Mario found the panel drifting from the design. After fix 002 (shared `panel-*` pieces) was merged, both screens moved onto them: filters in a card; one list card with the bar "Mostrando a–b de N · Página p de M", ruled rows and the pager at its foot; brand as a badge, sell price large with "Act. …" under it, buy price and margin on the sub-line; 44 px icon buttons (tag = edit price, pencil = edit, eye with a slash = deactivate, turning arrow = reactivate — the design's trash icon would say "delete", and parts are only deactivated, decision 019); while its price is edited the row turns yellow and becomes the form. The form got the breadcrumb "← Refacciones", the "Datos generales" and "Precio" cards (with "Últimos cambios" inside Precio) and an action bar at the end (deactivate or reactivate at the left, Cancelar and Guardar cambios at the right). Checked with a static render at 1440 px and 390 px.
+- **Architecture:** respects A-1 to A-4 (routes call services, services call `db/`, contracts only in `shared/`, audit statements returned to the caller's batch).
+- **Untested:** CA-12 by hand in `bun run dev` with real data.
+
 ### Consumption
 
 <!-- The table is written automatically by odd's hooks on the spec branch. Below, by hand: -->
 
-- **Parallel tasks:** —
-- **Main-session corrections to delegated work:** —
-- **Rework rounds:** —
+- **Parallel tasks:** none (T3 started after T2 was merged into the branch).
+- **Main-session corrections to delegated work:** Biome template literals; design rework after fix 002.
+- **Rework rounds:** 1 (screens moved onto the design pieces).
 
 ### Consumo
 
