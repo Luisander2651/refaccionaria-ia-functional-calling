@@ -1,6 +1,6 @@
 # Spec 024 — Public catalog cached in the Worker's memory, reloaded on change
 
-- **Status:** In progress
+- **Status:** Done (PR #37, 2026-12-09)
 - **Size:** M (one module: public catalog read path; one migration that only adds indexes)
 - **Branch:** `spec/024-catalog-cache`
 - **Depends on:** specs 009, 010, 023
@@ -72,9 +72,9 @@ Rama `spec/024-catalog-cache` en este equipo (plugin odd 0.3.0). Lo actualizan s
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 25 | 34,417 | 8,631,121 | 30,646 | 18 | $2.51 |
-| **Total** | claude-opus-5-5 | 25 | 34,417 | 8,631,121 | 30,646 |  | $2.51 |
+| Sesión principal | claude-opus-5-5 | 32 | 39,743 | 11,187,982 | 32,392 | 22 | $3.08 |
+| **Total** | claude-opus-5-5 | 32 | 39,743 | 11,187,982 | 32,392 |  | $3.08 |
 
-**Costo estimado total:** $2.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/024-catalog-cache","carril":null,"version":"0.3.0","desde":"2026-12-09T20:49:57.179Z","respuestas":25,"entrada":50,"escrituraCache":34367,"lecturaCache":8631121,"salida":30646,"minutos":18,"costo":2.5111792,"porModelo":{"claude-opus-5-5":{"respuestas":25,"entrada":50,"escrituraCache":34367,"lecturaCache":8631121,"salida":30646}}} -->
+**Costo estimado total:** $3.08 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/024-catalog-cache","carril":null,"version":"0.3.0","desde":"2026-12-09T20:49:57.179Z","respuestas":32,"entrada":66,"escrituraCache":39677,"lecturaCache":11187982,"salida":32392,"minutos":22,"costo":3.0840853999999998,"porModelo":{"claude-opus-5-5":{"respuestas":32,"entrada":66,"escrituraCache":39677,"lecturaCache":11187982,"salida":32392}}} -->
 <!-- /odd-consumo:rama:spec/024-catalog-cache -->
