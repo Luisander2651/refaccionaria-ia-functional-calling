@@ -136,8 +136,8 @@ export function PriceFields({
   const v = priceView(state);
   return (
     <>
-      <div className="part-price-fields">
-        <div className="bitacora-field">
+      <div className="panel-fields part-price-fields">
+        <div className="panel-field">
           <label htmlFor={`${idPrefix}-buy`}>{buyLabel}</label>
           <input
             id={`${idPrefix}-buy`}
@@ -147,7 +147,7 @@ export function PriceFields({
             onChange={(e) => onChange?.({ ...state, buy: e.target.value, touched: true })}
           />
         </div>
-        <div className="bitacora-field">
+        <div className="panel-field">
           <label htmlFor={`${idPrefix}-margin`}>{marginLabel}</label>
           <input
             id={`${idPrefix}-margin`}
@@ -159,7 +159,7 @@ export function PriceFields({
             }
           />
         </div>
-        <div className="bitacora-field">
+        <div className="panel-field">
           <label htmlFor={`${idPrefix}-sell`}>{sellLabel}</label>
           <input
             id={`${idPrefix}-sell`}
@@ -173,7 +173,7 @@ export function PriceFields({
         </div>
       </div>
       {v.error ? (
-        <p role="alert" className="bitacora-error">
+        <p role="alert" className="panel-error">
           {v.error}
         </p>
       ) : null}

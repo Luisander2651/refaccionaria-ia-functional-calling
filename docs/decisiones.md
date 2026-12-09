@@ -458,3 +458,13 @@ Decided by: Mario Gutierrez, approving spec 008.
 - **Discarded alternatives:** last write wins; editing the price only in the part's page.
 - **What changes:** spec 008; `db/audit.ts` gains a guarded insert; `diseno/LEEME.md`.
 - **For non-programmers:** if someone else changed a part while you were editing it, the system asks you to reload instead of overwriting.
+
+## 033 — Design change: the panel header shows the design's logo with the brand tag "Refaccionaria Gutiérrez" (2026-12-08)
+
+Decided by: Mario Gutierrez, in fix 002.
+
+- **What was decided:** the panel's yellow bar shows the design's logo (tortilla seal), the red tag "Refaccionaria Gutiérrez" and below it "PANEL DE ADMINISTRACIÓN". The design says "Juquilita".
+- **Why:** the same brand the login shows (decision 023); the panel and the login look like one product.
+- **Discarded alternatives:** "Juquilita" as in the design (different from the login); "Refacciones Tortilleras" (the previous plain text).
+- **What changes:** decision 025 ("store name only" now means logo + brand tag + panel line); `diseno/LEEME.md` departures table.
+- **For non-programmers:** the panel's top bar now has the logo and the same name as the login page.

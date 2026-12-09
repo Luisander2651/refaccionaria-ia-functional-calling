@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import { logout, me } from '../api/auth';
 import './admin.css';
+import { IconClock, IconEye, IconList, IconLogout, IconTag, Logo } from './Icons';
 import { navigate } from './navigate';
 
 export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora';
@@ -20,10 +21,20 @@ export function AdminShell({
 }) {
   return (
     <div className="admin-page">
-      {/* Decision 025: the top bar has the store name only; the session is in the side navigation. */}
+      {/* Decision 025: the top bar has the store only; the session is in the side navigation.
+          Decision 033: logo of the design with the brand tag of the login. */}
       <header className="admin-header">
-        <span className="admin-brand">Refacciones Tortilleras</span>
+        <div className="admin-header-inner">
+          <a href="/admin" className="admin-brand">
+            <Logo />
+            <span className="admin-brand-text">
+              <span className="admin-brand-tag">Refaccionaria Gutiérrez</span>
+              <span className="admin-brand-sub">Panel de administración</span>
+            </span>
+          </a>
+        </div>
       </header>
+      <div aria-hidden="true" className="admin-cloth" />
       <div className="admin-layout">
         {/* Each section of the panel adds its link here, in the spec that builds its screen. */}
         <nav aria-label="Panel" className="admin-nav">
@@ -32,28 +43,33 @@ export function AdminShell({
             className="admin-nav-link"
             aria-current={current === 'refacciones' ? 'page' : undefined}
           >
-            Refacciones
+            <IconList />
+            <span className="admin-nav-label">Refacciones</span>
           </a>
           <a
             href="/admin/marcas"
             className="admin-nav-link"
             aria-current={current === 'marcas' ? 'page' : undefined}
           >
-            Marcas
+            <IconTag />
+            <span className="admin-nav-label">Marcas</span>
           </a>
           <a
             href="/admin/bitacora"
             className="admin-nav-link"
             aria-current={current === 'bitacora' ? 'page' : undefined}
           >
-            Bitácora
+            <IconClock />
+            <span className="admin-nav-label">Bitácora</span>
           </a>
-          <a href="/" className="admin-nav-link">
+          <a href="/" className="admin-nav-link admin-nav-public">
+            <IconEye size={18} />
             Ver catálogo público
           </a>
           <div className="admin-session">
             <span className="admin-user">{email}</span>
-            <button type="button" className="admin-logout" onClick={onLogout}>
+            <button type="button" className="btn btn-secondary" onClick={onLogout}>
+              <IconLogout size={18} />
               Cerrar sesión
             </button>
           </div>

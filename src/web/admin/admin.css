@@ -216,54 +216,129 @@
   outline-offset: 2px;
 }
 
+/* Panel frame — design "Refacciones" (diseno/prototipo/Refacciones.dc.html) and decisions 025, 033:
+   yellow bar with the logo and brand tag, checkered strip, side navigation and content up to 1440 px. */
 .admin-header {
+  background: var(--color-brand-yellow);
+  border-bottom: 3px solid var(--color-brand-red);
+}
+.admin-header-inner,
+.admin-layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding-left: clamp(16px, 3vw, 32px);
+  padding-right: clamp(16px, 3vw, 32px);
+}
+.admin-header-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-  background: var(--color-brand-yellow);
-  border-bottom: 4px solid var(--color-brand-red);
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 .admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.panel-logo {
+  flex: none;
+}
+.admin-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.admin-brand-tag {
+  align-self: flex-start;
+  background: var(--color-brand-red);
+  color: #ffffff;
   font-family: var(--font-title);
   font-weight: 800;
   font-size: 22px;
+  line-height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
 }
-/* Side navigation (decision 025): a column at the left from 900 px; above the content below. */
+.admin-brand-sub {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.admin-cloth {
+  height: 14px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(90deg, rgba(31, 95, 173, 0.55) 50%, transparent 50%),
+    linear-gradient(rgba(31, 95, 173, 0.55) 50%, transparent 50%);
+  background-size: 14px 14px;
+}
+/* Side navigation (decision 025): a column at the left from 900 px; above the content below,
+   where its links wrap two per row as in the design. */
 .admin-layout {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
+  gap: 24px;
+  padding-top: 24px;
+  padding-bottom: 48px;
 }
 .admin-nav {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 8px;
+  box-sizing: border-box;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
 }
 .admin-nav-link {
+  flex: 1 1 150px;
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
   padding: 0 12px;
+  box-sizing: border-box;
   border-radius: 10px;
+  border: 1px solid transparent;
   color: var(--color-text);
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
 }
 .admin-nav-link:hover {
   background: var(--color-brand-yellow-soft);
 }
+.admin-nav-link[aria-current="page"] {
+  background: var(--color-brand-yellow-soft);
+  border-color: var(--color-warning);
+}
+.admin-nav-label {
+  flex: 1;
+}
+.admin-nav-public {
+  font-size: 14px;
+  color: var(--color-link);
+}
+.admin-nav-public:hover {
+  color: var(--color-link-hover);
+}
+.panel-icon {
+  flex: none;
+}
 .admin-session {
+  flex: 1 1 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
   padding: 12px 12px 4px;
   border-top: 1px solid var(--color-border);
 }
@@ -272,25 +347,23 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.admin-logout {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid var(--color-text);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
 .admin-body {
   flex: 1;
   min-width: 0;
-  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .admin-body h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(28px, 3vw, 34px);
+  line-height: 1.1;
   overflow-wrap: anywhere;
+}
+.admin-body p {
+  margin: 0;
 }
 @media (min-width: 900px) {
   /* The seal and the card stay side by side and shrink instead of wrapping
@@ -301,7 +374,6 @@
   .admin-layout {
     flex-direction: row;
     align-items: flex-start;
-    padding: 24px;
   }
   .admin-nav {
     flex: 0 0 240px;
@@ -316,34 +388,156 @@
 .admin-loading {
   padding: 24px 16px;
 }
+.admin-page input:focus-visible,
+.admin-page select:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
 
-/* Bitácora (spec 004). Classes only: the CSP blocks inline styles. */
-.admin-nav-link[aria-current="page"] {
-  background: var(--color-brand-yellow-soft);
-  border-left: 4px solid var(--color-brand-red);
+/* Shared pieces of every panel screen, as the design draws them. Classes only: the CSP blocks
+   inline styles. */
+
+/* Title row: title and lead at the left, actions at the right. */
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
 }
-.bitacora-lead {
-  margin: 0 0 16px;
-  color: var(--color-text-secondary);
-}
-.bitacora-filters {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.bitacora-field {
+.panel-head-text {
+  flex: 1 1 320px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 0;
 }
-.bitacora-field label {
+.panel-lead {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.panel-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* White card (filters, form sections). */
+.panel-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(27, 27, 27, 0.06);
+  box-sizing: border-box;
+}
+
+/* A list lives inside one white card; rows are separated by a line. */
+.panel-list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.panel-list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
   font-size: 14px;
   font-weight: 700;
+  color: var(--color-text-secondary);
 }
-.bitacora-field input,
-.bitacora-field select {
+/* The strip at the top of a list where a new item is added (design "Categorías y máquinas"). */
+.panel-list-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.panel-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.panel-row:last-child {
+  border-bottom: 0;
+}
+.panel-row-main {
+  flex: 999 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.panel-row-title {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.panel-row-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.panel-row-meta {
+  flex: 1 1 120px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.panel-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.panel-row-message {
+  flex: 1 1 100%;
+}
+.panel-empty {
+  padding: 16px;
+  color: var(--color-text-secondary);
+}
+
+/* Fields: label above a 44 px control. */
+.panel-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.panel-field {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.panel-field-wide {
+  flex: 1 1 280px;
+}
+.panel-field label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.panel-field input,
+.panel-field select,
+.panel-input {
   width: 100%;
   min-width: 0;
   height: 44px;
@@ -356,198 +550,112 @@
   font-size: 16px;
   color: var(--color-text);
 }
-.admin-page input:focus-visible,
-.admin-page select:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: 2px;
-}
-.bitacora-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.bitacora-entry {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 14px 16px;
-}
-.bitacora-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+
+/* Buttons. */
+.btn {
+  display: inline-flex;
   align-items: center;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-}
-.bitacora-admin {
-  overflow-wrap: anywhere;
-}
-.bitacora-kind {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--color-brand-yellow-soft);
-  color: var(--color-text);
-  font-weight: 700;
-}
-.bitacora-part {
-  margin: 8px 0;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-.bitacora-values {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
-  margin: 0;
-}
-.bitacora-values dt {
-  color: var(--color-text-secondary);
-}
-.bitacora-values dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.bitacora-origin {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border);
-  font-size: 14px;
-}
-.bitacora-origin-label {
-  font-weight: 700;
-}
-.bitacora-origin-text {
-  margin: 4px 0 0;
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
-}
-.bitacora-empty,
-.bitacora-error {
-  padding: 16px 0;
-}
-.bitacora-error {
-  color: var(--color-brand-red);
-  font-weight: 700;
-}
-.bitacora-more {
-  margin-top: 16px;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 18px;
+  box-sizing: border-box;
   border-radius: 10px;
-  border: 1px solid var(--color-text);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: inherit;
+  font-family: var(--font-text);
   font-size: 15px;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
-.bitacora-more:disabled {
+.btn-primary {
+  background: var(--color-brand-red);
+  color: #ffffff;
+  border: 1px solid var(--color-brand-red);
+}
+.btn-primary:hover {
+  color: #ffffff;
+}
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-text-muted);
+}
+.btn-secondary:hover {
+  color: var(--color-text);
+}
+.btn-danger {
+  background: var(--color-surface);
+  color: var(--color-brand-red);
+  border: 1px solid var(--color-brand-red);
+}
+.btn:disabled {
   opacity: 0.7;
   cursor: progress;
 }
-@media (min-width: 900px) {
-  .bitacora-filters {
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-  }
-}
-
-/* "Marcas" screen (spec 007). Reuses the Bitácora field, error and empty styles. */
-.marcas-new {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  margin: 16px 0 8px;
-}
-.marcas-new .bitacora-field {
-  flex: 1 1 240px;
-}
-.marcas-list {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.marcas-row {
-  display: flex;
-  flex-wrap: wrap;
+.icon-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-.marcas-name {
-  font-weight: 800;
-  flex: 1 1 160px;
-  overflow-wrap: anywhere;
-}
-.marcas-count {
-  color: var(--color-text-secondary);
-}
-.marcas-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.marcas-question,
-.marcas-note {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-.marcas-edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 100%;
-}
-.marcas-edit input {
-  flex: 1 1 200px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  font: inherit;
-}
-.marcas-button {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid var(--color-text);
-  background: var(--color-surface);
   color: var(--color-text);
-  font: inherit;
-  font-weight: 700;
   cursor: pointer;
 }
-.marcas-primary {
-  background: var(--color-brand-red);
-  border-color: var(--color-brand-red);
-  color: #ffffff;
-}
-.marcas-danger {
-  border-color: var(--color-brand-red);
+.icon-btn-danger {
   color: var(--color-brand-red);
 }
-.marcas-button:disabled {
-  opacity: 0.6;
-  cursor: default;
+
+/* Badges: kind of change, origin, state. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
-.marcas-row-message {
-  flex: 1 1 100%;
-  margin: 0;
+.badge-info {
+  background: var(--color-link-soft);
+  color: var(--color-link);
+  border-color: var(--color-link);
 }
-.marcas-sr {
+.badge-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+.badge-danger {
+  background: var(--color-brand-red-soft);
+  color: var(--color-brand-red);
+  border-color: var(--color-brand-red);
+}
+.badge-warning {
+  background: var(--color-brand-yellow-soft);
+  border-color: var(--color-warning);
+}
+
+/* Messages. */
+.panel-error {
+  color: var(--color-brand-red);
+  font-weight: 700;
+}
+.panel-note {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -556,155 +664,233 @@
   white-space: nowrap;
 }
 
-/* "Refacciones" list and part form (spec 008). Reuses the Marcas buttons and Bitácora fields. */
-.parts-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.parts-add,
-.parts-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  text-decoration: none;
-}
-.parts-list {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
+/* Bitácora (spec 004): three columns per row — when and who; kind, part and change; origin. */
+.bitacora-when {
+  flex: 1 1 170px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
-.parts-row {
+.bitacora-date {
+  font-size: 14px;
+  font-weight: 800;
+}
+.bitacora-admin {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.bitacora-what {
+  flex: 999 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bitacora-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  gap: 8px;
 }
-.parts-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.parts-name {
+.bitacora-part {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 16px;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
-.parts-brand,
-.parts-updated {
+.bitacora-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: 14px;
   color: var(--color-text-secondary);
+}
+.bitacora-value {
+  display: flex;
+  gap: 4px;
+}
+.bitacora-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bitacora-values strong {
+  color: var(--color-text);
+}
+.bitacora-origin {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.bitacora-origin-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.bitacora-more {
+  align-self: flex-start;
+}
+
+/* Marcas (spec 007; design "Categorías y máquinas", brand tab). */
+.marcas-edit {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.marcas-edit .panel-input {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+/* More shared pieces (spec 008 needed them; reuse them). */
+.panel-list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.panel-crumb {
   font-size: 14px;
 }
-.parts-tag {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--color-warning-soft);
-  color: var(--color-warning-text);
-  font-size: 13px;
+.panel-crumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
   font-weight: 700;
 }
-.parts-prices {
-  display: flex;
-  gap: 16px;
-  margin: 0;
+.panel-field-full {
+  flex: 1 1 100%;
 }
-.parts-prices dt {
-  color: var(--color-text-secondary);
-  font-size: 13px;
+.panel-field-sort {
+  flex: 1 1 200px;
 }
-.parts-prices dd {
-  margin: 0;
+.icon-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
-.parts-prices .parts-sell {
+
+/* Refacciones list (spec 008; design "Refacciones"). */
+.parts-name {
+  font-size: 16px;
   font-weight: 800;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.parts-name:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+.parts-badges {
+  flex: 1 1 110px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.parts-price {
+  flex: 1 1 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.parts-sell {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 800;
+}
+.parts-updated {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.parts-confirm {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+/* While its price is edited, the row turns yellow and becomes the form (design "Editando precio"). */
+.parts-editing {
+  background: var(--color-brand-yellow-soft);
 }
 .parts-quick {
   flex: 1 1 100%;
-  padding: 12px 16px;
-  background: var(--color-brand-yellow-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-.parts-quick h2 {
-  margin: 0 0 4px;
-  font-size: 18px;
-}
-.parts-quick-name {
-  margin: 0;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-.part-price-fields {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  margin: 12px 0;
+}
+.parts-quick-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.parts-quick-label {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-warning-text);
+}
+.part-price-fields .panel-field {
+  flex: 1 1 160px;
 }
 .part-price-result {
-  margin: 0 0 12px;
+  margin: 0;
   font-weight: 700;
 }
-.parts-pages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 16px;
-  color: var(--color-text-secondary);
-}
+
+/* Part form (spec 008; design "Editar refacción"): section cards and an action bar at the end. */
 .part-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 640px;
-  margin-top: 16px;
+  gap: 20px;
+}
+.part-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+.part-section > h2 {
+  margin: 0;
+  font-size: 20px;
 }
 .part-brand-link {
-  color: var(--color-link);
   font-size: 14px;
 }
-.part-note,
-.part-state {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 14px;
+.part-history h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 800;
 }
-.part-state {
-  font-weight: 700;
+.part-history-list .panel-row {
+  padding: 10px 0;
 }
 .part-notice {
-  margin: 0;
   color: var(--color-success);
   font-weight: 700;
 }
 .part-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.part-actions-state,
+.part-actions-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-}
-.part-state-box,
-.part-history {
-  max-width: 640px;
-  margin-top: 24px;
-}
-.parts-link:focus-visible {
-  outline: 3px solid var(--color-link);
-  outline-offset: 2px;
-}
-@media (min-width: 900px) {
-  .part-price-fields {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }

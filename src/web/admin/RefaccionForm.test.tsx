@@ -168,3 +168,21 @@ describe('navigation', () => {
     expect(out).toContain('href="/admin/refacciones" class="admin-nav-link" aria-current="page"');
   });
 });
+
+describe('as the design (fix 002 pieces)', () => {
+  test('breadcrumb, section cards, history inside Precio, action bar at the end', () => {
+    const html = render();
+    expect(html.indexOf('<nav aria-label="Ruta" class="panel-crumb">')).toBeLessThan(
+      html.indexOf('<h1>'),
+    );
+    expect(html).toContain('Datos generales');
+    const price = html.indexOf('id="part-price-title"');
+    expect(price).toBeGreaterThan(html.indexOf('id="part-general-title"'));
+    expect(html.indexOf('Últimos cambios')).toBeGreaterThan(price);
+    const bar = html.indexOf('class="panel-card part-actions"');
+    expect(bar).toBeGreaterThan(html.indexOf('Últimos cambios'));
+    expect(html.indexOf('Desactivar refacción')).toBeGreaterThan(bar);
+    expect(html.indexOf('Guardar cambios')).toBeGreaterThan(html.indexOf('Desactivar refacción'));
+    expect(html).not.toContain(' style=');
+  });
+});

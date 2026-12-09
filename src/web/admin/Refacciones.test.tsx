@@ -79,7 +79,7 @@ describe('screen texts', () => {
       '$1,237.00',
       '35 %',
       '35.5 %',
-      '<dd class="parts-sell">$1,670.00</dd>',
+      '<span class="parts-sell">$1,670.00</span>',
       'Desactivada</span>',
       'Editar precio',
       'aria-label="Editar precio de Rodillo"',
@@ -175,7 +175,7 @@ describe('quick price edit', () => {
     expect(priceView(state).payload).toBeNull();
     const html = render({ row, price: state });
     expect(html).toContain('El precio de venta no puede ser menor que el de compra.');
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>Guardar precio/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>(<svg.*?<\/svg>)?Guardar precio/);
   });
   test('untouched or unparseable: no payload', () => {
     expect(
@@ -217,5 +217,30 @@ describe('deactivate and messages', () => {
           'Alguien más cambió esta refacción mientras la editabas. Recarga para ver la versión actual.',
       }),
     ).toContain('Alguien más cambió');
+  });
+});
+
+describe('as the design (fix 002 pieces)', () => {
+  test('filters in a card; one list card with its bar, rows and pager; icon buttons', () => {
+    const html = render();
+    expect(html).toContain('<section class="panel-card" aria-label="Filtros">');
+    expect(
+      html.match(/<section class="panel-list" aria-label="Lista de refacciones">/g),
+    ).toHaveLength(1);
+    expect(html.indexOf('class="panel-list-bar"')).toBeLessThan(
+      html.indexOf('<ul class="panel-rows">'),
+    );
+    expect(html).toContain('<nav class="panel-list-foot" aria-label="Páginas">');
+    expect(html).toContain('class="icon-btn" aria-label="Editar precio de Rodillo"');
+    expect(html).toContain('class="icon-btn" aria-label="Editar Rodillo"');
+    expect(html).toContain('class="icon-btn icon-btn-danger" aria-label="Desactivar Rodillo"');
+  });
+  test('the row being priced turns into the yellow edit row', () => {
+    const html = render({ row: { id: A, mode: 'price' } });
+    expect(html).toContain('<li class="panel-row parts-editing">');
+    expect(html).not.toContain('aria-label="Editar precio de Rodillo"');
+  });
+  test('no pager on a single page', () => {
+    expect(render({ pages: 1 })).not.toContain('panel-list-foot');
   });
 });

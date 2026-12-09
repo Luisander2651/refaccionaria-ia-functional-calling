@@ -92,3 +92,15 @@ describe('CA-5: actions and messages', () => {
     expect(html).not.toContain('<script>');
   });
 });
+
+describe('fix 002: as the design', () => {
+  test('one list card with the new-brand strip on top; icon buttons for edit and delete', () => {
+    const html = render();
+    expect(html.match(/<section class="panel-list" aria-label="Marcas">/g)).toHaveLength(1);
+    expect(html).toContain('<form class="panel-list-add">');
+    expect(html.indexOf('panel-list-add')).toBeLessThan(html.indexOf('<ul class="panel-rows">'));
+    expect(html.match(/<li class="panel-row">/g)).toHaveLength(3);
+    expect(html).toContain('class="icon-btn" aria-label="Editar Celorio"');
+    expect(html).toContain('class="icon-btn icon-btn-danger" aria-label="Eliminar Lenin"');
+  });
+});

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   AuditEntry,
   AuditKind,
@@ -140,6 +140,19 @@ function hasActiveFilters(f: Filters): boolean {
   return f.q.trim() !== '' || f.kind !== '' || f.origin !== '' || f.period !== 'all';
 }
 
+/** Badge colour per kind, as in the design: price blue, create and reactivate green, deactivate red. */
+const KIND_BADGES: Record<AuditKind, string> = {
+  price: 'badge badge-info',
+  create: 'badge badge-success',
+  edit: 'badge',
+  deactivate: 'badge badge-danger',
+  reactivate: 'badge badge-success',
+};
+const ORIGIN_BADGES: Record<AuditOrigin, string> = {
+  manual: 'badge',
+  proposal: 'badge badge-warning',
+};
+
 function Values({ entry }: { entry: AuditEntry }) {
   const keys = FIELD_ORDER.filter((k) => entry.newValue[k] !== undefined);
   return (
@@ -154,10 +167,10 @@ function Values({ entry }: { entry: AuditEntry }) {
           </>
         );
         return (
-          <Fragment key={k}>
+          <div key={k} className="bitacora-value">
             <dt>{FIELD_LABELS[k]}</dt>
             <dd>{changed ? <strong>{text}</strong> : text}</dd>
-          </Fragment>
+          </div>
         );
       })}
     </dl>
@@ -166,16 +179,20 @@ function Values({ entry }: { entry: AuditEntry }) {
 
 export function Entry({ entry }: { entry: AuditEntry }) {
   return (
-    <li className="bitacora-entry">
-      <div className="bitacora-meta">
+    <li className="panel-row">
+      <div className="bitacora-when">
         <span className="bitacora-date">{formatDateTime(entry.at)}</span>
         <span className="bitacora-admin">{entry.adminEmail}</span>
-        <span className="bitacora-kind">{KIND_LABELS[entry.kind]}</span>
       </div>
-      <h2 className="bitacora-part">{entry.partName}</h2>
-      <Values entry={entry} />
+      <div className="bitacora-what">
+        <div className="bitacora-title">
+          <span className={KIND_BADGES[entry.kind]}>{KIND_LABELS[entry.kind]}</span>
+          <h2 className="bitacora-part">{entry.partName}</h2>
+        </div>
+        <Values entry={entry} />
+      </div>
       <div className="bitacora-origin">
-        <span className="bitacora-origin-label">{ORIGIN_LABELS[entry.origin]}</span>
+        <span className={ORIGIN_BADGES[entry.origin]}>{ORIGIN_LABELS[entry.origin]}</span>
         {entry.originText ? <p className="bitacora-origin-text">{entry.originText}</p> : null}
       </div>
     </li>
@@ -205,84 +222,97 @@ export function BitacoraView({
   const set = (patch: Partial<Filters>) => onFiltersChange?.({ ...filters, ...patch });
   return (
     <>
-      <h1>Bitácora de cambios</h1>
-      <p className="bitacora-lead">
-        Cada cambio de precio, alta, edición, desactivación y reactivación, con quién, cuándo y de
-        dónde salió.
-      </p>
-      <div className="bitacora-filters">
-        <div className="bitacora-field">
-          <label htmlFor="bitacora-q">Buscar</label>
-          <input
-            id="bitacora-q"
-            type="search"
-            maxLength={100}
-            value={filters.q}
-            onChange={(e) => set({ q: e.target.value })}
-          />
-        </div>
-        <div className="bitacora-field">
-          <label htmlFor="bitacora-kind">Tipo de cambio</label>
-          <select
-            id="bitacora-kind"
-            value={filters.kind}
-            onChange={(e) => set({ kind: e.target.value as Filters['kind'] })}
-          >
-            <option value="">Todos</option>
-            {KIND_ORDER.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="bitacora-field">
-          <label htmlFor="bitacora-origin">Origen</label>
-          <select
-            id="bitacora-origin"
-            value={filters.origin}
-            onChange={(e) => set({ origin: e.target.value as Filters['origin'] })}
-          >
-            <option value="">Todos</option>
-            <option value="manual">Manual</option>
-            <option value="proposal">Propuesta de Claude</option>
-          </select>
-        </div>
-        <div className="bitacora-field">
-          <label htmlFor="bitacora-period">Periodo</label>
-          <select
-            id="bitacora-period"
-            value={filters.period}
-            onChange={(e) => set({ period: e.target.value as Period })}
-          >
-            {PERIOD_ORDER.map((p) => (
-              <option key={p} value={p}>
-                {PERIOD_LABELS[p]}
-              </option>
-            ))}
-          </select>
+      <div className="panel-head">
+        <div className="panel-head-text">
+          <h1>Bitácora de cambios</h1>
+          <p className="panel-lead">
+            Cada cambio de precio, alta, edición, desactivación y reactivación, con quién, cuándo y
+            de dónde salió.
+          </p>
         </div>
       </div>
+      <section className="panel-card" aria-label="Filtros">
+        <div className="panel-fields">
+          <div className="panel-field panel-field-wide">
+            <label htmlFor="bitacora-q">Buscar</label>
+            <input
+              id="bitacora-q"
+              type="search"
+              maxLength={100}
+              value={filters.q}
+              onChange={(e) => set({ q: e.target.value })}
+            />
+          </div>
+          <div className="panel-field">
+            <label htmlFor="bitacora-kind">Tipo de cambio</label>
+            <select
+              id="bitacora-kind"
+              value={filters.kind}
+              onChange={(e) => set({ kind: e.target.value as Filters['kind'] })}
+            >
+              <option value="">Todos</option>
+              {KIND_ORDER.map((k) => (
+                <option key={k} value={k}>
+                  {KIND_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="panel-field">
+            <label htmlFor="bitacora-origin">Origen</label>
+            <select
+              id="bitacora-origin"
+              value={filters.origin}
+              onChange={(e) => set({ origin: e.target.value as Filters['origin'] })}
+            >
+              <option value="">Todos</option>
+              <option value="manual">Manual</option>
+              <option value="proposal">Propuesta de Claude</option>
+            </select>
+          </div>
+          <div className="panel-field">
+            <label htmlFor="bitacora-period">Periodo</label>
+            <select
+              id="bitacora-period"
+              value={filters.period}
+              onChange={(e) => set({ period: e.target.value as Period })}
+            >
+              {PERIOD_ORDER.map((p) => (
+                <option key={p} value={p}>
+                  {PERIOD_LABELS[p]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </section>
       {error ? (
-        <p role="alert" className="bitacora-error">
+        <p role="alert" className="panel-error">
           No se pudo cargar la bitácora. Intenta de nuevo.
         </p>
       ) : null}
       {entries.length > 0 ? (
-        <ul className="bitacora-list">
-          {entries.map((e) => (
-            <Entry key={e.id} entry={e} />
-          ))}
-        </ul>
+        <section className="panel-list" aria-label="Registros">
+          <ul className="panel-rows">
+            {entries.map((e) => (
+              <Entry key={e.id} entry={e} />
+            ))}
+          </ul>
+        </section>
       ) : loading || error ? null : (
-        <p className="bitacora-empty">
+        <p className="panel-list panel-empty">
           {hasActiveFilters(filters)
             ? 'No hay cambios con estos filtros.'
             : 'Todavía no hay cambios registrados.'}
         </p>
       )}
       {nextBefore !== null ? (
-        <button type="button" className="bitacora-more" disabled={loading} onClick={onLoadMore}>
+        <button
+          type="button"
+          className="btn btn-secondary bitacora-more"
+          disabled={loading}
+          onClick={onLoadMore}
+        >
           Cargar más
         </button>
       ) : null}

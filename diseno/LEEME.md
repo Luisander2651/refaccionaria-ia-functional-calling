@@ -25,7 +25,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | Propuestas por revisar (price updates, doubtful, possible new products) | `prototipo/Propuestas.dc.html` | 014 |
 | Bitácora (audit log, filters, CSV export) | `prototipo/Bitacora.dc.html` | 004 |
 
-Shared parts: public header (yellow bar with red border, "Juquilita" logo, "Acceso admin"), public footer, and the admin header + side navigation (Refacciones, Categorías y máquinas, Agente de notas, Propuestas with counter, Bitácora, Ver catálogo público).
+Shared parts (built once in `src/web/admin/admin.css` as `panel-*` classes and `Icons.tsx` — fix 002; new screens reuse them): public header (yellow bar with red border, "Juquilita" logo, "Acceso admin"), public footer, and the admin header + side navigation (Refacciones, Categorías y máquinas, Agente de notas, Propuestas with counter, Bitácora, Ver catálogo público).
 
 ## Where the design departs from the decisions (the decision wins)
 
@@ -45,6 +45,7 @@ Recorded on import (2026-11-29). Each spec applies these when it builds the scre
 | Inicio de sesión | Title "¡Qué gusto verte!"; brand tag "Gutiérrez" | Title "Acceso al panel"; brand tag "Refaccionaria Gutiérrez" (Mario, 2026-12-04) | 023 |
 | Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
 | Admin header + side navigation | Admin name and "Cerrar sesión" at the right of the yellow top bar | Top bar with the store name only; email and "Cerrar sesión" at the end of the side navigation, at every width (spec 021) | 025 |
+| Admin header | Brand tag "Juquilita" | Same logo, brand tag "Refaccionaria Gutiérrez" as on the login (fix 002) | 033 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
 | Bitácora | "Exportar CSV"; kinds Precio, Alta, Edición, Eliminación; origin "Nota de compra"; part codes; admin name | No CSV; kinds Precio, Alta, Edición, Desactivación, Reactivación; origin "Manual" or "Propuesta de Claude" with its origin text; no codes; admin email (spec 004) | 029 |
 
