@@ -16,6 +16,15 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-09 — Spec 010 product page (branch `spec/010-product-page`)
+
+- **Done:** PR #35 (spec 023) merged and marked Done; branch `spec/009-public-search` deleted (its code was the same as `main`; #34 had merged into it after #33 landed). Spec 010 approved by Mario; decision 039 (design change: brand, name and price only). `GET /api/catalog/parts/:id` and the page `/pieza/<id>`; catalog rows are links. Mario proposed caching the catalog in the Worker's memory, reloaded only when parts or brands change (with a 60 s safety reload): next spec, 024.
+- **Tests:** 413 pass. Types, Biome and build pass.
+- **Security:** no findings.
+
+**Untested:** 390 px in a real browser.
+
+**Next:** Mario reviews the PR. Then draft spec 024 (Worker cache of the public catalog: version check of one row, full reload only on change, 60 s safety; index migration on `updated_at`).
 ## 2026-12-09 — Spec 023 catalog request limit 30/min (branch `spec/023-catalog-rate-limit`, on top of 009)
 
 - **Done:** after the S-17 finding, Mario gave the catalog size (500–1,000 parts) and approved spec 023 (M); decision 038 changes 026: `/api/catalog/*` counts on its own binding `RATE_LIMIT_CATALOG`, 30/min per IP. Checked by hand: 30 × 200 then 429, the rest of the API unaffected.

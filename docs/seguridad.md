@@ -80,7 +80,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Risk:** the public catalog or its API leaks what each part costs and the margin applied (commercially sensitive).
 - **Required:** public routes return only explicitly allow-listed fields (sell price, never buy price or margin); public responses are built from a dedicated zod schema, not from the full row.
 - **Tested:** every public route's response is checked to contain no buy price or margin field, including search and product page.
-- **Covered so far:** spec 006: `PublicPart` (`shared/parts.ts`) allow-lists id, name, brand name and sell price, with a test that fails if it gains a buy, cost or margin key. The public routes (specs 009, 010) must build their answers with it.
+- **Covered so far:** spec 006: `PublicPart` (`shared/parts.ts`) allow-lists id, name, brand name and sell price, with a test that fails if it gains a buy, cost or margin key. The public routes build their answers with it and test the exact keys: search (spec 009) and product page (spec 010).
 
 **S-09 — Upload abuse.** OWASP A06 · ASVS V5. **No longer applies (decision 017):** note photos go to Claude Desktop and never reach our server. Kept for the record; if the system ever accepts uploads again, it applies as written.
 

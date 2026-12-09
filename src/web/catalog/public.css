@@ -277,8 +277,12 @@
     font-size: 48px;
   }
 }
-.pub-ficha-card {
+.pub-ficha-card,
+.pub-ficha .pub-empty,
+.pub-ficha .panel-alert {
   align-self: stretch;
+}
+.pub-ficha-card {
   padding: 20px;
 }
 .pub-ficha-price {

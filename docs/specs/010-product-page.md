@@ -55,7 +55,13 @@ Design changes to record at approval (one decision): no code, part number and th
 
 ## Implementation notes
 
-—
+- **As planned**, all in the main session (M). Server: `findCatalogPartRow` (active part by id, public columns), `getCatalogPart`, `GET /api/catalog/parts/:id` (UUID check first; same 404 for unknown, inactive and malformed ids). Web: `fetchCatalogPart` (one request), `src/web/catalog/Ficha.tsx` (pure `FichaView` + loader, like the catalog), rows of the catalog wrapped in one link each (`pub-row-link`), route `/pieza/...` in `App.tsx`.
+- **Corrected while building:** the first draft of `fetchCatalogPart` made two requests per page (it would have spent the 30/min catalog limit twice); rewritten to one. Focus ring added for links inside the page (`.pub-main a`).
+- **Design:** follows design system v1 (§7.10, §7.3, badge, §8 "Product page"); content 880 px like the board; title 36/48 px and price 48 px written as values (the system's `--text-h1` token doesn't change at 768 px and there is no 48 px price token). Departures in decision 039.
+- **Checked by hand** in `bun run dev` at 1440 px: a result opens its page (badge, name, $170.00, tab title "Rodillo de masa 8" · Gutiérrez"); "Buscar otra pieza" goes back to `/?q=rodillo` with its 4 results; an unknown id shows "Esta pieza no está en el catálogo."; no console or CSP errors.
+- **Security** (`/odd:seguridad`): no findings (S-13, S-05, S-06, S-17, decision 019; no open redirect: the back link is always `/`, history only for a same-origin catalog referrer). `bun audit`: only the known esbuild dev advisory.
+- **Architecture:** respects A-1 to A-7.
+- **Untested:** 390 px in a real browser (Chrome stays wide); Mario checks it in DevTools.
 
 ### Consumo
 
