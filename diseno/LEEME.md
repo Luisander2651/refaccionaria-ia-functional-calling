@@ -17,13 +17,13 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | ------ | ------------------------- | ----- |
 | Consulta de precios — the **public catalog** (search, filter chips, results, detail at the side) | `prototipo/V2-Catalogo.dc.html` | 009 |
 | Ficha de pieza (product page) | `prototipo/V2-Ficha.dc.html` | 010 |
-| Inicio de sesión — "Sello pintado" in the v2 style (login, error, lockout) | `prototipo/V2-Acceso.dc.html` | 002, 021 |
-| Refacciones (admin table, inline price edit, proposals banner) | `prototipo/V2-Refacciones.dc.html` | 008 |
-| Editar refacción (part form, price history) | `prototipo/V2-RefaccionForm.dc.html` | 008 |
-| Máquinas y sistemas → **Marcas** (decision 005) | `prototipo/V2-Catalogos.dc.html` | 007 (built: brand list only) |
+| Inicio de sesión — "Sello pintado" in the v2 style (login, error, lockout) | `prototipo/V2-Acceso.dc.html` | 002, 021, 022 |
+| Refacciones (admin table, inline price edit, proposals banner) | `prototipo/V2-Refacciones.dc.html` | 008, 022 |
+| Editar refacción (part form, price history) | `prototipo/V2-RefaccionForm.dc.html` | 008, 022 |
+| Máquinas y sistemas → **Marcas** (decision 005) | `prototipo/V2-Catalogos.dc.html` | 007, 022 (built: brand list only) |
 | Agente de notas | `prototipo/V2-Agente.dc.html` | — (not built: decision 017) |
 | Propuestas por revisar | `prototipo/V2-Propuestas.dc.html` | 014 |
-| Bitácora (audit log grouped by day) | `prototipo/V2-Bitacora.dc.html` | 004 |
+| Bitácora (audit log grouped by day) | `prototipo/V2-Bitacora.dc.html` | 004, 022 |
 
 Shared parts (design system §7.9–7.11): the panel frame (black top bar with yellow border and "Gutiérrez"; white side bar with the session at the top from 1024 px; bottom tab bar on phones), the public frame (yellow bar with search) and the login card. Built once in `src/web/admin/admin.css` and `Icons.tsx` (fix 002); the spec that adopts design system v1 moves them to the new style.
 
@@ -46,6 +46,9 @@ Recorded on import (2026-11-29) and reviewed with the v2 copy (2026-12-08). Each
 | Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
 | Panel navigation (side bar and tab bar) | Items "Agente" and "Máquinas y sistemas"; "Ver consulta de precios" | "Conexiones MCP" instead of "Agente"; "Marcas" instead of "Máquinas y sistemas"; "Ver catálogo público" | 005, 017 |
 | Consulta de precios | Texts for the counter ("Confírmalo antes de cotizar", "avísale al administrador"); code, part number, machines, measurements, synonyms | Stays the **public catalog** with texts for any customer (Mario, 2026-12-08); name, brand and sell price only | 005, 010, 034 |
+| Panel frame (spec 022) | Avatar with the admin's initials, name and role; tabs Refacciones, Agente, Propuestas, Más | Avatar with the email's first letter and the email (no admin name); tabs are the built sections: Refacciones, Marcas, Bitácora, Más | 036 |
+| Refacciones table (spec 022) | Columns Refacción, Sistema, Máquinas, Precio, Actualizado, Acciones | Columns Refacción (buy price and margin under the name), Marca, Precio, Actualizado, Acciones | 036 |
+| Bitácora entries (spec 022) | One "antes cambió a después" line | One line per changed field (spec 004 CA-8) | 036 |
 | Bitácora | Example "Compatible: L-100 → L-100, L-120" | No compatibility edits; buy price, margin and sell price changes are logged | 004, 005 |
 | Bitácora | "Descargar CSV"; kinds Precio, Alta, Edición, Eliminación; origin "Nota de compra" / "A mano"; part codes; admin name | No CSV; kinds Precio, Alta, Edición, Desactivación, Reactivación; origin "Manual" or "Propuesta de Claude" with its origin text; no codes; admin email (spec 004) | 029 |
 

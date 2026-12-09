@@ -496,3 +496,18 @@ Decided by: Mario Gutierrez, with `/odd:init adoptar`.
 - **What changes:** `.claude/odd.md` (Design, spec rules), `CLAUDE.md`, `docs/specs/plantilla.md`, `docs/specs/plantilla-mini.md`.
 - **For non-programmers:** every new screen now has to say which parts of the design system it uses, and it is checked against it before it is merged.
 
+## 036 — Design change: the built screens on design system v1, with four departures (2026-12-08)
+
+Decided by: Mario Gutierrez, approving spec 022.
+
+- **What was decided:** the login and the built panel screens move to design system v1 · Rotulado (spec 022), with these departures from the V2 boards:
+  - the side bar's avatar shows the email's first letter and the email (the system stores no admin name or role);
+  - the phone tab bar has the built sections — Refacciones, Marcas, Bitácora, Más ("Más" holds the email, "Ver catálogo público" and "Cerrar sesión"); Propuestas joins with spec 014; there is no Agente (decision 017);
+  - Refacciones' table has the columns Refacción (buy price and margin under the name), Marca, Precio, Actualizado, Acciones (no Sistema or Máquinas, decisions 005, 010);
+  - Bitácora keeps one line per changed field (spec 004 CA-8).
+  - The panel breakpoint moves from 900 px to 1024 px; the login seal still hides below 900 px (decision 025).
+- **Why:** the boards show data and sections the system doesn't have; the rest follows the design.
+- **Discarded alternatives:** adding an admin name field now; showing disabled tabs for sections not built.
+- **What changes:** spec 022; `diseno/LEEME.md` (departures and spec column); decision 025 (breakpoint of the panel).
+- **For non-programmers:** the new look is applied to every screen already built; where the design shows things the system doesn't have, the screen shows what exists.
+
