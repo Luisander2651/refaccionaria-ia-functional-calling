@@ -1,3 +1,4 @@
+import { searchKey } from '../../../shared/catalog';
 import type { Env } from '../env';
 import { hashToken } from '../services/password';
 import { insertTestAdmin } from './admins';
@@ -28,14 +29,28 @@ export async function adminSession(
 }
 
 /** Test helper: inserts a part of a brand straight into D1 (the part service is spec 008). */
-export async function insertTestPart(env: Env, brandId: string, name = 'Rodillo'): Promise<string> {
+export async function insertTestPart(
+  env: Env,
+  brandId: string,
+  name = 'Rodillo',
+  opts: { sellCents?: number; active?: boolean } = {},
+): Promise<string> {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   await env.DB.prepare(
-    `INSERT INTO parts (id, name, brand_id, buy_cents, margin_bp, sell_cents, created_at, updated_at)
-     VALUES (?, ?, ?, 100000, 3500, 135000, ?, ?)`,
+    `INSERT INTO parts (id, name, brand_id, buy_cents, margin_bp, sell_cents, active, search_key, created_at, updated_at)
+     VALUES (?, ?, ?, 100000, 3500, ?, ?, ?, ?, ?)`,
   )
-    .bind(id, name, brandId, now, now)
+    .bind(
+      id,
+      name,
+      brandId,
+      opts.sellCents ?? 135000,
+      opts.active === false ? 0 : 1,
+      searchKey(name),
+      now,
+      now,
+    )
     .run();
   return id;
 }

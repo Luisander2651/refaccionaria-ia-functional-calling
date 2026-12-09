@@ -223,3 +223,39 @@ describe('CA-7: deactivate and reactivate', () => {
     expect((await audit(p.id)).map((x) => x.kind)).toEqual(['create', 'deactivate', 'reactivate']);
   });
 });
+
+describe('spec 009 CA-8: the search key follows the name', () => {
+  const key = async (id: string) =>
+    (
+      await env.DB.prepare('SELECT search_key FROM parts WHERE id = ?')
+        .bind(id)
+        .first<{ search_key: string }>()
+    )?.search_key;
+
+  test('create and rename write it; a price-only edit or deactivation keeps it', async () => {
+    const r = await createPart(env, session, {
+      name: '  Cámara   DE gas ',
+      brandId: celorio,
+      buyCents: 100_00,
+      marginBp: 3500,
+    });
+    if (r.kind !== 'ok') throw new Error(r.kind);
+    expect(await key(r.part.id)).toBe('camara de gas');
+
+    const renamed = await updatePart(env, session, r.part.id, {
+      expectedUpdatedAt: r.part.updatedAt,
+      name: 'Émbolo de PIÑÓN',
+    });
+    if (renamed.kind !== 'ok') throw new Error(renamed.kind);
+    expect(await key(r.part.id)).toBe('embolo de pinon');
+
+    const priced = await updatePart(env, session, r.part.id, {
+      expectedUpdatedAt: renamed.part.updatedAt,
+      price: { buyCents: 120_00, marginBp: 3500 },
+    });
+    if (priced.kind !== 'ok') throw new Error(priced.kind);
+    const off = await setPartActive(env, session, r.part.id, false, priced.part.updatedAt);
+    expect(off.kind).toBe('ok');
+    expect(await key(r.part.id)).toBe('embolo de pinon');
+  });
+});

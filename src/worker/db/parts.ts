@@ -3,6 +3,7 @@
  * There is no delete: parts are never deleted (decision 019).
  */
 import { and, asc, count, desc, eq, type SQL, sql } from 'drizzle-orm';
+import { searchKey } from '../../../shared/catalog';
 import { containsPattern } from './audit';
 import { type Db, db } from './client';
 import { brands, parts } from './schema';
@@ -93,6 +94,7 @@ export function insertPartStatement(
     buy_cents: row.buyCents,
     margin_bp: row.marginBp,
     sell_cents: row.sellCents,
+    search_key: searchKey(row.name),
     active: true,
     created_at: row.now,
     updated_at: row.now,
@@ -116,8 +118,11 @@ export function updatePartStatement(
     active: boolean;
   }> & { updated_at: string },
 ) {
-  return d
-    .update(parts)
-    .set(set)
-    .where(and(eq(parts.id, id), eq(parts.updated_at, expectedUpdatedAt)));
+  return (
+    d
+      .update(parts)
+      // The search key always follows the name (spec 009, R-6).
+      .set(set.name === undefined ? set : { ...set, search_key: searchKey(set.name) })
+      .where(and(eq(parts.id, id), eq(parts.updated_at, expectedUpdatedAt)))
+  );
 }
