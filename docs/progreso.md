@@ -19,7 +19,8 @@ Format:
 ## 2026-12-08 — Design v2 ("rotulado") and design system v1 (branch `docs/diseno-2026-12-08`)
 
 - **Done:** `/odd:diseno actualizar` with the prototype's page "Versión 2 (rotulado)": `diseno/prototipo/` now holds the `V2-*` boards (v1 removed; git history keeps it). Wrote `diseno/sistema-de-diseno.md` v1 · Rotulado from the extractor (`scripts/diseno-extraer.ts`) and Mario's answers (principles, vocabulary, two title sizes). Decision 034: v2 is the reference; tab bar on phones; brand "Gutiérrez" and "¡Qué gusto verte!"; the catalog stays public.
-- **Next:** `/odd:init adoptar` with the updated plugin; then one spec (via `/odd:cambio`) that moves the done screens (login, panel frame, Bitácora, Marcas, Refacciones, part form) to design system v1; then spec 009 against v2.
+- **Adopted** the updated odd plugin (`/odd:init adoptar`, decision 035): design system cited in `CLAUDE.md` and the spec templates; the profile's board-comparison rule replaced by the plugin's design review.
+- **Next:** one spec (via `/odd:cambio`) that moves the done screens (login, panel frame, Bitácora, Marcas, Refacciones, part form) to design system v1; then spec 009 against v2.
 - **Untested:** nothing built; the boards were read as markup (they need the Claude Design runtime to render).
 
 ## 2026-12-08 — Spec 008 parts in the panel ready for PR (branch `spec/008-parts-crud`)
