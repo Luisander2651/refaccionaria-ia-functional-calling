@@ -1,6 +1,6 @@
 # Spec 022 — Login and panel on design system v1 · Rotulado
 
-- **Status:** In progress
+- **Status:** Done (PR #31, merged 2026-12-08)
 - **Size:** L (six built screens across modules — login, panel frame, Bitácora, Marcas, Refacciones, part form — about 12 criteria; the login is in a high-risk domain, presentation only)
 - **Branch:** `spec/022-design-system-v1`
 - **Depends on:** specs 002, 021 (login, panel frame), 004 (Bitácora), 007 (Marcas), 008 (Refacciones, part form); fix 002 (shared panel pieces)
@@ -149,12 +149,12 @@ Rama `spec/022-design-system-v1` en este equipo (plugin odd 0.3.0). Lo actualiza
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 58 | 74,583 | 26,728,515 | 42,969 | 18 | $6.58 |
+| Sesión principal | claude-opus-5-5 | 88 | 114,878 | 42,134,201 | 61,838 | 25 | $10.24 |
 | odd:implementador: Spec 022 T4: Bitácora and Marcas | claude-sonnet-5-5 | 14 | 63,962 | 526,643 | 13,301 | 4 | $0.35 |
 | odd:implementador: Spec 022 T3: parts screens | claude-sonnet-5-5 | 30 | 83,210 | 1,567,781 | 20,207 | 5 | $0.57 |
-| **Total** | claude-opus-5-5 | 58 | 74,583 | 26,728,515 | 42,969 |  | $6.58 |
+| **Total** | claude-opus-5-5 | 88 | 114,878 | 42,134,201 | 61,838 |  | $10.24 |
 | **Total** | claude-sonnet-5-5 | 44 | 147,172 | 2,094,424 | 33,508 |  | $0.91 |
 
-**Costo estimado total:** $7.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/022-design-system-v1","carril":null,"version":"0.3.0","desde":"2026-12-09T02:57:06.841Z","respuestas":102,"entrada":206,"escrituraCache":221549,"lecturaCache":28822939,"salida":76477,"minutos":18,"costo":7.490288400000001,"porModelo":{"claude-opus-5-5":{"respuestas":58,"entrada":118,"escrituraCache":74465,"lecturaCache":26728515,"salida":42969},"claude-sonnet-5-5":{"respuestas":44,"entrada":88,"escrituraCache":147084,"lecturaCache":2094424,"salida":33508}}} -->
+**Costo estimado total:** $11.15 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/022-design-system-v1","carril":null,"version":"0.3.0","desde":"2026-12-09T02:57:06.841Z","respuestas":132,"entrada":268,"escrituraCache":261782,"lecturaCache":44228625,"salida":95346,"minutos":25,"costo":11.150218600000002,"porModelo":{"claude-opus-5-5":{"respuestas":88,"entrada":180,"escrituraCache":114698,"lecturaCache":42134201,"salida":61838},"claude-sonnet-5-5":{"respuestas":44,"entrada":88,"escrituraCache":147084,"lecturaCache":2094424,"salida":33508}}} -->
 <!-- /odd-consumo:rama:spec/022-design-system-v1 -->
