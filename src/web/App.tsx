@@ -4,7 +4,7 @@ import { Login } from './admin/Login';
 import { Marcas } from './admin/Marcas';
 import { Refacciones } from './admin/Refacciones';
 import { RefaccionForm } from './admin/RefaccionForm';
-import { Catalogo } from './public/Catalogo';
+import { Catalogo } from './catalog/Catalogo';
 
 /** Minimal routing by pathname; no router library. */
 export function App() {

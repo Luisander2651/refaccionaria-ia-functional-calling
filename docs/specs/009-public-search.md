@@ -120,8 +120,8 @@ Design changes to record at approval (one decision): search by name only with it
 | CA-6 | `src/worker/routes/catalog.test.ts` |
 | CA-7 | `src/worker/routes/catalog.test.ts` |
 | CA-8 | `src/worker/services/parts.test.ts`; migration test against local D1 |
-| CA-9 | `src/web/public/Catalogo.test.tsx` |
-| CA-10 | `src/web/public/Catalogo.test.tsx` |
+| CA-9 | `src/web/catalog/Catalogo.test.tsx` |
+| CA-10 | `src/web/catalog/Catalogo.test.tsx` |
 | CA-11 | By hand in `bun run dev` |
 
 ## Task plan
@@ -131,7 +131,7 @@ Design changes to record at approval (one decision): search by name only with it
 | T1 | `shared/catalog.ts` (+ test) | CA-2, CA-3, CA-5 | High (contract, S-13) | Main session | — |
 | T2 | `db/schema.ts`, migration, `db/parts.ts` (`search_key` on insert/update), `services/parts.test.ts` | CA-8 | High (catalog data) | Main session | T1 |
 | T3 | `db/catalog.ts` or `db/parts.ts` + `db/brands.ts` queries, `services/catalog.ts`, `routes/catalog.ts`, `app.ts` (+ tests) | CA-1–CA-7 | High (public exposure, S-13, S-06) | Main session | T1, T2 |
-| T4 | `src/web/api/catalog.ts`, `src/web/public/Catalogo.tsx`, `public.css`, `App.tsx` (+ tests) | CA-9, CA-10 | Medium | `odd:implementador` (worktree) | T1 |
+| T4 | `src/web/api/catalog.ts`, `src/web/catalog/Catalogo.tsx`, `public.css`, `App.tsx` (+ tests) | CA-9, CA-10 | Medium | `odd:implementador` (worktree) | T1 |
 | T5 | CA-11 by hand, docs, design review | CA-11 | — | Main session | T3, T4 |
 
 T4 runs in parallel with T2–T3.
