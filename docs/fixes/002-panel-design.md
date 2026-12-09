@@ -7,7 +7,7 @@
 - **Found by:** Mario Gutierrez, reviewing the panel against the design, 2026-12-08
 - **Approved by:** Mario Gutierrez, 2026-12-08 (chose "fix first, then spec 008" and the header brand, in chat)
 - **Version:** PATCH
-- **Released in:** —
+- **Released in:** 0.3.0
 
 ## Symptom
 

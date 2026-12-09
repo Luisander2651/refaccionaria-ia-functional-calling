@@ -72,7 +72,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | [009](009-public-search.md) | Search by name and brand filter (inactive parts excluded) | L | Done | 006, 022 | — | `funcionamiento.md` §4; decisions 005, 019, 037; S-13 |
 | [023](023-catalog-rate-limit.md) | Public catalog request limit: 30/min per IP on `/api/catalog/*`, apart from the API's 120/min | M | Done | 003, 009 | — | S-17 mitigation; decision 038 (changes 026) |
 | [010](010-product-page.md) | Product page (name, brand, sell price; 404 for inactive parts) | M | Done | 009, 023 | — | Decisions 010, 019, 039 |
-| [024](024-catalog-cache.md) | Public catalog cached in the Worker's memory, reloaded when parts or brands change (60 s safety); indexes on `updated_at` | M | In progress | 009, 010, 023 | — | Decision 040; closes S-17's exposure |
+| [024](024-catalog-cache.md) | Public catalog cached in the Worker's memory, reloaded when parts or brands change (60 s safety); indexes on `updated_at` | M | Done | 009, 010, 023 | — | Decision 040; closes S-17's exposure |
 
 ### Phase 4 — AI through an MCP server (decision 017)
 

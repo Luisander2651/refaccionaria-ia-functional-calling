@@ -14,6 +14,21 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.3.0 — 2026-12-09
+
+The panel can now manage brands and parts with their prices, every change is recorded, and anyone can search the public catalog and open each part's page. New look for the whole site.
+
+### New
+- **Bitácora:** every change to a part (create, edit, price, deactivate, reactivate) is recorded with who, when, the old and the new value; it can't be edited or deleted. Screen "Bitácora" in the panel, grouped by day, with filters (spec 004).
+- **Marcas:** brands are the categories of the parts. The panel lists them with how many parts each has, creates and renames them, and deletes them only when they have no parts; "Lenín" and "lenin" are the same brand (specs 005 and 007).
+- **Refacciones:** each part has a name, a brand, a buy price, a margin and a sell price. The admin types the buy price and the margin (the sell price is calculated and rounded up to the next $5) or the sell price (the margin is calculated). Quick price edit in the list, a full form, and deactivate / reactivate instead of deleting; all of it in the Bitácora (specs 006 and 008).
+- **New look** for the login and the panel: black and yellow, condensed letters, big prices; side menu on a computer and buttons at the bottom on a phone; the store name is "Gutiérrez" (spec 022).
+- **Public catalog** at the home page, "Consulta de precios": search by name without worrying about accents or word order, filter by brand, 24 parts at a time with "Ver más". Only active parts, with name, brand and sell price; the buy price and the margin are never public (spec 009).
+- **Part page** at `/pieza/…`: brand, name and sell price, linked from each result and easy to share; a deactivated part says it isn't in the catalog (spec 010).
+- The public catalog answers from memory and only reads the database again when something changes in the panel, and allows 30 searches per minute from the same place, so nobody can use up the free plan's daily database reads (specs 023 and 024).
+
+### Fixed
+- The panel screens didn't follow the approved design (lists, filters, buttons, header); they now use the design's pieces (fix 002).
 ## 0.2.1 — 2026-12-08
 
 ### Fixed

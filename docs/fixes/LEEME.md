@@ -29,4 +29,4 @@ A fix is **always PATCH**: it doesn't break contracts, doesn't add functionality
 | Fix | Name | Format | Origin | Status | Released in | Notes |
 | --- | ---- | ------ | ------ | ------ | ----------- | ----- |
 | [001](001-login-cpu.md) | Login uses more CPU than the free plan allows | Full | 002 | Done | 0.2.1 | CA-12 of spec 002; PBKDF2 to 25,000 and rehash at login (decision 027) |
-| [002](002-panel-design.md) | Panel screens do not follow the approved design | Full | 021, 004, 007 | Done | — | Shared `panel-*` styles from the design; spec 008 adopts them; header brand (decision 033) |
+| [002](002-panel-design.md) | Panel screens do not follow the approved design | Full | 021, 004, 007 | Done | 0.3.0 | Shared `panel-*` styles from the design; spec 008 adopts them; header brand (decision 033) |
