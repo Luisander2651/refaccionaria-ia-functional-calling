@@ -30,9 +30,9 @@ describe('CA-4: screen', () => {
       'Nueva marca',
       'Agregar',
       'Celorio',
-      '2 refacciones',
-      '1 refacción',
-      '0 refacciones',
+      '2 piezas',
+      '1 pieza',
+      '0 piezas',
       'aria-label="Editar Celorio"',
       'aria-label="Eliminar Lenin"',
     ]) {
@@ -45,9 +45,9 @@ describe('CA-4: screen', () => {
     expect(render({ brands: [], loaded: false })).not.toContain('Todavía no hay marcas');
   });
   test('partsLabel singular and plural', () => {
-    expect(partsLabel(1)).toBe('1 refacción');
-    expect(partsLabel(0)).toBe('0 refacciones');
-    expect(partsLabel(12)).toBe('12 refacciones');
+    expect(partsLabel(1)).toBe('1 pieza');
+    expect(partsLabel(0)).toBe('0 piezas');
+    expect(partsLabel(12)).toBe('12 piezas');
   });
 });
 
@@ -55,8 +55,8 @@ describe('CA-5: actions and messages', () => {
   test('a brand with parts shows why it cannot be deleted instead of the button', () => {
     const html = render();
     expect(html).not.toContain('aria-label="Eliminar Celorio"');
-    expect(html).toContain('No se puede eliminar: tiene 2 refacciones.');
-    expect(html).toContain('No se puede eliminar: tiene 1 refacción.');
+    expect(html).toContain('No se puede eliminar: tiene 2 piezas.');
+    expect(html).toContain('No se puede eliminar: tiene 1 pieza.');
   });
   test('edit mode: field with Guardar and Cancelar', () => {
     const html = render({ row: { id: brands[1]?.id as string, mode: 'edit' }, editName: 'Lenín' });
@@ -77,7 +77,7 @@ describe('CA-5: actions and messages', () => {
     expect(saveMessage({ kind: 'error' })).toBe(MSG_ERROR);
     expect(saveMessage({ kind: 'ok', brand: { id: 'x', name: 'y' } })).toBeNull();
     expect(duplicateMessage('A')).toBe('Ya existe la marca «A».');
-    expect(inUseMessage(3)).toBe('No se puede eliminar: tiene 3 refacciones.');
+    expect(inUseMessage(3)).toBe('No se puede eliminar: tiene 3 piezas.');
     const html = render({ createMessage: MSG_INVALID });
     expect(html).toContain('role="alert"');
     expect(html).toContain(MSG_INVALID);
@@ -93,7 +93,7 @@ describe('CA-5: actions and messages', () => {
   });
 });
 
-describe('fix 002: as the design', () => {
+describe('spec 022 CA-10: Marcas on design system v1', () => {
   test('one list card with the new-brand strip on top; icon buttons for edit and delete', () => {
     const html = render();
     expect(html.match(/<section class="panel-list" aria-label="Marcas">/g)).toHaveLength(1);
@@ -102,5 +102,17 @@ describe('fix 002: as the design', () => {
     expect(html.match(/<li class="panel-row">/g)).toHaveLength(3);
     expect(html).toContain('class="icon-btn" aria-label="Editar Celorio"');
     expect(html).toContain('class="icon-btn icon-btn-danger" aria-label="Eliminar Lenin"');
+  });
+  test('CA-10: counts in "piezas" in the row meta, brand names as row titles, add button with icon', () => {
+    const html = render();
+    expect(html).toContain('<span class="panel-row-title">Celorio</span>');
+    expect(html).toContain('<span class="panel-row-meta">2 piezas</span>');
+    expect(html).toContain('<span class="panel-row-meta">1 pieza</span>');
+    expect(html).toContain('<span class="panel-row-meta">0 piezas</span>');
+    expect(html).toMatch(
+      /<button type="submit" class="btn btn-primary"><svg[^>]*>.*<\/svg>Agregar<\/button>/,
+    );
+    expect(html).toContain('<div class="panel-head">');
+    expect(html).not.toContain('refacciones');
   });
 });
