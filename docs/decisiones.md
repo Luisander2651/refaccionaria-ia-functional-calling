@@ -554,3 +554,18 @@ Decided by: Mario Gutierrez (his proposal), approving spec 024.
 - **Discarded alternatives:** a fixed 60 s expiry alone (a price change could show late); a copy in the visitor's browser (each visit would still read the whole table); Cloudflare's cache (doesn't work on `workers.dev`); KV (daily write limits).
 - **What changes:** `services/catalog.ts`, `db/catalog.ts`, schema and one migration (indexes only); `arquitectura.md` (Services row); `seguridad.md` (S-17 leaves Pending).
 - **For non-programmers:** the public catalog answers from memory and only asks the database for everything again when something changed in the panel.
+
+## 042 — MCP stack and OAuth tokens; design change: "Conectar Claude Desktop" page (2026-12-09)
+
+Decided by: Mario Gutierrez, approving spec 017 (answers P-14 and P-16).
+
+- **What was decided:**
+  - The MCP server is Cloudflare's stateless `createMcpHandler` (package `agents`), with no Durable Objects; the OAuth authorization server is `@cloudflare/workers-oauth-provider`, which keeps grants and hashed tokens in a KV namespace `OAUTH_KV`. Claude registers itself (dynamic client registration) and uses PKCE.
+  - Tokens: access 1 h; refresh 30 days, rotated on every use.
+  - Mario's Claude plan (Pro or Max) has custom connectors; no fallback to a local stdio server is needed.
+  - Design change: a new page `/oauth/authorize`, "Conectar Claude Desktop", built from the login card and a consent card ("Permitir" / "Cancelar"); not in the design boards.
+  - The "Conexiones MCP" screen (list and revoke) is split into spec 025, placed right after 017 and before 018.
+- **Why:** both libraries run on the free plan without Durable Objects; one admin's use is far under KV's 1,000 writes a day; short access tokens with rotating refresh tokens limit what a stolen token can do.
+- **Discarded alternatives:** a stateful MCP with Durable Objects (not needed); OAuth grants in D1 (we'd write the authorization server ourselves); longer or shorter token lifetimes (90 days; 15 min and 7 days).
+- **What changes:** P-14 and P-16 answered; `arquitectura.md` (OAuth provider and flow 4.2); `seguridad.md` (S-14 minimum versions, S-15); `deploy.md` (one-time setup: KV namespace); `guia-tecnica.md` (stack); spec index (025).
+- **For non-programmers:** Claude Desktop connects to the panel with the same email and password; the connection renews itself every hour and expires after 30 days without use.

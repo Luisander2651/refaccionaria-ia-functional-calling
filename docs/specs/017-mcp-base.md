@@ -1,10 +1,10 @@
 # Spec 017 — MCP base: `/mcp` endpoint with OAuth through the admin login
 
-- **Status:** Draft
+- **Status:** Approved
 - **Size:** L (new functionality in two high-risk domains: MCP OAuth and the MCP endpoint)
 - **Branch:** `spec/017-mcp-base`
 - **Depends on:** specs 002 (admin login), 003 (rate limits)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 042)
 
 ## Goal
 
@@ -130,9 +130,8 @@ Filled when implementation starts.
 
 ## Open questions that affect it
 
-- **P-14 (a):** does the admin's Claude plan allow custom connectors? Anthropic's article says paid plans do (Free: one connector). Mario confirms; if not, fall back to the local stdio option of decision 017 with a new decision.
-- **P-14 (b):** answered above (stateless MCP without Durable Objects; OAuth grants in KV; within the free plan). Recorded as a decision at approval.
-- **P-16:** assumption taken: access 1 h, refresh 30 days rotated on use. Mario confirms.
+- **P-14:** answered (decision 042): Mario's plan is Pro or Max; stack as checked above.
+- **P-16:** answered (decision 042): access 1 h, refresh 30 days rotated on use.
 - **P-07:** CPU per `/mcp` request and per token exchange (hashing in the provider) measured in CA-11.
 
 ## Implementation notes
