@@ -1,10 +1,10 @@
 # Spec 010 — Product page: name, brand and sell price
 
-- **Status:** Draft
+- **Status:** In progress
 - **Size:** M
 - **Branch:** `spec/010-product-page`
 - **Depends on:** specs 009 (public catalog), 023 (catalog limit)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 039)
 
 ## Goal
 
@@ -56,3 +56,17 @@ Design changes to record at approval (one decision): no code, part number and th
 ## Implementation notes
 
 —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/010-product-page -->
+Rama `spec/010-product-page` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 6 | 7,096 | 1,708,022 | 6,819 | 1 | $0.51 |
+| **Total** | claude-opus-5-5 | 6 | 7,096 | 1,708,022 | 6,819 |  | $0.51 |
+
+**Costo estimado total:** $0.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/010-product-page","carril":null,"version":"0.3.0","desde":"2026-12-09T20:28:41.462Z","respuestas":6,"entrada":12,"escrituraCache":7084,"lecturaCache":1708022,"salida":6819,"minutos":1,"costo":0.5134524,"porModelo":{"claude-opus-5-5":{"respuestas":6,"entrada":12,"escrituraCache":7084,"lecturaCache":1708022,"salida":6819}}} -->
+<!-- /odd-consumo:rama:spec/010-product-page -->
