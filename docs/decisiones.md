@@ -511,3 +511,16 @@ Decided by: Mario Gutierrez, approving spec 022.
 - **What changes:** spec 022; `diseno/LEEME.md` (departures and spec column); decision 025 (breakpoint of the panel).
 - **For non-programmers:** the new look is applied to every screen already built; where the design shows things the system doesn't have, the screen shows what exists.
 
+
+## 037 — Public catalog search: accent-insensitive, every word; design change for "Consulta de precios" (2026-12-09)
+
+Decided by: Mario Gutierrez, approving spec 009.
+
+- **What was decided:**
+  - Public search ignores capitals and accents ("camara" finds "Cámara") and a part matches when every typed word appears in its name. Parts get a derived technical column `search_key` (the name lowered, without accents), written by the server on create and rename; it is not a field of the part (decision 010 stays: name, brand, prices).
+  - The public catalog doesn't show when a price was last updated (decision 010; `updated_at` also changes on a rename).
+  - Design changes for "Consulta de precios": search by name only ("Buscar pieza por nombre"); brand chips instead of systems; rows with name, brand and sell price only (no code, part number, machines, thumbnail, date or old-price warning); no detail panel at the right or expanding row (the product page, spec 010, is the detail); pages of 24 with "Ver más"; texts for any customer.
+- **Why:** customers type on phones without accents; the detail panel only repeated the row with three fields.
+- **Discarded alternatives:** case-only search without a migration; showing the updated date; building the detail panel.
+- **What changes:** `funcionamiento.md` §4; `diseno/LEEME.md` (departures); spec 009; parts service of spec 008 (writes `search_key`).
+- **For non-programmers:** the public page finds a part even if you type it without accents or with the words in another order, and shows only name, brand and price.

@@ -5,6 +5,7 @@ import { requireSameOrigin } from './middleware/origin';
 import { rateLimit } from './middleware/rateLimit';
 import { securityHeaders } from './middleware/securityHeaders';
 import { adminRoutes, authRoutes } from './routes/auth';
+import { catalogRoutes } from './routes/catalog';
 import { healthRoutes } from './routes/health';
 
 /** Builds the Hono app. Only /api/* reaches the Worker; static files are served by Cloudflare. */
@@ -15,6 +16,7 @@ export function createApp() {
   app.use('/api/*', rateLimit);
   app.use('/api/*', requireSameOrigin);
   app.route('/api/health', healthRoutes);
+  app.route('/api/catalog', catalogRoutes);
   app.route('/api/auth', authRoutes);
   app.route('/api/admin', adminRoutes);
   app.notFound(notFound);

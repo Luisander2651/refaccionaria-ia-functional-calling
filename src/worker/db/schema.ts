@@ -107,6 +107,9 @@ export const parts = sqliteTable(
     active: integer('active', { mode: 'boolean' }).notNull().default(true),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
+    // Spec 009 (decision 037): the name without capitals or accents (`searchKey`), for the public
+    // search. Technical, not a field of the part; data access writes it with every name.
+    search_key: text('search_key').notNull().default(''),
   },
   (t) => [
     index('parts_brand').on(t.brand_id),

@@ -16,6 +16,15 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-09 — Spec 009 public catalog search (branch `spec/009-public-search`)
+
+- **Done:** spec 009 approved by Mario; decision 037 (search ignores accents and needs every word, with a derived `search_key` column; no updated date; no detail panel). `GET /api/catalog/parts` and `/api/catalog/brands` (public, GET only, `PublicPart` allow-list); `search_key` migration with backfill; "Consulta de precios" at `/` (screen by `odd:implementador`). In review: back button, the screen moved out of Vite's static folder `src/web/public/` (it copied sources to `dist`).
+- **Tests:** 392 pass. Types, Biome (two known CSS warnings) and build pass. Local migration applied.
+- **Security:** one medium, new S-17 (each search scans `parts`; free D1 daily reads); mitigated (one scan per search) and kept in Pending.
+
+**Untested:** 390 px in a real browser (Chrome stays at 1920 px); check in DevTools.
+
+**Next:** Mario reviews the PR and 390 px. Then spec 010 (product page; rows become links).
 ## 2026-12-08 — Spec 022 login and panel on design system v1 (branch `spec/022-design-system-v1`)
 
 - **Done:** tokens and Barlow fonts; shared components; v2 frame (side bar from 1024 px, tab bar with "Más" on phones); login with "Gutiérrez" and "¡Qué gusto verte!"; Refacciones table and phone cards; part form in two columns; Bitácora by day; Marcas counts in "piezas". T3 and T4 by agents in parallel. CA-12 by hand. `/odd:seguridad`: no findings.

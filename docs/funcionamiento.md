@@ -31,8 +31,9 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 
 ## 4. Module 1 — Public catalog
 
-- Search by part name.
-- Filter by brand. Search and filter can be combined (decision 005).
+- Search by part name, ignoring capitals and accents; a part matches when every typed word appears in its name (decision 037).
+- Filter by brand; only brands with active parts are offered. Search and filter can be combined (decision 005).
+- Results are sorted by name, 24 at a time ("Ver más"); each shows name, brand and sell price, never a last-updated date (decision 037).
 - Product page: name, brand and current sell price. No codes, measurements or image (decision 010).
 - The public catalog is read only: no public route modifies data.
 - The public catalog shows only the **sell price**; buy price and margin never appear in any public response (decision 004).
