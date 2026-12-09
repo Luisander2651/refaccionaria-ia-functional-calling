@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-09 — Release 0.3.0 (`/odd:publicar`, branch `publicar/v0.3.0`)
+
+- **Release 0.3.0:** specs 004–010, 022, 023, 024 and fix 002. PR #38, tag `v0.3.0` on `0f3f475`, run [48408718822](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48408718822), approved by Mario.
+  - Restore point: `0000000d-00000000-0000513c-d28de04b0ff87a1e6344cb495591961e` (kept 7 days). Six migrations applied (audit log + triggers, brands, parts, `search_key`, `updated_at` indexes). Worker version `5fc123c1-9a00-4c2f-b25b-861e77b42618`, with the three rate-limit bindings. Health check passed.
+  - Verified: home and `/admin/login` 200; `/api/catalog/parts` 200 with an empty list (no brands or parts in production yet) and HSTS; `/api/catalog/brands` empty; unknown part 404; `/pieza/<id>` 200 (the app); `/api/admin/parts` and `/api/auth/me` 401 without a session.
+  - **Not confirmed:** the catalog limit (spec 023 CA-1 in production). 35 and then 60 requests from one IP right after the deploy all answered 200, though the deploy log lists `RATE_LIMIT_CATALOG (30 requests/60s)`. Same as release 0.2.0, when the login limit let the first 28 attempts through right after the deploy and worked later (counts are approximate and per Cloudflare location). Retry later; if it still never answers 429, it becomes a fix.
+
+**Untested:** reload CPU and rows read in production (`wrangler tail` and the D1 metrics, needs Mario's Cloudflare login).
+
+**Next:** Mario loads the real brands and parts in the panel; retry the catalog limit; `wrangler tail` while searching. Then Phase 4: spec 017 (MCP base).
 ## 2026-12-09 — Spec 024 public catalog cache in the Worker (branch `spec/024-catalog-cache`)
 
 - **Done:** PR #36 (spec 010) merged, marked Done. Spec 024 approved by Mario (his proposal); decision 040: the public catalog is served from a memory copy per Worker instance, reloaded only when `max(updated_at)` of parts or brands changes, or every 60 s; migration with two `updated_at` indexes. CA-5 changed with Mario while coding (no shared loads between requests). Measured with 1,000 parts: reload ~1.5 ms CPU, search ~0.3 ms.
