@@ -19,7 +19,7 @@ Format:
 ## 2026-12-08 — Spec 022 login and panel on design system v1 (branch `spec/022-design-system-v1`)
 
 - **Done:** tokens and Barlow fonts; shared components; v2 frame (side bar from 1024 px, tab bar with "Más" on phones); login with "Gutiérrez" and "¡Qué gusto verte!"; Refacciones table and phone cards; part form in two columns; Bitácora by day; Marcas counts in "piezas". T3 and T4 by agents in parallel. CA-12 by hand. `/odd:seguridad`: no findings.
-- **Next:** Mario merges the PR; then spec 009 (public catalog) on design system v1.
+- **Next:** merged (PR #31) and marked Done. Next: spec 009 (public catalog) on design system v1.
 - **Untested:** 390 and 1024 px only with a static render of the same markup and CSS (Chrome kept the window at full width; the CSP forbids framing the local site). Open question: Marcas' lead still says "Cada refacción pertenece a una marca…" (panel vocabulary keeps "refacción"; left as is).
 
 ## 2026-12-08 — Design v2 ("rotulado") and design system v1 (branch `docs/diseno-2026-12-08`)
