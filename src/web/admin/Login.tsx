@@ -115,7 +115,7 @@ export function LoginForm({
         <div className="auth-column">
           <section className="auth-card">
             <div className="auth-brand">
-              <Logo size={40} />
+              <Logo size={40} onLight />
               <span className="auth-brand-name">{BRAND}</span>
             </div>
             <div className="auth-head">

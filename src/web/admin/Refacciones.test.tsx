@@ -228,7 +228,7 @@ describe('spec 022 CA-7: table from 1024 px, cards below', () => {
     }
     expect(html).toContain('Compra $1,237.00 · Margen 35 %');
     expect(html).toContain('<td>21 nov</td>');
-    expect(html).toContain('class="badge badge-warning">Lenin');
+    expect(html).toContain('class="badge">Lenin');
   });
   test('the same parts as cards in a panel-list with rows', () => {
     const html = render();

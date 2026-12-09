@@ -105,7 +105,7 @@ None new.
 | CA-9 | `src/web/admin/Bitacora.test.tsx` (day grouping with a fixed clock) |
 | CA-10 | `src/web/admin/Marcas.test.tsx` |
 | CA-11 | all screen tests (no `style=`, escaping) + `admin-css.test.ts` (focus) |
-| CA-12 | **Manual** |
+| CA-12 | **Manual** — done 2026-12-08 (see notes) |
 
 ## Task plan
 
@@ -126,8 +126,35 @@ None.
 
 ## Implementation notes
 
+- **T1 (main session):** tokens from §12 (`tokens.test.ts` checks every color and that no other color appears); Barlow and Barlow Condensed from `@fontsource` (Baloo 2 and Nunito Sans removed); shared components restyled in `admin.css` and kept under their fix-002 names (`btn-primary` = the system's `btn-pri`, `btn-danger` = `btn-del`, `badge-info/success/warning/danger` = `b-b/g/a/r`) plus the new ones (`btn-ok`, `btn-txt`, `btn-sm`, `badge-yellow`, `panel-table`, `panel-kv`, `panel-alert`, `panel-price`, `panel-code`, `only-d`/`only-m`); frame rewritten (`AdminShell` with `initialMoreOpen` for tests). Each screen's styles moved to its own file (`parts.css`, `bitacora.css`, `marcas.css`) so the two agents never edited the same file; a test scans every CSS file of the panel for loose colors, fonts and radii.
+- **T2 (main session):** login with the v2 texts and the v2 seal (`Seal.tsx` redrawn from board V2-Acceso), alerts and fields on the shared classes, icons in `currentColor`; the logo takes an `onLight` variant (black ring) as on the board.
+- **T3 (`odd:implementador`):** Refacciones table (≥ 1024 px) and phone cards in the same `panel-list`; quick edit as a full-width row; pager "1 a N de M" in the list foot (shown on every page, buttons disabled at the ends); "Act." prefix dropped from the date ("21 nov", as on the board); part form in two columns. Kept after review.
+- **T4 (`odd:implementador`):** Bitácora grouped by local day (`dayLabel`, `groupByDay`, injectable `now`); `Entry` gained `timeOnly` so the part form's history keeps full dates; origin as text after the email; Marcas counts in "piezas". Kept after review.
+- **Corrected in review and in the hand check (main session):** names in the table black and bold without underline, brand badge neutral (as on the board); no all-caps on "Editando precio" (§3.3); login fields stretched by the shared `flex: 1 1 160px` inside a column (fixed with `.auth-form .panel-field { flex: none }`); phone card as a grid (price always at the right); "Ordenar" full width on phones; table action buttons on one line at 1024 px; Python-written files with CRLF and a backspace in two regexes (normalized).
+- **Not from the board, kept:** three icon buttons per row instead of the board's single "Más acciones" menu; the quick edit is a full row (three fields: buy, margin, sell — decision 004) instead of one field in the price cell.
+- **CA-12 (2026-12-08):** in `bun run dev` (Chrome, 1440 px) Refacciones with quick edit, part form, Bitácora, Marcas and login against their V2 boards; 390 px and 1024 px with a static render of the same markup and CSS (Chrome wouldn't narrow the window and the CSP forbids framing the local site).
+- **Security (`/odd:seguridad`):** no findings. Only `src/web/` and font packages change: no route, service, contract or migration. CSP unchanged (`style-src 'self'`, `font-src 'self'`); no `style=` attribute (tests); names, emails and origin texts rendered as text (tests); the build references no external origin (checked in `dist/`). Login behavior unchanged (spec 002/003 tests pass). `bun audit`: only the known dev-only esbuild advisory (Pending, Low).
+- **Architecture:** respects A-1 to A-4; only presentation.
+
 ### Consumption
 
-- **Parallel tasks:** —
-- **Main-session corrections to delegated work:** —
-- **Rework rounds:** —
+- **Parallel tasks:** T3 and T4 in parallel (worktrees) while the main session did T2.
+- **Main-session corrections to delegated work:** 3 in T3 (name link style, brand badge, all-caps label) plus the phone card grid and the table actions; none in T4.
+- **Rework rounds:** 0 (fixes made in the main session).
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/022-design-system-v1 -->
+Rama `spec/022-design-system-v1` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 58 | 74,583 | 26,728,515 | 42,969 | 18 | $6.58 |
+| odd:implementador: Spec 022 T4: Bitácora and Marcas | claude-sonnet-5-5 | 14 | 63,962 | 526,643 | 13,301 | 4 | $0.35 |
+| odd:implementador: Spec 022 T3: parts screens | claude-sonnet-5-5 | 30 | 83,210 | 1,567,781 | 20,207 | 5 | $0.57 |
+| **Total** | claude-opus-5-5 | 58 | 74,583 | 26,728,515 | 42,969 |  | $6.58 |
+| **Total** | claude-sonnet-5-5 | 44 | 147,172 | 2,094,424 | 33,508 |  | $0.91 |
+
+**Costo estimado total:** $7.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/022-design-system-v1","carril":null,"version":"0.3.0","desde":"2026-12-09T02:57:06.841Z","respuestas":102,"entrada":206,"escrituraCache":221549,"lecturaCache":28822939,"salida":76477,"minutos":18,"costo":7.490288400000001,"porModelo":{"claude-opus-5-5":{"respuestas":58,"entrada":118,"escrituraCache":74465,"lecturaCache":26728515,"salida":42969},"claude-sonnet-5-5":{"respuestas":44,"entrada":88,"escrituraCache":147084,"lecturaCache":2094424,"salida":33508}}} -->
+<!-- /odd-consumo:rama:spec/022-design-system-v1 -->

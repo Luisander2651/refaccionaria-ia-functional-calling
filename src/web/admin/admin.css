@@ -517,6 +517,14 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+a.panel-row-title {
+  color: var(--color-text);
+  text-decoration: none;
+}
+a.panel-row-title:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
 .panel-row-sub {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
@@ -586,7 +594,7 @@
   flex: 1 1 100%;
 }
 .panel-field-sort {
-  flex: 0 1 200px;
+  flex: 1 1 200px;
 }
 .panel-field label {
   font-size: var(--text-label);
@@ -796,4 +804,9 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* In the login's column the shared field must not take its 160 px row basis as height. */
+.auth-form .panel-field {
+  flex: none;
 }

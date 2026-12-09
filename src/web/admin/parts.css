@@ -34,8 +34,6 @@
   font-family: var(--font-text);
   font-size: var(--text-sm);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-warning-text);
 }
 .part-price-fields .panel-field {
@@ -87,4 +85,19 @@
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
+}
+
+/* Phone card: name and data at the left, price at the right; actions and messages below. */
+.parts-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.parts-card > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+/* In the table the three action buttons stay on one line (the board uses one "Más acciones" button). */
+.panel-table .panel-row-actions {
+  flex-wrap: nowrap;
 }

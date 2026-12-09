@@ -98,10 +98,18 @@ export const IconTrash = (p: IconProps) => (
 );
 
 /** The store mark of design v2: a "G" in a yellow seal (design system §6). */
-export function Logo({ size = 34 }: { size?: number }) {
+/** `onLight`: on a light background (login) the ring is black, as on board V2-Acceso. */
+export function Logo({ size = 34, onLight = false }: { size?: number; onLight?: boolean }) {
   return (
     <svg aria-hidden="true" className="panel-logo" width={size} height={size} viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="22" fill="#F5CF0A" stroke="#F5CF0A" strokeWidth="3" />
+      <circle
+        cx="24"
+        cy="24"
+        r="22"
+        fill="#F5CF0A"
+        stroke={onLight ? '#161412' : '#F5CF0A'}
+        strokeWidth="3"
+      />
       <circle cx="24" cy="24" r="16.5" fill="none" stroke="#161412" strokeWidth="1.5" />
       <text
         x="24"

@@ -288,7 +288,7 @@ function RowConfirm({ p, h, mode }: { p: PanelPart; h: RowHandlers; mode: string
 function PartBadges({ p }: { p: PanelPart }) {
   return (
     <span className="parts-badges">
-      <span className="badge badge-warning">{p.brandName}</span>
+      <span className="badge">{p.brandName}</span>
       {p.active ? null : <span className="badge badge-danger">Desactivada</span>}
     </span>
   );
@@ -498,7 +498,7 @@ export function RefaccionesView({
                 );
               }
               return (
-                <li key={p.id} className="panel-row">
+                <li key={p.id} className="panel-row parts-card">
                   <div className="panel-row-main">
                     <a href={`/admin/refacciones/${p.id}`} className="panel-row-title">
                       {p.name}
