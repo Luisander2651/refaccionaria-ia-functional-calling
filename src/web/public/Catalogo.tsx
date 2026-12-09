@@ -115,6 +115,7 @@ export function CatalogoView({
                 className="pub-input"
                 type="search"
                 autoComplete="off"
+                maxLength={100}
                 placeholder="Buscar pieza por nombre"
                 value={state.text}
                 onChange={(e) => onText(e.target.value)}

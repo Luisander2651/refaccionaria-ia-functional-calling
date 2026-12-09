@@ -58,6 +58,8 @@ export type CatalogDeps = {
   fetchBrands: () => Promise<CatalogBrandsResult>;
   readSearch: () => string;
   writeUrl: (filters: UrlFilters, mode: 'replace' | 'push') => void;
+  /** Back and forward buttons: calls n after the URL changed; returns the unsubscribe. */
+  onPopState: (fn: () => void) => () => void;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (id: unknown) => void;
 };
@@ -70,6 +72,10 @@ const browserDeps: CatalogDeps = {
     const url = buildUrl(window.location.pathname, filters);
     if (mode === 'push') window.history.pushState(null, '', url);
     else window.history.replaceState(null, '', url);
+  },
+  onPopState: (fn) => {
+    window.addEventListener('popstate', fn);
+    return () => window.removeEventListener('popstate', fn);
   },
   setTimer: (fn, ms) => setTimeout(fn, ms),
   clearTimer: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
@@ -94,6 +100,7 @@ export function createCatalog(overrides: Partial<CatalogDeps> = {}) {
   let timer: unknown = null;
   let seq = 0;
   let retry: () => void = () => {};
+  let unlisten: () => void = () => {};
 
   function set(patch: Partial<CatalogState>) {
     state = { ...state, ...patch };
@@ -151,12 +158,23 @@ export function createCatalog(overrides: Partial<CatalogDeps> = {}) {
     },
     /** First load: the parts of the URL's search and the brand chips. */
     start() {
+      unlisten();
+      unlisten = deps.onPopState(() => {
+        cancelTimer();
+        const filters = parseUrl(deps.readSearch());
+        set({ text: filters.q, brandId: filters.brandId });
+        void load(filters, 1);
+      });
       void load({ q: state.q, brandId: state.brandId }, 1);
       void deps.fetchBrands().then((r) => {
         if (r.kind === 'ok') set({ brands: r.brands });
       });
     },
-    stop: cancelTimer,
+    stop() {
+      cancelTimer();
+      unlisten();
+      unlisten = () => {};
+    },
     /** Typing: waits for a pause. */
     setText(text: string) {
       set({ text });

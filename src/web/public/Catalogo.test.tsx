@@ -43,6 +43,8 @@ function setup(search = '') {
   const urls: { filters: UrlFilters; mode: string }[] = [];
   let timers: { fn: () => void; ms: number; id: number }[] = [];
   let nextId = 1;
+  let popListener: (() => void) | null = null;
+  const loc = { search };
   const catalog = createCatalog({
     fetchParts: (call = {}) =>
       new Promise<CatalogPartsResult>((resolve) => {
@@ -55,8 +57,14 @@ function setup(search = '') {
         { id: B2, name: 'Lenin' },
       ],
     }),
-    readSearch: () => search,
+    readSearch: () => loc.search,
     writeUrl: (filters, mode) => urls.push({ filters, mode }),
+    onPopState: (fn) => {
+      popListener = fn;
+      return () => {
+        popListener = null;
+      };
+    },
     setTimer: (fn, ms) => {
       const id = nextId++;
       timers.push({ fn, ms, id });
@@ -76,6 +84,12 @@ function setup(search = '') {
       t?.fn();
     },
     state: () => catalog.getState(),
+    /** The browser went back to a URL with this query string. */
+    back(to: string) {
+      loc.search = to;
+      popListener?.();
+    },
+    listening: () => popListener !== null,
   };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -143,6 +157,18 @@ describe('CA-9: searching', () => {
     await tick();
     expect(t.state().parts.map((p) => p.name)).toEqual(['Pieza 1', 'Pieza 2', 'Pieza 3']);
     expect(html(t.state())).not.toContain('Ver más');
+  });
+
+  test('back and forward reload the search in the URL; stop() stops listening', () => {
+    const t = setup('?q=masa');
+    t.catalog.start();
+    t.catalog.pickBrand(B1);
+    t.back(`?q=gas&marca=${B2}`);
+    expect(t.state().text).toBe('gas');
+    expect(t.state().brandId).toBe(B2);
+    expect(t.calls.at(-1)?.call).toEqual({ q: 'gas', brandId: B2 });
+    t.catalog.stop();
+    expect(t.listening()).toBe(false);
   });
 
   test('a stale answer never overwrites a newer one', async () => {

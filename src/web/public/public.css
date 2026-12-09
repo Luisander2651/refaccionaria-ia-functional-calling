@@ -141,7 +141,7 @@
 .pub-h1 {
   margin: 0;
   font-weight: 700;
-  font-size: 24px;
+  font-size: var(--text-h3);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -204,7 +204,7 @@
   flex: none;
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-price);
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
