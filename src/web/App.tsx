@@ -4,16 +4,7 @@ import { Login } from './admin/Login';
 import { Marcas } from './admin/Marcas';
 import { Refacciones } from './admin/Refacciones';
 import { RefaccionForm } from './admin/RefaccionForm';
-
-function Home() {
-  return (
-    <main>
-      <h1>Refacciones Tortilleras</h1>
-      <p>Catálogo de refacciones para máquinas tortilladoras. Muy pronto.</p>
-      <a href="/admin">Acceso admin</a>
-    </main>
-  );
-}
+import { Catalogo } from './public/Catalogo';
 
 /** Minimal routing by pathname; no router library. */
 export function App() {
@@ -28,5 +19,5 @@ export function App() {
   if (path === '/admin/marcas') return <Marcas />;
   if (path === '/admin/bitacora') return <Bitacora />;
   if (path === '/admin') return <AdminHome />;
-  return <Home />;
+  return <Catalogo />;
 }

@@ -1,0 +1,225 @@
+/* Public frame and price list — design system v1 §7.10 and §8 "Public catalog" (spec 009).
+   Classes only (CSP style-src 'self'); tokens only. Buttons, alerts and `sr-only` are the
+   shared ones of admin.css. */
+.pub-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+.pub-wrap {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media (min-width: 768px) {
+  .pub-wrap {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+/* Top bar (§7.10): sticky yellow, 3 px black bottom border. */
+.pub-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-brand-yellow);
+  border-bottom: 3px solid var(--color-text);
+}
+.pub-top-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+.pub-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pub-brand-name {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+}
+.pub-brand-sub {
+  font-weight: 600;
+}
+.pub-panel {
+  margin-left: auto;
+}
+.pub-top a:focus-visible,
+.pub-top button:focus-visible,
+.pub-top input:focus-visible,
+.pub-main button:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* Search field: yellow-bar variant, 56 px. */
+.pub-search {
+  display: flex;
+  gap: 8px;
+}
+.pub-search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.pub-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+.pub-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 14px 0 46px;
+  border-radius: var(--radius-control);
+  border: var(--border-strong);
+  background: var(--color-surface);
+  font-family: var(--font-text);
+  font-size: var(--text-lead);
+  color: var(--color-text);
+}
+.pub-clear {
+  min-height: 56px;
+}
+
+/* Brand chips: one row that scrolls sideways. */
+.pub-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px 3px 5px;
+  margin: -3px;
+}
+.pub-chip {
+  flex: none;
+  min-height: var(--control-height-sm);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: var(--border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--text-label);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pub-chip[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-brand-yellow);
+}
+
+/* Results. */
+.pub-main {
+  flex: 1;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+.pub-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.pub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pub-h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pub-count {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.pub-muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.pub-box {
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-card);
+}
+.pub-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+}
+.pub-alert-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.pub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.pub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--control-height-sm);
+  padding: 12px 14px;
+  border-bottom: var(--border-hairline);
+}
+.pub-row:last-child {
+  border-bottom: 0;
+}
+.pub-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pub-row-name {
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pub-price {
+  flex: none;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 26px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pub-more {
+  align-self: center;
+}
+
+/* Checkered strip (`ginga`). */
+.pub-cloth {
+  height: 56px;
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(90deg, rgba(31, 95, 173, 0.55) 50%, transparent 50%),
+    linear-gradient(rgba(31, 95, 173, 0.55) 50%, transparent 50%);
+  background-size: 20px 20px;
+  border-top: 3px solid var(--color-text);
+}
