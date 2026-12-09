@@ -1,0 +1,63 @@
+/* Bitácora (specs 004, 022): entries grouped by local day inside one list card. */
+.bitacora-day-title {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+  border-bottom: var(--border-hairline);
+}
+.bitacora-day + .bitacora-day .bitacora-day-title {
+  border-top: var(--border-hairline);
+}
+.bitacora-time {
+  flex: 0 0 auto;
+  min-width: 56px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bitacora-what {
+  flex: 999 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bitacora-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bitacora-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.bitacora-value {
+  display: flex;
+  gap: 4px;
+}
+.bitacora-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bitacora-values strong {
+  color: var(--color-text);
+}
+.bitacora-by,
+.bitacora-origin-text {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.bitacora-more {
+  align-self: flex-start;
+}

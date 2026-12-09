@@ -1,0 +1,12 @@
+/* Marcas (spec 007; design "Categorías y máquinas", brand tab). */
+.marcas-edit {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.marcas-edit .panel-input {
+  flex: 1 1 200px;
+  width: auto;
+}

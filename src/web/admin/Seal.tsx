@@ -1,13 +1,14 @@
 /**
- * The painted seal of the login ("Sello pintado", diseno/prototipo/Acceso.dc.html, decision 023).
- * Only SVG presentation attributes: the CSP blocks inline styles.
+ * The painted seal of the login, as drawn on board V2-Acceso (design system v1 §7.11, decision 034).
+ * SVG artwork: its colors are part of the drawing, not tokens. Only SVG presentation attributes:
+ * the CSP blocks inline styles.
  */
 
-// Checkered cloth inside the seal: 14 columns × 3 rows, opacity pattern from the design.
+// Checkered cloth inside the seal: 14 columns × 3 rows; the middle row is lighter on odd columns.
 const CLOTH = Array.from({ length: 14 }, (_, col) =>
   [0, 1, 2].map((row) => {
     const even = col % 2 === 0;
-    const opacity = row === 1 ? (even ? 0.25 : 0.5) : even ? 0.9 : 0.25;
+    const opacity = row === 1 ? (even ? 0.22 : 0.5) : even ? 0.9 : 0.22;
     return { x: 60 + col * 22, y: 236 + row * 16, opacity };
   }),
 ).flat();
@@ -17,33 +18,23 @@ const STACK = [250, 241, 232, 223, 214, 205, 196].map((cy, i) => ({
   cy,
   fill: i % 2 === 0 ? '#D99A2B' : '#E3B45A',
 }));
-const SPOTS: [number, number][] = [
-  [176, 194],
-  [192, 199],
-  [210, 192],
-  [226, 198],
-  [184, 202],
-  [218, 202],
-  [202, 190],
-];
 
-function Corn({ transform }: { transform: string }) {
+function Corn({ x, angle }: { x: number; angle: number }) {
   return (
-    <g transform={transform}>
+    <g transform={`translate(${x} 214) rotate(${angle})`}>
       <path
         d="M0 60 C -30 30 -34 -10 -18 -40 C -10 -10 -6 20 0 60 Z"
         fill="#3E8E3E"
         stroke="#1F4D23"
         strokeWidth="2"
       />
-      <ellipse cx="0" cy="-8" rx="17" ry="52" fill="url(#kSeal)" stroke="#8A5A00" strokeWidth="2" />
+      <ellipse cx="0" cy="-8" rx="17" ry="52" fill="url(#kS)" stroke="#8A5A00" strokeWidth="2" />
       <path
         d="M0 64 C 30 34 34 -6 20 -34 C 12 -6 8 24 0 64 Z"
         fill="#4FA24F"
         stroke="#1F4D23"
         strokeWidth="2"
       />
-      <path d="M-4 62 C -18 40 -24 20 -22 6 C -10 26 -4 44 -4 62 Z" fill="#2E7D32" />
     </g>
   );
 }
@@ -57,7 +48,7 @@ export function Seal() {
       className="auth-seal"
     >
       <defs>
-        <pattern id="kSeal" width="8" height="8" patternUnits="userSpaceOnUse">
+        <pattern id="kS" width="8" height="8" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#F2C230" />
           <rect
             x="1"
@@ -70,39 +61,39 @@ export function Seal() {
             strokeWidth="0.6"
           />
         </pattern>
-        <clipPath id="sealIn">
+        <clipPath id="sIn">
           <circle cx="200" cy="200" r="142" />
         </clipPath>
-        <path id="arcTop" d="M 40 200 A 160 160 0 0 1 360 200" />
-        <path id="arcBot" d="M 16 200 A 184 184 0 0 0 384 200" />
+        <path id="aT" d="M 40 200 A 160 160 0 0 1 360 200" />
+        <path id="aB" d="M 16 200 A 184 184 0 0 0 384 200" />
       </defs>
-      <circle cx="200" cy="200" r="196" fill="#F6D10F" stroke="#1B1B1B" strokeWidth="8" />
-      <circle cx="200" cy="200" r="146" fill="#FFFFFF" stroke="#1B1B1B" strokeWidth="8" />
+      <circle cx="200" cy="200" r="196" fill="#F5CF0A" stroke="#161412" strokeWidth="8" />
+      <circle cx="200" cy="200" r="146" fill="#FFFFFF" stroke="#161412" strokeWidth="8" />
       <text
-        fontFamily="Baloo 2, sans-serif"
+        fontFamily="Barlow Condensed, sans-serif"
         fontWeight="800"
-        fontSize="32"
-        letterSpacing="2"
-        fill="#1B1B1B"
+        fontSize="36"
+        letterSpacing="1"
+        fill="#161412"
       >
-        <textPath href="#arcTop" startOffset="50%" textAnchor="middle">
+        <textPath href="#aT" startOffset="50%" textAnchor="middle">
           POR SU COLOR Y SABOR
         </textPath>
       </text>
       <text
-        fontFamily="Baloo 2, sans-serif"
+        fontFamily="Barlow Condensed, sans-serif"
         fontWeight="800"
-        fontSize="28"
-        letterSpacing="2"
-        fill="#1B1B1B"
+        fontSize="31"
+        letterSpacing="1"
+        fill="#161412"
       >
-        <textPath href="#arcBot" startOffset="50%" textAnchor="middle">
+        <textPath href="#aB" startOffset="50%" textAnchor="middle">
           SIEMPRE SERÁ LA MEJOR
         </textPath>
       </text>
       <circle cx="27" cy="200" r="6" fill="#2E7D32" />
       <circle cx="373" cy="200" r="6" fill="#2E7D32" />
-      <g clipPath="url(#sealIn)">
+      <g clipPath="url(#sIn)">
         {CLOTH.map((c) => (
           <rect
             key={`${c.x}-${c.y}`}
@@ -114,8 +105,8 @@ export function Seal() {
             opacity={c.opacity}
           />
         ))}
-        <Corn transform="translate(118 214) rotate(-12)" />
-        <Corn transform="translate(284 214) rotate(12)" />
+        <Corn x={118} angle={-12} />
+        <Corn x={284} angle={12} />
         {STACK.map((t) => (
           <ellipse
             key={t.cy}
@@ -137,9 +128,6 @@ export function Seal() {
           stroke="#8A5A00"
           strokeWidth="1.6"
         />
-        {SPOTS.map(([cx, cy]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.8" fill="#9C6A1C" />
-        ))}
       </g>
     </svg>
   );

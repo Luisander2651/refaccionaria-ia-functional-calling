@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import type { BrandWithCount } from '../../../shared/brands';
 import { formatPercent, formatPesos } from '../../../shared/money';
@@ -6,6 +6,7 @@ import { PART_PAGE_SIZE, type PanelPart, type PartListQuery } from '../../../sha
 import { logout, me } from '../api/auth';
 import { fetchBrands } from '../api/brands';
 import { fetchParts, type PartSaveResult, setPartActive, updatePart } from '../api/parts';
+import './parts.css';
 import { AdminShell } from './AdminHome';
 import { MONTHS } from './Bitacora';
 import { IconCheck, IconEyeOff, IconPencil, IconPlus, IconTag, IconUndo } from './Icons';
@@ -48,17 +49,17 @@ export function queryFor(f: Filters): PartListQuery {
   };
 }
 
-/** "N refacciones activas en el catálogo." (or "N refacciones." when the filter is not Activas). */
+/** "N piezas activas en el catálogo." (or "N piezas." when the filter is not Activas; decision 034). */
 export function countLine(total: number, status: Status): string {
-  const noun = total === 1 ? 'refacción' : 'refacciones';
+  const noun = total === 1 ? 'pieza' : 'piezas';
   if (status !== 'active') return `${total} ${noun}.`;
-  return `${total} ${total === 1 ? 'refacción activa' : 'refacciones activas'} en el catálogo.`;
+  return `${total} ${total === 1 ? 'pieza activa' : 'piezas activas'} en el catálogo.`;
 }
 
-/** ISO instant -> "Act. 21 nov" in the browser's local time. */
+/** ISO instant -> "21 nov" in the browser's local time. */
 export function formatUpdated(iso: string): string {
   const d = new Date(iso);
-  return `Act. ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
 export const deactivateQuestion = (name: string) =>
@@ -110,31 +111,186 @@ export type RefaccionesViewProps = {
 function Pager({
   page,
   pages,
+  from,
+  to,
+  total,
   onPage,
 }: {
   page: number;
   pages: number;
+  from: number;
+  to: number;
+  total: number;
   onPage?: (page: number) => void;
 }) {
   return (
     <nav className="panel-list-foot" aria-label="Páginas">
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled={page <= 1}
-        onClick={() => onPage?.(page - 1)}
-      >
-        Anterior
-      </button>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled={page >= pages}
-        onClick={() => onPage?.(page + 1)}
-      >
-        Siguiente
-      </button>
+      <span>
+        {from} a {to} de {total}
+      </span>
+      <span className="panel-row-actions">
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={page <= 1}
+          onClick={() => onPage?.(page - 1)}
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={page >= pages}
+          onClick={() => onPage?.(page + 1)}
+        >
+          Siguiente
+        </button>
+      </span>
     </nav>
+  );
+}
+
+type RowHandlers = Pick<
+  RefaccionesViewProps,
+  | 'row'
+  | 'price'
+  | 'onPriceChange'
+  | 'onStartPrice'
+  | 'onSavePrice'
+  | 'onAskDeactivate'
+  | 'onConfirmDeactivate'
+  | 'onReactivate'
+  | 'onCancel'
+  | 'rowMessage'
+  | 'busy'
+>;
+
+/** The three icon buttons of a row (edit price, edit, deactivate or reactivate). */
+function RowActions({ p, h }: { p: PanelPart; h: RowHandlers }) {
+  return (
+    <div className="panel-row-actions">
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={`Editar precio de ${p.name}`}
+        title="Editar precio"
+        onClick={() => h.onStartPrice?.(p)}
+      >
+        <IconTag />
+      </button>
+      <a
+        href={`/admin/refacciones/${p.id}`}
+        className="icon-btn"
+        aria-label={`Editar ${p.name}`}
+        title="Editar"
+      >
+        <IconPencil />
+      </a>
+      {p.active ? (
+        <button
+          type="button"
+          className="icon-btn icon-btn-danger"
+          aria-label={`Desactivar ${p.name}`}
+          title="Desactivar"
+          disabled={h.busy}
+          onClick={() => h.onAskDeactivate?.(p)}
+        >
+          <IconEyeOff />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={`Reactivar ${p.name}`}
+          title="Reactivar"
+          disabled={h.busy}
+          onClick={() => h.onReactivate?.(p)}
+        >
+          <IconUndo />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The quick price edit, in the row (design "Editando precio"). */
+function QuickEdit({ p, h, idPrefix }: { p: PanelPart; h: RowHandlers; idPrefix: string }) {
+  const price = h.price ?? EMPTY_PRICE;
+  const view = priceView(price);
+  return (
+    <section className="parts-quick" aria-label="Editando precio">
+      <div className="parts-quick-head">
+        <h2 className="parts-quick-label">Editando precio</h2>
+        <span className="panel-row-title">{p.name}</span>
+        <span className="panel-row-sub">
+          Precio actual {formatPesos(p.sellCents)}. El cambio queda en la bitácora.
+        </span>
+      </div>
+      <PriceFields
+        idPrefix={`${idPrefix}-${p.id}`}
+        state={price}
+        onChange={h.onPriceChange}
+        buyLabel="Precio de compra"
+        sellLabel="Precio de venta"
+      />
+      <div className="panel-row-actions">
+        <button type="button" className="btn btn-secondary" onClick={h.onCancel}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={h.busy || view.payload == null}
+          onClick={() => h.onSavePrice?.(p)}
+        >
+          <IconCheck size={18} />
+          Guardar precio
+        </button>
+      </div>
+      {h.rowMessage ? (
+        <p role="alert" className="panel-error">
+          {h.rowMessage}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/** The in-row deactivation question, and the row message of a failed action. */
+function RowConfirm({ p, h, mode }: { p: PanelPart; h: RowHandlers; mode: string | null }) {
+  return (
+    <>
+      {mode === 'confirm' ? (
+        <div className="panel-row-actions parts-confirm">
+          <span className="panel-note">{deactivateQuestion(p.name)}</span>
+          <button type="button" className="btn btn-secondary" onClick={h.onCancel}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            disabled={h.busy}
+            onClick={() => h.onConfirmDeactivate?.(p)}
+          >
+            Sí, desactivar
+          </button>
+        </div>
+      ) : null}
+      {mode && h.rowMessage ? (
+        <p role="alert" className="panel-error">
+          {h.rowMessage}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function PartBadges({ p }: { p: PanelPart }) {
+  return (
+    <span className="parts-badges">
+      <span className="badge">{p.brandName}</span>
+      {p.active ? null : <span className="badge badge-danger">Desactivada</span>}
+    </span>
   );
 }
 
@@ -165,6 +321,19 @@ export function RefaccionesView({
   const set = (patch: Partial<Filters>) => onFiltersChange?.({ ...filters, page: 1, ...patch });
   const filtered = filters.q.trim() !== '' || filters.brandId !== '' || filters.status !== 'active';
   const from = (page - 1) * PART_PAGE_SIZE + 1;
+  const h: RowHandlers = {
+    row,
+    price,
+    onPriceChange,
+    onStartPrice,
+    onSavePrice,
+    onAskDeactivate,
+    onConfirmDeactivate,
+    onReactivate,
+    onCancel,
+    rowMessage,
+    busy,
+  };
   return (
     <>
       <div className="panel-head">
@@ -185,12 +354,14 @@ export function RefaccionesView({
       <section className="panel-card" aria-label="Filtros">
         <div className="panel-fields">
           <div className="panel-field panel-field-wide">
-            <label htmlFor="parts-q">Buscar</label>
+            <label htmlFor="parts-q" className="sr-only">
+              Buscar
+            </label>
             <input
               id="parts-q"
               type="search"
               maxLength={100}
-              placeholder="Nombre de la refacción"
+              placeholder="Buscar por nombre"
               value={filters.q}
               onChange={(e) => set({ q: e.target.value })}
             />
@@ -256,152 +427,106 @@ export function RefaccionesView({
 
       {parts.length > 0 ? (
         <section className="panel-list" aria-label="Lista de refacciones">
-          <div className="panel-list-bar">
-            <span>
-              Mostrando {from}–{from + parts.length - 1} de {total}
-            </span>
-            <span>
-              Página {page} de {pages}
-            </span>
+          <div className="only-d">
+            <table className="panel-table">
+              <caption className="sr-only">Refacciones</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Refacción</th>
+                  <th scope="col">Marca</th>
+                  <th scope="col" className="num">
+                    Precio
+                  </th>
+                  <th scope="col">Actualizado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {parts.map((p) => {
+                  const mode = row?.id === p.id ? row.mode : null;
+                  if (mode === 'price') {
+                    return (
+                      <tr key={p.id} className="parts-editing">
+                        <td colSpan={5}>
+                          <QuickEdit p={p} h={h} idPrefix="quick-d" />
+                        </td>
+                      </tr>
+                    );
+                  }
+                  return (
+                    <Fragment key={p.id}>
+                      <tr>
+                        <td>
+                          <div className="panel-row-main">
+                            <a href={`/admin/refacciones/${p.id}`} className="panel-row-title">
+                              {p.name}
+                            </a>
+                            <span className="panel-row-sub">
+                              Compra {formatPesos(p.buyCents)} · Margen {formatPercent(p.marginBp)}
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <PartBadges p={p} />
+                        </td>
+                        <td className="num panel-price">{formatPesos(p.sellCents)}</td>
+                        <td>{formatUpdated(p.updatedAt)}</td>
+                        <td>{mode === 'confirm' ? null : <RowActions p={p} h={h} />}</td>
+                      </tr>
+                      {mode ? (
+                        <tr>
+                          <td colSpan={5}>
+                            <RowConfirm p={p} h={h} mode={mode} />
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <ul className="panel-rows">
+
+          <ul className="panel-rows only-m">
             {parts.map((p) => {
               const mode = row?.id === p.id ? row.mode : null;
               if (mode === 'price') {
-                const view = priceView(price);
                 return (
                   <li key={p.id} className="panel-row parts-editing">
-                    <section className="parts-quick" aria-label="Editando precio">
-                      <div className="parts-quick-head">
-                        <h2 className="parts-quick-label">Editando precio</h2>
-                        <span className="panel-row-title">{p.name}</span>
-                        <span className="panel-row-sub">
-                          Precio actual {formatPesos(p.sellCents)}. El cambio queda en la bitácora.
-                        </span>
-                      </div>
-                      <PriceFields
-                        idPrefix={`quick-${p.id}`}
-                        state={price}
-                        onChange={onPriceChange}
-                        buyLabel="Precio de compra"
-                        sellLabel="Precio de venta"
-                      />
-                      <div className="panel-row-actions">
-                        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-                          Cancelar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          disabled={busy || view.payload == null}
-                          onClick={() => onSavePrice?.(p)}
-                        >
-                          <IconCheck size={18} />
-                          Guardar precio
-                        </button>
-                      </div>
-                    </section>
-                    {rowMessage ? (
-                      <p role="alert" className="panel-error panel-row-message">
-                        {rowMessage}
-                      </p>
-                    ) : null}
+                    <QuickEdit p={p} h={h} idPrefix="quick-m" />
                   </li>
                 );
               }
               return (
-                <li key={p.id} className="panel-row">
-                  <div className="panel-row-main parts-main">
-                    <a href={`/admin/refacciones/${p.id}`} className="parts-name">
+                <li key={p.id} className="panel-row parts-card">
+                  <div className="panel-row-main">
+                    <a href={`/admin/refacciones/${p.id}`} className="panel-row-title">
                       {p.name}
                     </a>
                     <span className="panel-row-sub">
                       Compra {formatPesos(p.buyCents)} · Margen {formatPercent(p.marginBp)}
                     </span>
-                  </div>
-                  <div className="parts-badges">
-                    <span className="badge badge-warning">{p.brandName}</span>
-                    {p.active ? null : <span className="badge badge-danger">Desactivada</span>}
+                    <PartBadges p={p} />
                   </div>
                   <div className="parts-price">
-                    <span className="parts-sell">{formatPesos(p.sellCents)}</span>
-                    <span className="parts-updated">{formatUpdated(p.updatedAt)}</span>
+                    <span className="panel-price">{formatPesos(p.sellCents)}</span>
+                    <span className="panel-row-sub">{formatUpdated(p.updatedAt)}</span>
                   </div>
-                  {mode === 'confirm' ? (
-                    <div className="panel-row-actions parts-confirm">
-                      <span className="panel-note">{deactivateQuestion(p.name)}</span>
-                      <button type="button" className="btn btn-secondary" onClick={onCancel}>
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        disabled={busy}
-                        onClick={() => onConfirmDeactivate?.(p)}
-                      >
-                        Sí, desactivar
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="panel-row-actions">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label={`Editar precio de ${p.name}`}
-                        title="Editar precio"
-                        onClick={() => onStartPrice?.(p)}
-                      >
-                        <IconTag />
-                      </button>
-                      <a
-                        href={`/admin/refacciones/${p.id}`}
-                        className="icon-btn"
-                        aria-label={`Editar ${p.name}`}
-                        title="Editar"
-                      >
-                        <IconPencil />
-                      </a>
-                      {p.active ? (
-                        <button
-                          type="button"
-                          className="icon-btn icon-btn-danger"
-                          aria-label={`Desactivar ${p.name}`}
-                          title="Desactivar"
-                          disabled={busy}
-                          onClick={() => onAskDeactivate?.(p)}
-                        >
-                          <IconEyeOff />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label={`Reactivar ${p.name}`}
-                          title="Reactivar"
-                          disabled={busy}
-                          onClick={() => onReactivate?.(p)}
-                        >
-                          <IconUndo />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {mode && rowMessage ? (
-                    <p role="alert" className="panel-error panel-row-message">
-                      {rowMessage}
-                    </p>
-                  ) : null}
+                  {mode === 'confirm' ? null : <RowActions p={p} h={h} />}
+                  <RowConfirm p={p} h={h} mode={mode} />
                 </li>
               );
             })}
           </ul>
-          {pages > 1 ? (
-            <Pager
-              page={page}
-              pages={pages}
-              onPage={(n) => onFiltersChange?.({ ...filters, page: n })}
-            />
-          ) : null}
+
+          <Pager
+            page={page}
+            pages={pages}
+            from={from}
+            to={from + parts.length - 1}
+            total={total}
+            onPage={(n) => onFiltersChange?.({ ...filters, page: n })}
+          />
         </section>
       ) : null}
     </>

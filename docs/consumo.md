@@ -115,3 +115,20 @@ Sesión `a922b6ae`, de 2026-12-09T02:38:25.307Z a 2026-12-09T02:49:22.532Z (UTC)
 **Costo estimado total:** $3.81 (precios del 2026-12-02 de `.claude/odd-precios.json`).
 <!-- odd-datos:{"tipo":"comando","comando":"init adoptar","version":"0.2.0","desde":"2026-12-09T02:38:25.307Z","hasta":"2026-12-09T02:49:22.532Z","respuestas":36,"entrada":76,"escrituraCache":110056,"lecturaCache":12527764,"salida":37466,"minutos":11,"costo":3.8054568,"porModelo":{"claude-opus-5-5":{"respuestas":36,"entrada":76,"escrituraCache":110056,"lecturaCache":12527764,"salida":37466}}} -->
 <!-- /odd-consumo:init-adoptar:2026-12-09T02:38:25.307Z -->
+
+## cambio — 2026-12-09
+
+<!-- odd-consumo:cambio:2026-12-09T02:53:09.830Z -->
+Sesión `a922b6ae`, desde 2026-12-09T02:53:09.830Z (UTC), en curso. Plugin odd 0.3.0.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 66 | 91,248 | 30,025,046 | 55,591 | 22 | $7.57 |
+| odd:implementador: Spec 022 T4: Bitácora and Marcas | claude-sonnet-5-5 | 14 | 63,962 | 526,643 | 13,301 | 4 | $0.35 |
+| odd:implementador: Spec 022 T3: parts screens | claude-sonnet-5-5 | 30 | 83,210 | 1,567,781 | 20,207 | 5 | $0.57 |
+| **Total** | claude-opus-5-5 | 66 | 91,248 | 30,025,046 | 55,591 |  | $7.57 |
+| **Total** | claude-sonnet-5-5 | 44 | 147,172 | 2,094,424 | 33,508 |  | $0.91 |
+
+**Costo estimado total:** $8.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.3.0","desde":"2026-12-09T02:53:09.830Z","hasta":null,"respuestas":110,"entrada":226,"escrituraCache":238194,"lecturaCache":32119470,"salida":89099,"minutos":22,"costo":8.4853396,"porModelo":{"claude-opus-5-5":{"respuestas":66,"entrada":138,"escrituraCache":91110,"lecturaCache":30025046,"salida":55591},"claude-sonnet-5-5":{"respuestas":44,"entrada":88,"escrituraCache":147084,"lecturaCache":2094424,"salida":33508}}} -->
+<!-- /odd-consumo:cambio:2026-12-09T02:53:09.830Z -->

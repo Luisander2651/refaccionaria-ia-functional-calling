@@ -1,25 +1,63 @@
+/* Design system v1 · Rotulado — diseno/sistema-de-diseno.md §12 (decision 034).
+   The same names as the system's tables; screens use only these variables. */
 :root {
-  --color-bg: #fffaeb;
-  --color-text: #1b1b1b;
-  --color-text-secondary: #5c5346;
-  --color-text-muted: #8a7f6a;
-  --color-border: #eadfc0;
+  /* base */
+  --color-text: #161412;
+  --color-ink-raised: #2b2824;
+  --color-text-secondary: #57524a;
+  --color-text-muted: #7f786c;
+  --color-on-dark-muted: #d8d4ca;
+  --color-bg: #eceae4;
+  --color-surface-muted: #f5f4f0;
   --color-surface: #ffffff;
-  --color-brand-yellow: #f6d10f;
-  --color-brand-yellow-soft: #fff4bf;
-  --color-brand-red: #c8102e;
-  --color-brand-red-soft: #fde8eb;
+  --color-border: #d6d2c8;
+  /* single jobs */
+  --color-brand-yellow: #f5cf0a;
+  --color-brand-red: #b3141e;
+  --color-brand-red-soft: #fbe7e8;
   --color-success: #2e7d32;
-  --color-success-soft: #e7f3e7;
-  --color-warning: #d99a2b;
+  --color-success-soft: #e3f1e4;
+  --color-success-text: #1f5e23;
   --color-warning-text: #7a4e00;
-  --color-warning-soft: #fcefd2;
+  --color-warning-soft: #fcefc7;
   --color-link: #1f5fad;
-  --color-link-hover: #16467f;
-  --color-link-soft: #e6eef9;
-  --focus-outline: 3px solid #1b1b1b;
-  --font-title: "Baloo 2", system-ui, sans-serif;
-  --font-text: "Nunito Sans", system-ui, sans-serif;
+  --color-link-hover: #174a87;
+  --color-link-soft: #e4ecf7;
+  /* type */
+  --font-title: "Barlow Condensed", Barlow, sans-serif;
+  --font-text: Barlow, system-ui, sans-serif;
+  --text-h1: 36px; /* 48px from 768px */
+  --text-h1-panel: clamp(32px, 4vw, 40px);
+  --text-h2: 28px; /* 32px from 768px */
+  --text-h3: 22px;
+  --text-price: 24px;
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-label: 15px;
+  --text-sm: 14px;
+  --text-xs: 13px;
+  /* shape */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-hero: 16px;
+  --radius-pill: 999px;
+  --border-hairline: 1px solid #d6d2c8;
+  --border-field: 1px solid #7f786c;
+  --border-strong: 2px solid #161412;
+  --border-accent: 3px solid #f5cf0a;
+  --shadow-login: 8px 8px 0 #f5cf0a;
+  /* layout */
+  --content-max: 1280px;
+  --side-width: 248px;
+  --control-height: 48px;
+  --control-height-sm: 44px;
+  --focus-outline: 3px solid #1f5fad;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -27,6 +65,8 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
 }
 
 h1,

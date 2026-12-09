@@ -18,6 +18,7 @@ import {
   setPartActive,
   updatePart,
 } from '../api/parts';
+import './parts.css';
 import { AdminShell } from './AdminHome';
 import { Entry } from './Bitacora';
 import { IconBack, IconCheck, IconEyeOff, IconUndo } from './Icons';
@@ -140,58 +141,103 @@ export function RefaccionFormView({
         </div>
       </div>
       <form className="part-form" onSubmit={onSubmit} noValidate>
-        <section className="panel-card part-section" aria-labelledby="part-general-title">
-          <h2 id="part-general-title">Datos generales</h2>
-          <div className="panel-fields">
-            <div className="panel-field panel-field-full">
-              <label htmlFor="part-name">Nombre</label>
-              <input
-                id="part-name"
-                maxLength={PART_NAME_MAX}
-                value={name}
-                onChange={(e) => onNameChange?.(e.target.value)}
-              />
-            </div>
-            <div className="panel-field">
-              <label htmlFor="part-brand">Marca</label>
-              <select
-                id="part-brand"
-                value={brandId}
-                onChange={(e) => onBrandChange?.(e.target.value)}
-              >
-                {brandId === '' ? <option value="">Elige una marca</option> : null}
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-              <a href="/admin/marcas" className="part-brand-link">
-                Administrar marcas
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="panel-card part-section" aria-labelledby="part-price-title">
-          <h2 id="part-price-title">Precio</h2>
-          <PriceFields idPrefix="part" state={price} onChange={onPriceChange} />
-          <p className="panel-note">{ROUNDING_NOTE}</p>
-          {part ? (
-            <section className="part-history" aria-labelledby="part-history-title">
-              <h3 id="part-history-title">Últimos cambios</h3>
-              {history.length > 0 ? (
-                <ul className="panel-rows part-history-list">
-                  {history.map((e) => (
-                    <Entry key={e.id} entry={e} />
+        <div className="part-columns">
+          <section className="panel-card part-section" aria-labelledby="part-general-title">
+            <h2 id="part-general-title">Datos de la pieza</h2>
+            <div className="panel-fields">
+              <div className="panel-field panel-field-full">
+                <label htmlFor="part-name">Nombre</label>
+                <input
+                  id="part-name"
+                  maxLength={PART_NAME_MAX}
+                  value={name}
+                  onChange={(e) => onNameChange?.(e.target.value)}
+                />
+              </div>
+              <div className="panel-field panel-field-full">
+                <label htmlFor="part-brand">Marca</label>
+                <select
+                  id="part-brand"
+                  value={brandId}
+                  onChange={(e) => onBrandChange?.(e.target.value)}
+                >
+                  {brandId === '' ? <option value="">Elige una marca</option> : null}
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
                   ))}
-                </ul>
-              ) : (
-                <p className="panel-note">Todavía no hay cambios registrados.</p>
-              )}
-            </section>
-          ) : null}
-        </section>
+                </select>
+                <a href="/admin/marcas">Administrar marcas</a>
+              </div>
+            </div>
+            {part ? (
+              <div className="part-state">
+                {part.active ? (
+                  confirming ? (
+                    <>
+                      <span className="panel-note">
+                        ¿Desactivar «{part.name}»? Sale del catálogo público; puedes reactivarla
+                        después.
+                      </span>
+                      <button type="button" className="btn btn-secondary" onClick={onCancelConfirm}>
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        disabled={busy}
+                        onClick={onConfirmDeactivate}
+                      >
+                        Sí, desactivar
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={busy}
+                      onClick={onAskDeactivate}
+                    >
+                      <IconEyeOff size={18} />
+                      Desactivar refacción
+                    </button>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={busy}
+                    onClick={onReactivate}
+                  >
+                    <IconUndo size={18} />
+                    Reactivar refacción
+                  </button>
+                )}
+              </div>
+            ) : null}
+          </section>
+
+          <section className="panel-card part-section" aria-labelledby="part-price-title">
+            <h2 id="part-price-title">Precio</h2>
+            <PriceFields idPrefix="part" state={price} onChange={onPriceChange} />
+            <p className="panel-note">{ROUNDING_NOTE}</p>
+            {part ? (
+              <section className="part-history" aria-labelledby="part-history-title">
+                <h3 id="part-history-title">Cambios anteriores</h3>
+                {history.length > 0 ? (
+                  <ul className="panel-rows">
+                    {history.map((e) => (
+                      <Entry key={e.id} entry={e} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="panel-note">Todavía no hay cambios registrados.</p>
+                )}
+              </section>
+            ) : null}
+          </section>
+        </div>
 
         {message ? (
           <p role="alert" className="panel-error">
@@ -204,61 +250,14 @@ export function RefaccionFormView({
           </p>
         ) : null}
 
-        <div className="panel-card part-actions">
-          <div className="part-actions-state">
-            {part ? (
-              part.active ? (
-                confirming ? (
-                  <>
-                    <span className="panel-note">
-                      ¿Desactivar «{part.name}»? Sale del catálogo público; puedes reactivarla
-                      después.
-                    </span>
-                    <button type="button" className="btn btn-secondary" onClick={onCancelConfirm}>
-                      Cancelar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      disabled={busy}
-                      onClick={onConfirmDeactivate}
-                    >
-                      Sí, desactivar
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    disabled={busy}
-                    onClick={onAskDeactivate}
-                  >
-                    <IconEyeOff size={18} />
-                    Desactivar refacción
-                  </button>
-                )
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={busy}
-                  onClick={onReactivate}
-                >
-                  <IconUndo size={18} />
-                  Reactivar refacción
-                </button>
-              )
-            ) : null}
-          </div>
-          <div className="part-actions-save">
-            <a href="/admin/refacciones" className="btn btn-secondary">
-              Cancelar
-            </a>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              <IconCheck size={18} />
-              Guardar cambios
-            </button>
-          </div>
+        <div className="part-actions">
+          <a href="/admin/refacciones" className="btn btn-secondary">
+            Cancelar
+          </a>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            <IconCheck size={18} />
+            Guardar cambios
+          </button>
         </div>
       </form>
     </>

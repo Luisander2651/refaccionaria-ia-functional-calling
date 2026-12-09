@@ -9,6 +9,7 @@ import type {
 import type { SessionInfo } from '../../../shared/auth';
 import { fetchAudit } from '../api/audit';
 import { logout, me } from '../api/auth';
+import './bitacora.css';
 import { AdminShell } from './AdminHome';
 import { navigate } from './navigate';
 
@@ -98,6 +99,59 @@ export function formatDateTime(iso: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${hh}:${mm}`;
 }
 
+const MONTHS_FULL = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** ISO instant -> "12:41" in the browser's local time. */
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Local calendar day of an instant, as a comparable key ("2026-12-08"). */
+function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Heading of a local day, relative to `now`: "Hoy, 8 de diciembre", "Ayer, 7 de diciembre",
+ * "25 de noviembre", and with the year when it is not the current one: "25 de noviembre de 2025".
+ */
+export function dayLabel(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const text = `${d.getDate()} de ${MONTHS_FULL[d.getMonth()]}`;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (dayKey(d) === dayKey(now)) return `Hoy, ${text}`;
+  if (dayKey(d) === dayKey(yesterday)) return `Ayer, ${text}`;
+  return d.getFullYear() === now.getFullYear() ? text : `${text} de ${d.getFullYear()}`;
+}
+
+export type DayGroup = { key: string; label: string; entries: AuditEntry[] };
+
+/** Groups entries (already newest first) by local day, keeping their order. */
+export function groupByDay(entries: AuditEntry[], now: Date = new Date()): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const e of entries) {
+    const key = dayKey(new Date(e.at));
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.entries.push(e);
+    else groups.push({ key, label: dayLabel(e.at, now), entries: [e] });
+  }
+  return groups;
+}
+
 function formatField(key: keyof AuditValue, value: AuditValue[keyof AuditValue]): string {
   if (value === undefined) return '—';
   switch (key) {
@@ -148,10 +202,6 @@ const KIND_BADGES: Record<AuditKind, string> = {
   deactivate: 'badge badge-danger',
   reactivate: 'badge badge-success',
 };
-const ORIGIN_BADGES: Record<AuditOrigin, string> = {
-  manual: 'badge',
-  proposal: 'badge badge-warning',
-};
 
 function Values({ entry }: { entry: AuditEntry }) {
   const keys = FIELD_ORDER.filter((k) => entry.newValue[k] !== undefined);
@@ -177,22 +227,25 @@ function Values({ entry }: { entry: AuditEntry }) {
   );
 }
 
-export function Entry({ entry }: { entry: AuditEntry }) {
+/**
+ * One audit entry. In the day-grouped list only the time shows; elsewhere (the part form) the
+ * whole date does, because there is no day heading above it.
+ */
+export function Entry({ entry, timeOnly = false }: { entry: AuditEntry; timeOnly?: boolean }) {
   return (
     <li className="panel-row">
-      <div className="bitacora-when">
-        <span className="bitacora-date">{formatDateTime(entry.at)}</span>
-        <span className="bitacora-admin">{entry.adminEmail}</span>
-      </div>
+      <span className="bitacora-time">
+        {timeOnly ? formatTime(entry.at) : formatDateTime(entry.at)}
+      </span>
       <div className="bitacora-what">
         <div className="bitacora-title">
           <span className={KIND_BADGES[entry.kind]}>{KIND_LABELS[entry.kind]}</span>
-          <h2 className="bitacora-part">{entry.partName}</h2>
+          <span className="panel-row-title">{entry.partName}</span>
         </div>
         <Values entry={entry} />
-      </div>
-      <div className="bitacora-origin">
-        <span className={ORIGIN_BADGES[entry.origin]}>{ORIGIN_LABELS[entry.origin]}</span>
+        <p className="bitacora-by">
+          {entry.adminEmail} · {ORIGIN_LABELS[entry.origin]}
+        </p>
         {entry.originText ? <p className="bitacora-origin-text">{entry.originText}</p> : null}
       </div>
     </li>
@@ -207,6 +260,8 @@ export type BitacoraViewProps = {
   loading?: boolean;
   error?: boolean;
   onLoadMore?: () => void;
+  /** Clock for the day headings; injectable so tests are deterministic. */
+  now?: Date;
 };
 
 /** The content of the screen, without data fetching (tested with renderToStaticMarkup). */
@@ -218,6 +273,7 @@ export function BitacoraView({
   loading = false,
   error = false,
   onLoadMore,
+  now = new Date(),
 }: BitacoraViewProps) {
   const set = (patch: Partial<Filters>) => onFiltersChange?.({ ...filters, ...patch });
   return (
@@ -293,11 +349,16 @@ export function BitacoraView({
       ) : null}
       {entries.length > 0 ? (
         <section className="panel-list" aria-label="Registros">
-          <ul className="panel-rows">
-            {entries.map((e) => (
-              <Entry key={e.id} entry={e} />
-            ))}
-          </ul>
+          {groupByDay(entries, now).map((g) => (
+            <div key={g.key} className="bitacora-day">
+              <h2 className="bitacora-day-title">{g.label}</h2>
+              <ul className="panel-rows">
+                {g.entries.map((e) => (
+                  <Entry key={e.id} entry={e} timeOnly />
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       ) : loading || error ? null : (
         <p className="panel-list panel-empty">

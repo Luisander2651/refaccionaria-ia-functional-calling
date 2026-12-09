@@ -5,9 +5,12 @@ import {
   BitacoraView,
   type BitacoraViewProps,
   DEFAULT_FILTERS,
+  dayLabel,
+  Entry,
   formatDateTime,
   formatMargin,
   formatMoney,
+  groupByDay,
   queryFor,
   sinceFor,
 } from './Bitacora';
@@ -26,9 +29,14 @@ const base: AuditEntry = {
   originText: null,
 };
 
+// Fixed clock: Tuesday 8 December 2026, local time.
+const NOW = new Date(2026, 11, 8, 15, 0);
+const local = (y: number, m: number, d: number, h = 12, min = 41) =>
+  new Date(y, m - 1, d, h, min).toISOString();
+
 function render(props: Partial<BitacoraViewProps> = {}) {
   return renderToStaticMarkup(
-    <BitacoraView filters={DEFAULT_FILTERS} entries={[]} nextBefore={null} {...props} />,
+    <BitacoraView filters={DEFAULT_FILTERS} entries={[]} nextBefore={null} now={NOW} {...props} />,
   );
 }
 
@@ -51,6 +59,77 @@ describe('formatting', () => {
       q: 'rod',
       kind: 'price',
     });
+  });
+});
+
+describe('spec 022 CA-9: days', () => {
+  test('dayLabel: today, yesterday, older this year, other year', () => {
+    expect(dayLabel(local(2026, 12, 8, 0, 5), NOW)).toBe('Hoy, 8 de diciembre');
+    expect(dayLabel(local(2026, 12, 7, 23, 59), NOW)).toBe('Ayer, 7 de diciembre');
+    expect(dayLabel(local(2026, 11, 25), NOW)).toBe('25 de noviembre');
+    expect(dayLabel(local(2025, 11, 25), NOW)).toBe('25 de noviembre de 2025');
+    // Yesterday across a month boundary.
+    expect(dayLabel(local(2026, 11, 30), new Date(2026, 11, 1, 9, 0))).toBe(
+      'Ayer, 30 de noviembre',
+    );
+  });
+
+  test('groupByDay keeps order and splits on the local day', () => {
+    const e = (id: number, at: string): AuditEntry => ({ ...base, id, at });
+    const groups = groupByDay(
+      [
+        e(1, local(2026, 12, 8, 13)),
+        e(2, local(2026, 12, 8, 9)),
+        e(3, local(2026, 12, 7, 18)),
+        e(4, local(2025, 11, 25)),
+      ],
+      NOW,
+    );
+    expect(groups.map((g) => g.label)).toEqual([
+      'Hoy, 8 de diciembre',
+      'Ayer, 7 de diciembre',
+      '25 de noviembre de 2025',
+    ]);
+    expect(groups.map((g) => g.entries.map((x) => x.id))).toEqual([[1, 2], [3], [4]]);
+  });
+
+  test('the view: one card, a day heading per group, time per entry, a badge per kind', () => {
+    const e = (id: number, kind: AuditEntry['kind'], at: string): AuditEntry => ({
+      ...base,
+      id,
+      kind,
+      at,
+    });
+    const html = render({
+      entries: [
+        e(1, 'price', local(2026, 12, 8, 12, 41)),
+        e(2, 'create', local(2026, 12, 8, 9, 5)),
+        e(3, 'reactivate', local(2026, 12, 7)),
+        e(4, 'deactivate', local(2026, 11, 25)),
+        e(5, 'edit', local(2026, 11, 25)),
+      ],
+    });
+    expect(html.match(/<section class="panel-list" aria-label="Registros">/g)).toHaveLength(1);
+    expect(html.match(/<h2 class="bitacora-day-title">/g)).toHaveLength(3);
+    expect(html).toContain('>Hoy, 8 de diciembre</h2>');
+    expect(html).toContain('>Ayer, 7 de diciembre</h2>');
+    expect(html).toContain('>25 de noviembre</h2>');
+    expect(html.match(/<ul class="panel-rows">/g)).toHaveLength(3);
+    expect(html).toContain('<span class="bitacora-time">12:41</span>');
+    expect(html).toContain('<span class="bitacora-time">09:05</span>');
+    expect(html).toContain('<span class="badge badge-info">Precio</span>');
+    expect(html).toContain('<span class="badge badge-success">Alta</span>');
+    expect(html).toContain('<span class="badge badge-success">Reactivación</span>');
+    expect(html).toContain('<span class="badge badge-danger">Desactivación</span>');
+    expect(html).toContain('<span class="badge">Edición</span>');
+    expect(html).toContain('<div class="panel-head">');
+    expect(html).toContain('class="panel-fields"');
+  });
+
+  test('Entry outside the day list keeps the full date (part form history)', () => {
+    const html = renderToStaticMarkup(<Entry entry={base} />);
+    expect(html).toContain('<span class="bitacora-time">');
+    expect(html).toContain(formatDateTime(base.at));
   });
 });
 
@@ -200,7 +279,7 @@ describe('BitacoraView', () => {
     expect(html).toContain('<span class="badge badge-success">Alta</span>');
     expect(html).toContain('<span class="badge badge-danger">Desactivación</span>');
     expect(html).toContain('<span class="badge">Edición</span>');
-    expect(html).toContain('<span class="badge">Manual</span>');
-    expect(html).toContain('<span class="badge badge-warning">Propuesta de Claude</span>');
+    expect(html).toContain('admin@example.com · Manual');
+    expect(html).toContain('admin@example.com · Propuesta de Claude');
   });
 });

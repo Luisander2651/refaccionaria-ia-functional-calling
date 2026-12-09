@@ -5,8 +5,6 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@cloudflare/workers-types": "^5.20261201.1",
-    "@fontsource/baloo-2": "^5.3.0",
-    "@fontsource/nunito-sans": "^5.3.0",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -17,6 +15,8 @@
     "wrangler": "^4.170.0"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "react": "^19.3.1",

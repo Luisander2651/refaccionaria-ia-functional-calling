@@ -63,10 +63,10 @@ describe('screen texts', () => {
     const html = render();
     for (const t of [
       '<h1>Refacciones</h1>',
-      '42 refacciones activas en el catálogo.',
+      '42 piezas activas en el catálogo.',
       'Agregar refacción',
       'href="/admin/refacciones/nueva"',
-      'Buscar',
+      'Buscar por nombre',
       'Marca',
       'Todas',
       'Estado',
@@ -79,7 +79,7 @@ describe('screen texts', () => {
       '$1,237.00',
       '35 %',
       '35.5 %',
-      '<span class="parts-sell">$1,670.00</span>',
+      '<td class="num panel-price">$1,670.00</td>',
       'Desactivada</span>',
       'Editar precio',
       'aria-label="Editar precio de Rodillo"',
@@ -87,8 +87,6 @@ describe('screen texts', () => {
       `href="/admin/refacciones/${A}"`,
       'aria-label="Desactivar Rodillo"',
       'aria-label="Reactivar Cadena"',
-      'Mostrando 1–2 de 42',
-      'Página 1 de 2',
       'Anterior',
       'Siguiente',
     ]) {
@@ -97,15 +95,15 @@ describe('screen texts', () => {
     expect(html).not.toContain(' style=');
   });
   test('count line follows the status filter and the plural', () => {
-    expect(countLine(1, 'active')).toBe('1 refacción activa en el catálogo.');
-    expect(countLine(7, 'inactive')).toBe('7 refacciones.');
-    expect(countLine(1, 'all')).toBe('1 refacción.');
+    expect(countLine(1, 'active')).toBe('1 pieza activa en el catálogo.');
+    expect(countLine(7, 'inactive')).toBe('7 piezas.');
+    expect(countLine(1, 'all')).toBe('1 pieza.');
   });
   test('the second page starts after the first 25', () => {
-    expect(render({ page: 2 })).toContain('Mostrando 26–27 de 42');
+    expect(render({ page: 2 })).toContain('26 a 27 de 42');
   });
-  test('"Act. 21 nov" from the local date', () => {
-    expect(formatUpdated(new Date(2026, 10, 21, 12).toISOString())).toBe('Act. 21 nov');
+  test('"21 nov" from the local date', () => {
+    expect(formatUpdated(new Date(2026, 10, 21, 12).toISOString())).toBe('21 nov');
   });
   test('empty states', () => {
     expect(render({ parts: [], total: 0 })).toContain(
@@ -220,27 +218,59 @@ describe('deactivate and messages', () => {
   });
 });
 
-describe('as the design (fix 002 pieces)', () => {
-  test('filters in a card; one list card with its bar, rows and pager; icon buttons', () => {
+describe('spec 022 CA-7: table from 1024 px, cards below', () => {
+  test('table with hidden caption and column headers', () => {
     const html = render();
-    expect(html).toContain('<section class="panel-card" aria-label="Filtros">');
+    expect(html).toContain('<table class="panel-table">');
+    expect(html).toContain('<caption class="sr-only">Refacciones</caption>');
+    for (const h of ['Refacción', 'Marca', 'Precio', 'Actualizado', 'Acciones']) {
+      expect(html).toMatch(new RegExp(`<th scope="col"[^>]*>${h}</th>`));
+    }
+    expect(html).toContain('Compra $1,237.00 · Margen 35 %');
+    expect(html).toContain('<td>21 nov</td>');
+    expect(html).toContain('class="badge">Lenin');
+  });
+  test('the same parts as cards in a panel-list with rows', () => {
+    const html = render();
+    expect(html).toContain('<ul class="panel-rows only-m">');
+    expect(html).toContain('<div class="only-d">');
+    expect(html).toContain('<span class="panel-price">$1,670.00</span>');
     expect(
       html.match(/<section class="panel-list" aria-label="Lista de refacciones">/g),
     ).toHaveLength(1);
-    expect(html.indexOf('class="panel-list-bar"')).toBeLessThan(
-      html.indexOf('<ul class="panel-rows">'),
-    );
-    expect(html).toContain('<nav class="panel-list-foot" aria-label="Páginas">');
+  });
+  test('filters in one card; the search label is hidden but present', () => {
+    const html = render();
+    expect(html).toContain('<section class="panel-card" aria-label="Filtros">');
+    expect(html).toContain('<label for="parts-q" class="sr-only">Buscar</label>');
+    expect(html).toContain('placeholder="Buscar por nombre"');
+  });
+  test('icon buttons in both layouts', () => {
+    const html = render();
     expect(html).toContain('class="icon-btn" aria-label="Editar precio de Rodillo"');
     expect(html).toContain('class="icon-btn" aria-label="Editar Rodillo"');
     expect(html).toContain('class="icon-btn icon-btn-danger" aria-label="Desactivar Rodillo"');
   });
-  test('the row being priced turns into the yellow edit row', () => {
+  test('pager in the list foot: "1 a 25 de 42" with small secondary buttons', () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({
+      ...(parts[0] as PanelPart),
+      id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    }));
+    const html = render({ parts: many });
+    expect(html).toContain('<nav class="panel-list-foot" aria-label="Páginas">');
+    expect(html).toContain('1 a 25 de 42');
+    expect(html).toContain('btn btn-secondary btn-sm');
+    expect(html).toContain('Anterior');
+    expect(html).toContain('Siguiente');
+  });
+  test('the row being priced becomes the edit row, in the table and in the cards', () => {
     const html = render({ row: { id: A, mode: 'price' } });
+    expect(html).toContain('<tr class="parts-editing"><td colSpan="5">');
     expect(html).toContain('<li class="panel-row parts-editing">');
     expect(html).not.toContain('aria-label="Editar precio de Rodillo"');
+    expect(html).toContain('btn btn-primary');
   });
-  test('no pager on a single page', () => {
-    expect(render({ pages: 1 })).not.toContain('panel-list-foot');
+  test('no inline styles', () => {
+    expect(render({ row: { id: A, mode: 'price' } })).not.toContain(' style=');
   });
 });

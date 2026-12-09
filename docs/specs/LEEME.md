@@ -63,6 +63,7 @@ A **spec** is a unit of work with verifiable acceptance criteria, which Mario Gu
 | ---- | ---- | ---- | ------ | ---------- | --------- | ----- |
 | [007](007-brand-screen.md) | Brand screen "Marcas": list with part counts, create, rename, delete (not with parts) | M | Done | 002, 005, 006, 021 | — | `funcionamiento.md` §5; decisions 005 and 030 |
 | [008](008-parts-crud.md) | CRUD of parts with buy price, margin and sell price, deactivate and reactivate, audited | L | Done | 004, 006, 007 | — | `funcionamiento.md` §5; decisions 004 and 019 |
+| [022](022-design-system-v1.md) | Login and panel on design system v1 · Rotulado: tokens, Barlow fonts, v2 frame (side bar, tab bar on phones), Refacciones table, form, Bitácora by day, Marcas | L | In progress | 002, 021, 004, 007, 008 | — | Decisions 034, 036. Before 009 |
 
 ### Phase 3 — Public catalog
 

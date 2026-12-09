@@ -1,0 +1,103 @@
+/* Refacciones list and part form (spec 022 T3). Layout only: colors, type and shapes come from the shared components. */
+
+.parts-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.parts-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.parts-confirm {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+/* While its price is edited, the row turns yellow and becomes the form (design "Editando precio"). */
+.parts-editing {
+  background: var(--color-warning-soft);
+}
+.parts-quick {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.parts-quick-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.parts-quick-label {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--color-warning-text);
+}
+.part-price-fields .panel-field {
+  flex: 1 1 160px;
+}
+.part-price-result {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Part form: two columns from 1024 px, one below. */
+.part-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.part-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .part-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.part-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.part-history h3 {
+  margin: 0 0 4px;
+}
+.part-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.part-notice {
+  color: var(--color-success-text);
+  font-weight: 700;
+}
+.part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phone card: name and data at the left, price at the right; actions and messages below. */
+.parts-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.parts-card > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+/* In the table the three action buttons stay on one line (the board uses one "Más acciones" button). */
+.panel-table .panel-row-actions {
+  flex-wrap: nowrap;
+}
