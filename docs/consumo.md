@@ -132,3 +132,19 @@ Sesión `a922b6ae`, de 2026-12-09T02:53:09.830Z a 2026-12-09T04:18:49.395Z (UTC)
 **Costo estimado total:** $12.50 (precios del 2026-12-02 de `.claude/odd-precios.json`).
 <!-- odd-datos:{"tipo":"comando","comando":"cambio","version":"0.3.0","desde":"2026-12-09T02:53:09.830Z","hasta":"2026-12-09T04:18:49.395Z","respuestas":143,"entrada":296,"escrituraCache":279747,"lecturaCache":49135033,"salida":109254,"minutos":37,"costo":12.4995972,"porModelo":{"claude-opus-5-5":{"respuestas":99,"entrada":208,"escrituraCache":132663,"lecturaCache":47040609,"salida":75746},"claude-sonnet-5-5":{"respuestas":44,"entrada":88,"escrituraCache":147084,"lecturaCache":2094424,"salida":33508}}} -->
 <!-- /odd-consumo:cambio:2026-12-09T02:53:09.830Z -->
+
+## spec 009 — 2026-12-09
+
+<!-- odd-consumo:spec-009:2026-12-09T19:04:48.785Z -->
+Sesión `3d037a1a`, desde 2026-12-09T19:04:48.785Z (UTC), en curso. Plugin odd 0.3.0.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 47 | 113,620 | 6,584,009 | 37,053 | 11 | $2.63 |
+| odd:implementador: Spec 009 T4: public catalog screen | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 | 4 | $0.47 |
+| **Total** | claude-opus-5-5 | 47 | 113,620 | 6,584,009 | 37,053 |  | $2.63 |
+| **Total** | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 |  | $0.47 |
+
+**Costo estimado total:** $3.10 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 009","version":"0.3.0","desde":"2026-12-09T19:04:48.785Z","hasta":null,"respuestas":62,"entrada":126,"escrituraCache":183649,"lecturaCache":7268926,"salida":60072,"minutos":11,"costo":3.09992,"porModelo":{"claude-opus-5-5":{"respuestas":47,"entrada":96,"escrituraCache":113524,"lecturaCache":6584009,"salida":37053},"claude-sonnet-5-5":{"respuestas":15,"entrada":30,"escrituraCache":70125,"lecturaCache":684917,"salida":23019}}} -->
+<!-- /odd-consumo:spec-009:2026-12-09T19:04:48.785Z -->

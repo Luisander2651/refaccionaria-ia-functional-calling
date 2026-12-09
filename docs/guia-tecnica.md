@@ -45,7 +45,7 @@ src/
     index.ts            Worker entry: exports the app built by createApp()
     app.ts              createApp(): middleware, routes, 404 and error handlers
     env.ts              Env type: the bindings from wrangler.jsonc (DB)
-    routes/             one file per route group: health.ts, auth.ts (login, logout, me; /api/admin behind requireAdmin)
+    routes/             one file per route group: health.ts, auth.ts (login, logout, me; /api/admin behind requireAdmin), catalog.ts (public /api/catalog, GET only, spec 009)
     services/           use cases: health.ts, auth.ts (login, lockout, sessions), password.ts (PBKDF2, tokens)
     db/                 D1 access through Drizzle (decision 024): schema.ts (tables), client.ts (drizzle over the binding), health.ts, admins.ts, sessions.ts, loginAttempts.ts
     middleware/         security headers (securityHeaders.ts) and errors (errors.ts)

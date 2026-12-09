@@ -153,3 +153,19 @@ None from `preguntas-abiertas.md`. Three asked at approval, all answered by Mari
 - **Parallel tasks:** —
 - **Main-session corrections to delegated work:** —
 - **Rework rounds:** —
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/009-public-search -->
+Rama `spec/009-public-search` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 33 | 43,288 | 5,135,434 | 24,163 | 6 | $1.73 |
+| odd:implementador: Spec 009 T4: public catalog screen | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 | 4 | $0.47 |
+| **Total** | claude-opus-5-5 | 33 | 43,288 | 5,135,434 | 24,163 |  | $1.73 |
+| **Total** | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 |  | $0.47 |
+
+**Costo estimado total:** $2.20 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/009-public-search","carril":null,"version":"0.3.0","desde":"2026-12-09T19:09:46.413Z","respuestas":48,"entrada":96,"escrituraCache":113347,"lecturaCache":5820351,"salida":47182,"minutos":6,"costo":2.200775,"porModelo":{"claude-opus-5-5":{"respuestas":33,"entrada":66,"escrituraCache":43222,"lecturaCache":5135434,"salida":24163},"claude-sonnet-5-5":{"respuestas":15,"entrada":30,"escrituraCache":70125,"lecturaCache":684917,"salida":23019}}} -->
+<!-- /odd-consumo:rama:spec/009-public-search -->
