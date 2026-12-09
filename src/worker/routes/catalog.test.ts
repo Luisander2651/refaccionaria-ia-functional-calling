@@ -105,11 +105,11 @@ test('CA-4: public, GET only, behind the /api rate limit', async () => {
   for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     for (const p of ['/parts', '/brands']) expect((await get(p, m)).status).toBe(404);
   }
-  // The /api limit (spec 003) runs before the route: a refused request never reaches it.
+  // The catalog limit (spec 023, decision 038) runs before the route: a refused request never reaches it.
   const limited = await app.request(
     '/api/catalog/parts',
     { headers: { 'CF-Connecting-IP': '203.0.113.251' } },
-    { ...env, RATE_LIMIT_API: { limit: async () => ({ success: false }) } } as unknown as Env,
+    { ...env, RATE_LIMIT_CATALOG: { limit: async () => ({ success: false }) } } as unknown as Env,
   );
   expect(limited.status).toBe(429);
 });
