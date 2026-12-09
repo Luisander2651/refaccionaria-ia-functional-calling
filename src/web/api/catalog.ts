@@ -1,9 +1,11 @@
 import {
   CatalogBrandList,
+  CatalogPartAnswer,
   CatalogPartList,
   type CatalogQuery,
   type PublicBrand,
 } from '../../../shared/catalog';
+import type { PublicPart } from '../../../shared/parts';
 
 /** What the public catalog screen gets back from each call (spec 009). Answers validated (A-6). */
 export type CatalogPartsResult =
@@ -56,4 +58,26 @@ export async function fetchCatalogBrands(): Promise<CatalogBrandsResult> {
     return p.success ? p.data.brands : null;
   });
   return r.kind === 'ok' ? { kind: 'ok', brands: r.value } : r;
+}
+
+export type CatalogPartResult =
+  | { kind: 'ok'; part: PublicPart }
+  | { kind: 'not_found' }
+  | { kind: 'rate_limited' }
+  | { kind: 'error' };
+
+/** One part for the product page (spec 010), one request. 404: unknown or inactive part. */
+export async function fetchCatalogPart(id: string): Promise<CatalogPartResult> {
+  try {
+    const res = await fetch(`/api/catalog/parts/${encodeURIComponent(id)}`, {
+      credentials: 'same-origin',
+    });
+    if (res.status === 404) return { kind: 'not_found' };
+    if (res.status === 429) return { kind: 'rate_limited' };
+    if (res.status !== 200) return { kind: 'error' };
+    const parsed = CatalogPartAnswer.safeParse(await res.json().catch(() => null));
+    return parsed.success ? { kind: 'ok', part: parsed.data.part } : { kind: 'error' };
+  } catch {
+    return { kind: 'error' };
+  }
 }

@@ -51,3 +51,7 @@ export type PublicBrand = z.infer<typeof PublicBrand>;
 
 export const CatalogBrandList = z.object({ brands: z.array(PublicBrand) });
 export type CatalogBrandList = z.infer<typeof CatalogBrandList>;
+
+/** One part of the public catalog, for the product page (spec 010). */
+export const CatalogPartAnswer = z.object({ part: PublicPart });
+export type CatalogPartAnswer = z.infer<typeof CatalogPartAnswer>;

@@ -10,6 +10,7 @@ import {
   MSG_ERROR_TITLE,
   MSG_RATE_BODY,
   MSG_RATE_TITLE,
+  partHref,
 } from './Catalogo';
 import {
   buildUrl,
@@ -311,5 +312,16 @@ describe('screen texts', () => {
     expect(markup).toContain('&lt;i&gt;q&lt;/i&gt;');
     expect(markup).not.toContain('<b>x</b>');
     expect(markup).not.toContain('<u>');
+  });
+});
+
+describe('spec 010 CA-5: results link to the product page', () => {
+  test('each row is one link to /pieza/<id>', () => {
+    const state = createCatalog({ readSearch: () => '' }).getState();
+    const markup = renderToStaticMarkup(
+      <CatalogoView state={{ ...state, parts: [part(1)], total: 1, loaded: true, status: 'ok' }} />,
+    );
+    expect(markup).toContain(`<a class="pub-row-link" href="/pieza/${part(1).id}">`);
+    expect(partHref('a/b')).toBe('/pieza/a%2Fb');
   });
 });

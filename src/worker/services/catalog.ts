@@ -5,11 +5,17 @@
 import {
   CATALOG_PAGE_SIZE,
   CatalogBrandList,
+  CatalogPartAnswer,
   CatalogPartList,
   type CatalogQuery,
   searchWords,
 } from '../../../shared/catalog';
-import { countCatalogRows, listCatalogBrandRows, listCatalogRows } from '../db/catalog';
+import {
+  countCatalogRows,
+  findCatalogPartRow,
+  listCatalogBrandRows,
+  listCatalogRows,
+} from '../db/catalog';
 import type { Env } from '../env';
 
 export async function searchCatalog(env: Env, query: CatalogQuery): Promise<CatalogPartList> {
@@ -40,4 +46,13 @@ export async function searchCatalog(env: Env, query: CatalogQuery): Promise<Cata
 
 export async function listCatalogBrands(env: Env): Promise<CatalogBrandList> {
   return CatalogBrandList.parse({ brands: await listCatalogBrandRows(env.DB) });
+}
+
+/** The product page's part (spec 010): null for an unknown or inactive part (decision 019). */
+export async function getCatalogPart(env: Env, id: string): Promise<CatalogPartAnswer | null> {
+  const r = await findCatalogPartRow(env.DB, id);
+  if (!r) return null;
+  return CatalogPartAnswer.parse({
+    part: { id: r.id, name: r.name, brandName: r.brand_name, sellCents: r.sell_cents },
+  });
 }

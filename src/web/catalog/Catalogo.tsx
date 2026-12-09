@@ -12,6 +12,9 @@ export const MSG_ERROR_BODY = 'Revisa tu conexión y vuelve a intentarlo.';
 export const MSG_RATE_TITLE = 'Demasiadas búsquedas seguidas.';
 export const MSG_RATE_BODY = 'Espera un minuto y vuelve a intentarlo.';
 
+/** The product page of a part (spec 010). */
+export const partHref = (id: string) => `/pieza/${encodeURIComponent(id)}`;
+
 export const countLabel = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`);
 export const headingFor = (q: string) => (q ? `Resultados para “${q}”` : 'Todas las piezas');
 
@@ -194,11 +197,13 @@ export function CatalogoView({
             <ul className="pub-box pub-list">
               {state.parts.map((p) => (
                 <li key={p.id} className="pub-row">
-                  <span className="pub-row-main">
-                    <span className="pub-row-name">{p.name}</span>
-                    <span className="pub-row-brand pub-muted">{p.brandName}</span>
-                  </span>
-                  <span className="pub-price">{formatPesos(p.sellCents)}</span>
+                  <a className="pub-row-link" href={partHref(p.id)}>
+                    <span className="pub-row-main">
+                      <span className="pub-row-name">{p.name}</span>
+                      <span className="pub-row-brand pub-muted">{p.brandName}</span>
+                    </span>
+                    <span className="pub-price">{formatPesos(p.sellCents)}</span>
+                  </a>
                 </li>
               ))}
             </ul>

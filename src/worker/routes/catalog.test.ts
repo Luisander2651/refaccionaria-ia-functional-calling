@@ -199,3 +199,37 @@ test('CA-8: the migration backfills the key of parts that already exist', async 
   await env.DB.prepare(backfill as string).run();
   expect(names(await parts('?q=embolo%20pinon%20ultimo'))).toEqual(['ÉMBOLO DE PIÑÓN Último']);
 });
+
+describe('spec 010: one part for the product page', () => {
+  test('CA-1: an active part → exactly id, name, brandName, sellCents', async () => {
+    const id = await insertTestPart(env, brand.Celorio as string, 'Rodillo <b>x</b>', {
+      sellCents: 1_850_00,
+    });
+    const res = await get(`/parts/${id}`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { part: Record<string, unknown> };
+    expect(Object.keys(body)).toEqual(['part']);
+    expect(Object.keys(body.part).sort()).toEqual(['brandName', 'id', 'name', 'sellCents']);
+    expect(body.part).toEqual({
+      id,
+      name: 'Rodillo <b>x</b>',
+      brandName: 'Celorio',
+      sellCents: 1_850_00,
+    });
+  });
+
+  test('CA-2: inactive, unknown and malformed ids → the same 404; GET only', async () => {
+    const hidden = await insertTestPart(env, brand.Celorio as string, 'Oculta', {
+      active: false,
+    });
+    for (const id of [hidden, crypto.randomUUID(), 'not-a-uuid', "1' OR '1'='1"]) {
+      const res = await get(`/parts/${encodeURIComponent(id)}`);
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: 'not_found' });
+    }
+    const active = await insertTestPart(env, brand.Celorio as string, 'Visible');
+    for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      expect((await get(`/parts/${active}`, m)).status).toBe(404);
+    }
+  });
+});
