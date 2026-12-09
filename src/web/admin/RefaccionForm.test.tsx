@@ -71,7 +71,7 @@ describe('edit mode', () => {
       'value="1670.00"',
       'El precio de venta se redondea hacia arriba al siguiente múltiplo de $5 cuando lo calcula el margen.',
       'Visible en el catálogo público.',
-      'Últimos cambios',
+      'Cambios anteriores',
       'admin@example.com',
       'Desactivar refacción',
       'Cancelar',
@@ -144,7 +144,7 @@ describe('new mode', () => {
     expect(html).toContain('<h1>Nueva refacción</h1>');
     expect(html).toContain('Elige una marca');
     expect(html).toContain('Guardar cambios');
-    expect(html).not.toContain('Últimos cambios');
+    expect(html).not.toContain('Cambios anteriores');
     expect(html).not.toContain('Desactivar refacción');
     expect(html).not.toContain('Visible en el catálogo público.');
   });
@@ -169,20 +169,41 @@ describe('navigation', () => {
   });
 });
 
-describe('as the design (fix 002 pieces)', () => {
-  test('breadcrumb, section cards, history inside Precio, action bar at the end', () => {
-    const html = render();
-    expect(html.indexOf('<nav aria-label="Ruta" class="panel-crumb">')).toBeLessThan(
-      html.indexOf('<h1>'),
+describe('spec 022 CA-8: part form', () => {
+  const html = render();
+  test('breadcrumb "Refacciones" before the title', () => {
+    const crumb = html.indexOf('<nav aria-label="Ruta" class="panel-crumb">');
+    expect(crumb).toBeGreaterThanOrEqual(0);
+    expect(crumb).toBeLessThan(html.indexOf('<h1>'));
+    expect(html).toContain('class="panel-crumb-link"');
+  });
+  test('two cards side by side in order: Datos de la pieza, then Precio', () => {
+    expect(html).toContain('class="part-columns"');
+    const data = html.indexOf('>Datos de la pieza</h2>');
+    const price = html.indexOf('>Precio</h2>');
+    expect(data).toBeGreaterThan(0);
+    expect(price).toBeGreaterThan(data);
+    expect(html.match(/class="panel-card part-section"/g)).toHaveLength(2);
+  });
+  test('"Cambios anteriores" is inside Precio, after the rounding note', () => {
+    expect(html.indexOf('>Cambios anteriores</h3>')).toBeGreaterThan(html.indexOf('>Precio</h2>'));
+    expect(html.indexOf('>Cambios anteriores</h3>')).toBeGreaterThan(
+      html.indexOf('El precio de venta se redondea'),
     );
-    expect(html).toContain('Datos generales');
-    const price = html.indexOf('id="part-price-title"');
-    expect(price).toBeGreaterThan(html.indexOf('id="part-general-title"'));
-    expect(html.indexOf('Últimos cambios')).toBeGreaterThan(price);
-    const bar = html.indexOf('class="panel-card part-actions"');
-    expect(bar).toBeGreaterThan(html.indexOf('Últimos cambios'));
-    expect(html.indexOf('Desactivar refacción')).toBeGreaterThan(bar);
-    expect(html.indexOf('Guardar cambios')).toBeGreaterThan(html.indexOf('Desactivar refacción'));
+  });
+  test('deactivate sits at the end of Datos de la pieza, before Precio', () => {
+    const off = html.indexOf('Desactivar refacción');
+    expect(off).toBeGreaterThan(html.indexOf('Administrar marcas'));
+    expect(off).toBeLessThan(html.indexOf('>Precio</h2>'));
+  });
+  test('save and cancel come last, after the history', () => {
+    const cancel = html.lastIndexOf('href="/admin/refacciones" class="btn btn-secondary"');
+    expect(cancel).toBeGreaterThan(html.indexOf('>Cambios anteriores</h3>'));
+    expect(html.indexOf('Guardar cambios')).toBeGreaterThan(cancel);
+    expect(html.indexOf('Guardar cambios')).toBeGreaterThan(
+      html.lastIndexOf('<li class="panel-row">'),
+    );
+    expect(html).toContain('btn btn-primary');
     expect(html).not.toContain(' style=');
   });
 });
