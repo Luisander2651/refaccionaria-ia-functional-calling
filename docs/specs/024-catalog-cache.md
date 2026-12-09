@@ -72,9 +72,9 @@ Rama `spec/024-catalog-cache` en este equipo (plugin odd 0.3.0). Lo actualizan s
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 2 | 3,340 | 655,324 | 3,425 | 1 | $0.22 |
-| **Total** | claude-opus-5-5 | 2 | 3,340 | 655,324 | 3,425 |  | $0.22 |
+| Sesión principal | claude-opus-5-5 | 25 | 34,417 | 8,631,121 | 30,646 | 18 | $2.51 |
+| **Total** | claude-opus-5-5 | 25 | 34,417 | 8,631,121 | 30,646 |  | $2.51 |
 
-**Costo estimado total:** $0.22 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/024-catalog-cache","carril":null,"version":"0.3.0","desde":"2026-12-09T20:49:57.179Z","respuestas":2,"entrada":4,"escrituraCache":3336,"lecturaCache":655324,"salida":3425,"minutos":1,"costo":0.2162608,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":3336,"lecturaCache":655324,"salida":3425}}} -->
+**Costo estimado total:** $2.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/024-catalog-cache","carril":null,"version":"0.3.0","desde":"2026-12-09T20:49:57.179Z","respuestas":25,"entrada":50,"escrituraCache":34367,"lecturaCache":8631121,"salida":30646,"minutos":18,"costo":2.5111792,"porModelo":{"claude-opus-5-5":{"respuestas":25,"entrada":50,"escrituraCache":34367,"lecturaCache":8631121,"salida":30646}}} -->
 <!-- /odd-consumo:rama:spec/024-catalog-cache -->

@@ -5,8 +5,8 @@ import { brandKey } from '../../../shared/brands';
 import { CatalogBrandList, CatalogPartList } from '../../../shared/catalog';
 import { createApp } from '../app';
 import { insertBrandRow } from '../db/brands';
-import { CATALOG_MAX_AGE_MS, setCatalogClock } from '../services/catalog';
 import type { Env } from '../env';
+import { CATALOG_MAX_AGE_MS, setCatalogClock } from '../services/catalog';
 import { createLocalEnv, splitStatements } from '../testing/localEnv';
 import { insertTestPart } from '../testing/session';
 
