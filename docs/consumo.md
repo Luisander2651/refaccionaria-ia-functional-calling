@@ -140,11 +140,11 @@ Sesión `3d037a1a`, desde 2026-12-09T19:04:48.785Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 47 | 113,620 | 6,584,009 | 37,053 | 11 | $2.63 |
-| odd:implementador: Spec 009 T4: public catalog screen | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 | 4 | $0.47 |
-| **Total** | claude-opus-5-5 | 47 | 113,620 | 6,584,009 | 37,053 |  | $2.63 |
-| **Total** | claude-sonnet-5-5 | 15 | 70,155 | 684,917 | 23,019 |  | $0.47 |
+| Sesión principal | claude-opus-5-5 | 98 | 346,107 | 17,143,999 | 64,055 | 33 | $6.44 |
+| odd:implementador: Spec 009 T4: public catalog screen | claude-sonnet-5-5 | 16 | 70,541 | 755,042 | 24,727 | 4 | $0.50 |
+| **Total** | claude-opus-5-5 | 98 | 346,107 | 17,143,999 | 64,055 |  | $6.44 |
+| **Total** | claude-sonnet-5-5 | 16 | 70,541 | 755,042 | 24,727 |  | $0.50 |
 
-**Costo estimado total:** $3.10 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 009","version":"0.3.0","desde":"2026-12-09T19:04:48.785Z","hasta":null,"respuestas":62,"entrada":126,"escrituraCache":183649,"lecturaCache":7268926,"salida":60072,"minutos":11,"costo":3.09992,"porModelo":{"claude-opus-5-5":{"respuestas":47,"entrada":96,"escrituraCache":113524,"lecturaCache":6584009,"salida":37053},"claude-sonnet-5-5":{"respuestas":15,"entrada":30,"escrituraCache":70125,"lecturaCache":684917,"salida":23019}}} -->
+**Costo estimado total:** $6.94 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 009","version":"0.3.0","desde":"2026-12-09T19:04:48.785Z","hasta":null,"respuestas":114,"entrada":242,"escrituraCache":416406,"lecturaCache":17899041,"salida":88782,"minutos":33,"costo":6.939335499999999,"porModelo":{"claude-opus-5-5":{"respuestas":98,"entrada":210,"escrituraCache":345897,"lecturaCache":17143999,"salida":64055},"claude-sonnet-5-5":{"respuestas":16,"entrada":32,"escrituraCache":70509,"lecturaCache":755042,"salida":24727}}} -->
 <!-- /odd-consumo:spec-009:2026-12-09T19:04:48.785Z -->
