@@ -5,6 +5,7 @@ import { Marcas } from './admin/Marcas';
 import { Refacciones } from './admin/Refacciones';
 import { RefaccionForm } from './admin/RefaccionForm';
 import { Catalogo } from './catalog/Catalogo';
+import { Ficha } from './catalog/Ficha';
 
 /** Minimal routing by pathname; no router library. */
 export function App() {
@@ -19,5 +20,7 @@ export function App() {
   if (path === '/admin/marcas') return <Marcas />;
   if (path === '/admin/bitacora') return <Bitacora />;
   if (path === '/admin') return <AdminHome />;
+  // Spec 010: the server answers 404 to an id that isn't a UUID, so the page says not found.
+  if (path.startsWith('/pieza/')) return <Ficha id={path.slice('/pieza/'.length)} />;
   return <Catalogo />;
 }

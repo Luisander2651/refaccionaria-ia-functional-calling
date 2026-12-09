@@ -1,6 +1,6 @@
 # Spec 023 — Public catalog request limit: 30 per minute per IP
 
-- **Status:** In progress
+- **Status:** Done (PR #35, 2026-12-09)
 - **Size:** M (`/odd:cambio`: changes a rule of decision 026, one module, no new functionality in a high-risk domain)
 - **Branch:** `spec/023-catalog-rate-limit`
 - **Depends on:** specs 003 (rate limits), 009 (public catalog routes)
@@ -60,9 +60,9 @@ Rama `spec/023-catalog-rate-limit` en este equipo (plugin odd 0.3.0). Lo actuali
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 16 | 20,973 | 4,123,917 | 15,034 | 3 | $1.23 |
-| **Total** | claude-opus-5-5 | 16 | 20,973 | 4,123,917 | 15,034 |  | $1.23 |
+| Sesión principal | claude-opus-5-5 | 20 | 24,063 | 5,203,016 | 17,466 | 5 | $1.51 |
+| **Total** | claude-opus-5-5 | 20 | 24,063 | 5,203,016 | 17,466 |  | $1.51 |
 
-**Costo estimado total:** $1.23 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/023-catalog-rate-limit","carril":null,"version":"0.3.0","desde":"2026-12-09T19:56:55.367Z","respuestas":16,"entrada":32,"escrituraCache":20941,"lecturaCache":4123917,"salida":15034,"minutos":3,"costo":1.2302964,"porModelo":{"claude-opus-5-5":{"respuestas":16,"entrada":32,"escrituraCache":20941,"lecturaCache":4123917,"salida":15034}}} -->
+**Costo estimado total:** $1.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/023-catalog-rate-limit","carril":null,"version":"0.3.0","desde":"2026-12-09T19:56:55.367Z","respuestas":20,"entrada":42,"escrituraCache":24021,"lecturaCache":5203016,"salida":17466,"minutos":5,"costo":1.5101962000000002,"porModelo":{"claude-opus-5-5":{"respuestas":20,"entrada":42,"escrituraCache":24021,"lecturaCache":5203016,"salida":17466}}} -->
 <!-- /odd-consumo:rama:spec/023-catalog-rate-limit -->

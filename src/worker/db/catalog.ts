@@ -54,6 +54,23 @@ export async function countCatalogRows(binding: D1Database, f: CatalogFilter): P
   return row?.n ?? 0;
 }
 
+/** One active part by id, public columns only (spec 010); null when unknown or inactive. */
+export async function findCatalogPartRow(binding: D1Database, id: string) {
+  return (
+    (await db(binding)
+      .select({
+        id: parts.id,
+        name: parts.name,
+        brand_name: brands.name,
+        sell_cents: parts.sell_cents,
+      })
+      .from(parts)
+      .innerJoin(brands, eq(brands.id, parts.brand_id))
+      .where(and(eq(parts.id, id), eq(parts.active, true)))
+      .get()) ?? null
+  );
+}
+
 /** Brands with at least one active part, by name (R-1: an inactive part never shows its brand). */
 export async function listCatalogBrandRows(binding: D1Database) {
   return db(binding)

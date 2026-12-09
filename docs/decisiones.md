@@ -534,3 +534,13 @@ Decided by: Mario Gutierrez, approving spec 023 after the spec 009 security revi
 - **Discarded alternatives:** a full-text index (FTS5) now — not needed at this size, kept for later in Pending; a cache — the Cloudflare cache doesn't work on `workers.dev`; lowering the whole API to 30/min — would also slow the admin panel.
 - **What changes:** decision 026 (limits); `wrangler.jsonc`; `src/worker/middleware/rateLimit.ts`; `docs/seguridad.md` (S-17); `arquitectura.md`, `guia-tecnica.md` §6.
 - **For non-programmers:** someone who searches the public catalog more than 30 times in a minute has to wait a minute; normal customers won't notice.
+
+## 039 — Design change: the product page shows brand, name and sell price only (2026-12-09)
+
+Decided by: Mario Gutierrez, approving spec 010.
+
+- **What was decided:** the "Ficha de pieza" (`/pieza/<id>`) shows the brand as a neutral badge (where the design has the system), the name as the title and the sell price in one card at 48 px (design system §3.2; the board has 64 px), with "Buscar otra pieza" back to the previous search. Not built: code, part number and their "Copiar" buttons, "Máquinas", "Datos", photo, "Actualizado el … Antes: …". An inactive or unknown part answers 404 from the API, the same for both, and the page says "Esta pieza no está en el catálogo."
+- **Why:** a part is only name, brand and prices (decision 010); no updated date in public (decision 037); the design system wins over the boards (decision 034).
+- **Discarded alternatives:** server-rendered HTML with a real 404 status (the site is a single-page app; not needed now).
+- **What changes:** `diseno/LEEME.md` (departures); spec 010.
+- **For non-programmers:** each part has its own page with its brand, name and price, which can be shared as a link.

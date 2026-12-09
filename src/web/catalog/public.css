@@ -56,6 +56,7 @@
 .pub-top a:focus-visible,
 .pub-top button:focus-visible,
 .pub-top input:focus-visible,
+.pub-main a:focus-visible,
 .pub-main button:focus-visible {
   outline: var(--focus-outline);
   outline-offset: 2px;
@@ -178,13 +179,22 @@
   overflow: hidden;
 }
 .pub-row {
+  border-bottom: var(--border-hairline);
+}
+/* Spec 010: the whole row is the link to the product page. */
+.pub-row-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: var(--control-height-sm);
   padding: 12px 14px;
-  border-bottom: var(--border-hairline);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.pub-row-link:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 .pub-row:last-child {
   border-bottom: 0;
@@ -227,4 +237,63 @@
 /* The browser's own clear button would repeat "Borrar". */
 .pub-input::-webkit-search-cancel-button {
   appearance: none;
+}
+
+/* Spec 010: product page (design system §8 "Product page"; decision 039). */
+.pub-ficha-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+}
+.pub-back {
+  padding-left: 0;
+}
+.pub-ficha-brand {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pub-ficha {
+  max-width: 880px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding-top: 20px;
+}
+.pub-ficha-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: var(--text-h1);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .pub-ficha-name {
+    font-size: 48px;
+  }
+}
+.pub-ficha-card,
+.pub-ficha .pub-empty,
+.pub-ficha .panel-alert {
+  align-self: stretch;
+}
+.pub-ficha-card {
+  padding: 20px;
+}
+.pub-ficha-price {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pub-ficha-missing {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
 }
