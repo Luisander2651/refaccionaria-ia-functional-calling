@@ -14,6 +14,15 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.5.0 — 2026-12-11
+
+The panel now shows where Claude Desktop is connected and can cut any connection, and after logging in you go straight to the parts list.
+
+### New
+- **Conexiones MCP:** a new panel section lists your Claude Desktop connections (client name, where the access is sent and the date connected). "Desconectar" asks to confirm and then ends that connection at once: Claude loses access and can't renew it. On phones it is under "Más" (spec 025).
+- Resetting an admin's password with `scripts/create-admin.ts` also ends every Claude Desktop connection made before the reset; connect again afterwards. The connection made with 0.4.0 keeps working until the next reset (decision 045).
+- The panel opens on **Refacciones**: after logging in, from the panel logo and from `/admin` (spec 026, decision 046).
+
 ## 0.4.0 — 2026-12-11
 
 Claude Desktop can now connect to the panel with the admin's email and password. It has no tools yet: searching parts and proposing changes come in the next versions.
