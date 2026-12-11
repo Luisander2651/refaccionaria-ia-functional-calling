@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 017 T1 and T5 (branch `spec/017-mcp-base`)
+
+- **Done:** T1, the OAuth provider as the Worker entry (discovery, `/register`, `/token`, the token check on `/mcp`; `OAUTH_KV`, `RATE_LIMIT_MCP`). T5 by `odd:auxiliar`: install doc draft, `ANTHROPIC_API_KEY` removed. Differences from the plan are in the spec's implementation notes.
+- **Tests:** 433 pass. Types and Biome pass (the two known CSS warnings).
+- **Security:** not run yet (T6). New point for Mario: `/register` and `/token` are public and write to KV (1,000 writes a day on the free plan), with no rate limit.
+
+**Untested:** everything against real Cloudflare (KV in production, Claude Desktop): CA-11.
+
+**Next:** Mario answers the two questions (a limit on `/register` and `/token`; `POST /api/oauth/deny` and the redirect host on the consent card). Then T2 (`/api/oauth/*`) and T3 (MCP handler), and after them T4 (screen).
+
 ## 2026-12-09 — Release 0.3.0 (`/odd:publicar`, branch `publicar/v0.3.0`)
 
 - **Release 0.3.0:** specs 004–010, 022, 023, 024 and fix 002. PR #38, tag `v0.3.0` on `0f3f475`, run [48408718822](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48408718822), approved by Mario.

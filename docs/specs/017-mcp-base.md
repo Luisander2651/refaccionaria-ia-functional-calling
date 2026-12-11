@@ -147,7 +147,18 @@ T4 and T5 run in parallel with T3.
 
 ## Implementation notes
 
-—
+- **T1 (main session, 2026-12-11):** `src/worker/oauth/provider.ts` and the new entry `src/worker/index.ts`. Differences from the plan:
+  - The provider is built per origin (cached): the resource, and so every token's audience, is `<origin>/mcp`, `https://…workers.dev` in production and `http://localhost` locally (the library accepts `http` only on loopback). No new config value.
+  - `run_worker_first` adds `/mcp`, `/mcp/*`, `/token`, `/register` and `/.well-known/*`, **not `/oauth/*`**: the authorize page is the React app (a static file); its server side is `/api/oauth/*`, already covered by `/api/*`.
+  - The KV binding has no `id` yet: local dev and tests use a local namespace. The production id goes in before the release (T6, `deploy.md`).
+  - Refresh rotation (CA-4): the library keeps the previous refresh token valid until its replacement is first used, so a client that lost an answer can retry. Once the new one is used, the old one gives `invalid_grant` (tested that way).
+  - OAuth errors are logged by our `onError` with code, status, category and reason only (CA-7).
+  - Answers the library builds (metadata, `/token`, the `/mcp` 401) get the shared security headers in the entry.
+  - Under `bun test`, `cloudflare:workers` (imported by the library) is replaced by a stub preloaded from `bunfig.toml`.
+  - Bundle: 1,311 KiB, 237 KiB gzip (`wrangler deploy --dry-run`), far under the free plan's 3 MiB.
+  - CIMD stays off (decision 042: dynamic client registration); the library prints a one-line notice about it at start-up.
+- **T5 (`odd:auxiliar`, worktree):** `docs/mcp-instalacion.md` draft; `ANTHROPIC_API_KEY` removed from `.dev.vars.example` and `scripts/check-bundle.test.ts`. Reviewed without changes. `arquitectura.md` and `guia-tecnica.md` still mention the key: fixed in T6.
+- **For T2 (to agree with Mario):** the library's consent helpers (`beginConsent` / `approveConsent` / `denyConsent`) bind a single-use handle to the browser. "Cancelar" needs a server call (`denyConsent`, so the handle is spent and Claude gets `access_denied`), which is one more route than the API table lists (`POST /api/oauth/deny`). The library also asks the consent card to show the redirect host (and a warning when it is `localhost`).
 
 ### Consumo
 
