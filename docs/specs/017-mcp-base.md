@@ -4,7 +4,7 @@
 - **Size:** L (new functionality in two high-risk domains: MCP OAuth and the MCP endpoint)
 - **Branch:** `spec/017-mcp-base`
 - **Depends on:** specs 002 (admin login), 003 (rate limits)
-- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 042)
+- **Approved by:** Mario Gutierrez, 2026-12-09 (decision 042); changed 2026-12-11 (decision 043)
 
 ## Goal
 
@@ -39,7 +39,8 @@ The admin adds `https://<domain>/mcp` to Claude Desktop as a custom connector, l
 - OAuth endpoints from the provider: `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/register`, `/token`. Authorization at `/oauth/authorize` (our page).
 - **Authorize page** `/oauth/authorize` (React, public frame of the login): if there is no admin session, the login card (spec 002 rules: lockout, limits, same texts) with the title "Conectar Claude Desktop"; once logged in, a consent card: "**Claude Desktop** quiere conectarse a tu panel." + what it can do ("Buscar refacciones y proponer cambios; nada se aplica sin que lo apruebes en el panel.") + the client's name as text + buttons "Permitir" (`btn-pri`) and "Cancelar" (`btn-sec`).
   - "Permitir" calls `POST /api/oauth/approve` (session + Origin, like every panel route); the server checks the pending request, completes the authorization bound to the session's admin and answers the redirect URL; the page navigates there with script (a form redirect to another origin would be blocked by `form-action 'self'`).
-  - "Cancelar" goes back to Claude with `error=access_denied`.
+  - "Cancelar" calls `POST /api/oauth/deny` (session + Origin), which spends the pending consent and answers the redirect back to Claude with `error=access_denied` (decision 043).
+  - The consent card also shows where access is sent: "Los permisos se envían a <host>" (the redirect host, as text), with a warning when it is `localhost` (decision 043).
 - `/mcp`: Streamable HTTP, stateless; with a valid token answers `initialize` and `tools/list` (empty list); 401 with `WWW-Authenticate` pointing to the protected-resource metadata otherwise.
 - Token lifetimes (P-16): access token 1 h; refresh token 30 days, rotated on every use.
 - `/mcp` rate limit: 60 requests per minute per token (decision 026; best effort, decision 041) on a new binding `RATE_LIMIT_MCP`.
@@ -65,6 +66,7 @@ The admin adds `https://<domain>/mcp` to Claude Desktop as a custom connector, l
 | POST | `/token` | Client + PKCE | Code or refresh token | Tokens | 400 / 401 |
 | GET | `/api/oauth/request` | Admin session | `?` the pending OAuth request (from `/oauth/authorize`) | Client name and scopes, as text | 400 invalid request, 401 |
 | POST | `/api/oauth/approve` | Admin session + Origin | The pending request | `{ redirectTo }` | 400, 401, 403 |
+| POST | `/api/oauth/deny` | Admin session + Origin | The pending request | `{ redirectTo }` (`access_denied`) | 400, 401, 403 |
 | POST | `/mcp` | Bearer token | MCP JSON-RPC | MCP result | 401, 429 |
 
 Contracts for `/api/oauth/*` in `shared/oauth.ts`.
@@ -80,7 +82,7 @@ Contracts for `/api/oauth/*` in `shared/oauth.ts`.
 - R-2: `/api/oauth/approve` requires an admin session and the same Origin; the admin id bound to the grant is the session's, never a field of the request.
 - R-3: the redirect URI must be one the client registered (provider); PKCE required.
 - R-4: tokens are stored hashed (provider) and never logged; error answers carry no token or internal detail (S-11).
-- R-5: `/mcp` over 60/min per token → 429 (best effort).
+- R-5: `/mcp` over 60/min per token → 429 (best effort). `/register` and `/token` over 10/min per IP → 429 (`RATE_LIMIT_LOGIN` with its own key, decision 043).
 
 ## Security
 
@@ -91,7 +93,7 @@ Contracts for `/api/oauth/*` in `shared/oauth.ts`.
 | S-04 | `/api/oauth/approve` requires the same Origin | CA-5 |
 | S-11 | No tokens or internals in logs or errors | CA-7 |
 | S-07 / A-3 | No tool registered; nothing in `src/worker/mcp/` imports `db/` | CA-8 |
-| S-10 | `/mcp` rate limit per token | CA-9 |
+| S-10 | `/mcp` rate limit per token; `/register` and `/token` per IP (decision 043) | CA-9 |
 | S-14 | New dependencies at minimum versions without known advisories | CA-10 |
 
 ## Acceptance criteria
@@ -100,11 +102,11 @@ Contracts for `/api/oauth/*` in `shared/oauth.ts`.
 - **CA-2:** Given no token, an invalid one, an expired one or one whose admin was deleted, when calling `/mcp`, then 401 with `WWW-Authenticate` naming the resource metadata.
 - **CA-3:** Given a registered client, when the admin logs in at `/oauth/authorize` and presses "Permitir", then the client receives a code, exchanges it with PKCE for an access token (1 h) and a refresh token (30 days), and `/mcp` answers `initialize` and an empty `tools/list` with it.
 - **CA-4:** Given a refresh token, when it is used, then a new pair is issued and the old refresh token no longer works; a code is single use; a redirect URI not registered by the client is refused.
-- **CA-5:** Given no session, `/api/oauth/request` and `/api/oauth/approve` answer 401; with a foreign Origin, `approve` answers 403; the grant's admin is always the session's.
+- **CA-5:** Given no session, `/api/oauth/request`, `/api/oauth/approve` and `/api/oauth/deny` answer 401; with a foreign Origin, `approve` and `deny` answer 403; the grant's admin is always the session's.
 - **CA-6:** Given "Cancelar", then Claude receives `access_denied` and no grant is created.
 - **CA-7:** Given any OAuth or `/mcp` error, then the answer and the logs contain no token, code or secret.
 - **CA-8:** `tools/list` is empty and a static test fails if anything under `src/worker/mcp/` imports `src/worker/db/` or a catalog-writing service.
-- **CA-9:** Given one token over 60 `/mcp` requests in a minute (fake limiter), then 429; counted per token, not per IP.
+- **CA-9:** Given one token over 60 `/mcp` requests in a minute (fake limiter), then 429; counted per token, not per IP. Given one IP over 10 requests a minute to `/register` or `/token`, then 429 before any KV access, on a key apart from the login's.
 - **CA-10:** `seguridad.md` S-14 lists the new dependencies with minimum versions; `bun audit` shows no new advisory; `ANTHROPIC_API_KEY` is gone from `.dev.vars.example` and the bundle test.
 - **CA-11:** (by hand) In Claude Desktop, adding the connector opens our page, login and "Permitir" connect it, and Claude shows the server connected with no tools; `docs/mcp-instalacion.md` follows exactly those steps.
 

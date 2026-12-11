@@ -569,3 +569,16 @@ Decided by: Mario Gutierrez, approving spec 017 (answers P-14 and P-16).
 - **Discarded alternatives:** a stateful MCP with Durable Objects (not needed); OAuth grants in D1 (we'd write the authorization server ourselves); longer or shorter token lifetimes (90 days; 15 min and 7 days).
 - **What changes:** P-14 and P-16 answered; `arquitectura.md` (OAuth provider and flow 4.2); `seguridad.md` (S-14 minimum versions, S-15); `deploy.md` (one-time setup: KV namespace); `guia-tecnica.md` (stack); spec index (025).
 - **For non-programmers:** Claude Desktop connects to the panel with the same email and password; the connection renews itself every hour and expires after 30 days without use.
+
+## 043 — OAuth endpoints limited per IP; "Cancelar" goes through the server; consent card shows where access goes (2026-12-11)
+
+Decided by: Mario Gutierrez, while implementing spec 017.
+
+- **What was decided:**
+  - `/register` and `/token` count on the login binding (`RATE_LIMIT_LOGIN`, 10 per minute per IP, IPv6 by /64) under their own key, apart from the login's. Over the limit: 429 `rate_limited` with `Retry-After: 60`, before the library reads the body or KV.
+  - New route `POST /api/oauth/deny` (admin session + Origin, like `approve`): spends the pending consent and answers the redirect back to Claude with `access_denied`.
+  - Design change: the consent card also shows the redirect host ("Los permisos se envían a claude.ai") and a warning when it is `localhost`.
+- **Why:** both endpoints are public and write to KV, whose free plan allows 1,000 writes a day; without a limit one address could use it up and leave the admin unable to connect for the day. The library's consent handle is single use and bound to the browser, so cancelling must spend it on the server. The MCP authorization guidance asks the consent page to show where tokens go.
+- **Discarded alternatives:** the general API limit (120/min: one address could use the day's KV writes in about 9 minutes); no limit, accepted as a risk; cancelling without the server (the pending consent would live 10 minutes); a new binding (the login one, with its own key, is enough).
+- **What changes:** spec 017 (API table, Screens, R-5, CA-6, CA-9); `seguridad.md` S-10 in T6.
+- **For non-programmers:** the connection pages can't be hammered to use up the free quota, and the "Conectar Claude Desktop" page now says where the access is sent.

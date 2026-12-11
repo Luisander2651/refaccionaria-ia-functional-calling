@@ -52,3 +52,57 @@ test('spec 017 CA-2 (part): /mcp without a token is 401 pointing to the resource
     'resource_metadata="http://localhost/.well-known/oauth-protected-resource/mcp"',
   );
 });
+
+// Decision 043 (CA-9): /register and /token, 10 per minute per IP on the login binding.
+
+/** A KV that fails the test if anything touches it. */
+const untouchableKv = new Proxy({} as KVNamespace, {
+  get() {
+    throw new Error('KV was touched');
+  },
+});
+
+function recordingLimiter(success: boolean): { limiter: RateLimit; keys: string[] } {
+  const keys: string[] = [];
+  const limiter = {
+    limit: async ({ key }: { key: string }) => {
+      keys.push(key);
+      return { success };
+    },
+  } as unknown as RateLimit;
+  return { limiter, keys };
+}
+
+function post(path: string, testEnv: Env): Promise<Response> {
+  return worker.fetch(
+    new Request(`http://localhost${path}`, {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.7', 'Content-Type': 'application/json' },
+      body: '{}',
+    }) as Parameters<typeof worker.fetch>[0],
+    testEnv,
+    ctx,
+  ) as Promise<Response>;
+}
+
+test('decision 043 / CA-9: over the limit, /register and /token answer 429 before any KV access', async () => {
+  const { limiter } = recordingLimiter(false);
+  const testEnv = { ...env, OAUTH_KV: untouchableKv, RATE_LIMIT_LOGIN: limiter };
+  for (const path of ['/register', '/token']) {
+    const res = await post(path, testEnv);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('60');
+    expect(await res.json()).toEqual({ error: 'rate_limited' });
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+  }
+});
+
+test('decision 043 / CA-9: counted per IP on a key apart from the login, only on those two paths', async () => {
+  const { limiter, keys } = recordingLimiter(true);
+  const testEnv = { ...env, RATE_LIMIT_LOGIN: limiter };
+  await post('/register', testEnv);
+  await post('/token', testEnv);
+  expect(keys).toEqual(['oauth:203.0.113.7', 'oauth:203.0.113.7']);
+  await get('/.well-known/oauth-authorization-server');
+  expect(keys).toHaveLength(2);
+});

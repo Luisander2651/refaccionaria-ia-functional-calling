@@ -19,12 +19,13 @@ Format:
 ## 2026-12-11 — Spec 017 T1 and T5 (branch `spec/017-mcp-base`)
 
 - **Done:** T1, the OAuth provider as the Worker entry (discovery, `/register`, `/token`, the token check on `/mcp`; `OAUTH_KV`, `RATE_LIMIT_MCP`). T5 by `odd:auxiliar`: install doc draft, `ANTHROPIC_API_KEY` removed. Differences from the plan are in the spec's implementation notes.
-- **Tests:** 433 pass. Types and Biome pass (the two known CSS warnings).
-- **Security:** not run yet (T6). New point for Mario: `/register` and `/token` are public and write to KV (1,000 writes a day on the free plan), with no rate limit.
+- **Decision 043** (Mario): `/register` and `/token` limited to 10/min per IP on the login binding with their own key (done, tested); `POST /api/oauth/deny` and the redirect host on the consent card (for T2 and T4). Spec updated.
+- **Tests:** 435 pass. Types and Biome pass (the two known CSS warnings).
+- **Security:** not run yet (T6).
 
 **Untested:** everything against real Cloudflare (KV in production, Claude Desktop): CA-11.
 
-**Next:** Mario answers the two questions (a limit on `/register` and `/token`; `POST /api/oauth/deny` and the redirect host on the consent card). Then T2 (`/api/oauth/*`) and T3 (MCP handler), and after them T4 (screen).
+**Next:** T2 (`/api/oauth/*`) and T3 (MCP handler), and after them T4 (screen).
 
 ## 2026-12-09 — Release 0.3.0 (`/odd:publicar`, branch `publicar/v0.3.0`)
 
