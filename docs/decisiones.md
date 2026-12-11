@@ -376,6 +376,7 @@ Decided by: Mario Gutierrez, answering P-04 while spec 003 was drafted and appro
   - If the binding is missing or fails, the request goes on and a log line says so (fail open); the login lockout (decision 022) still protects passwords.
   - Design addition: the login screen shows "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo." in the same amber box as the lockout; the design has no such state.
 - **Why:** zero cost and no D1 writes per request (the free plan has 100,000 a day); an exact limit isn't needed, only a bound on what one source can spend.
+- **Note (2026-12-09, decision 041):** in production these limits turned out to be best effort; one source got well past them.
 - **Discarded alternatives:** counters in D1 (exact and global, but one write per request and a migration); in-memory per isolate (each instance counts alone, almost no protection); stricter numbers (5 / 60 / 30).
 - **Assumption:** the binding is available on Workers Free at no cost (Cloudflare's page doesn't say). Confirmed at the next release's deploy; if refused, nothing else changed in production and the fallback (login counters in D1) needs a new decision.
 - **What changes:** `arquitectura.md` (§4.1 login flow, §5 integrations), `seguridad.md` (S-02, S-10, Pending), `guia-tecnica.md` §6, P-04 answered; spec 003.
@@ -554,6 +555,17 @@ Decided by: Mario Gutierrez (his proposal), approving spec 024.
 - **Discarded alternatives:** a fixed 60 s expiry alone (a price change could show late); a copy in the visitor's browser (each visit would still read the whole table); Cloudflare's cache (doesn't work on `workers.dev`); KV (daily write limits).
 - **What changes:** `services/catalog.ts`, `db/catalog.ts`, schema and one migration (indexes only); `arquitectura.md` (Services row); `seguridad.md` (S-17 leaves Pending).
 - **For non-programmers:** the public catalog answers from memory and only asks the database for everything again when something changed in the panel.
+
+## 041 — The per-minute request limits are best effort (2026-12-09)
+
+Decided by: Mario Gutierrez, after checking release 0.3.0 in production.
+
+- **What was observed:** after release 0.3.0, from one IP (IPv4 forced, one Cloudflare location), 40 catalog requests in ~22 s, 60 in a row and 135 `/api/health` requests in a row all answered 200. `wrangler tail` (run by Mario) showed every request "Ok" and no `rate_limit_unavailable` line, and the deploy log lists the three bindings: the binding answers, but it let every request through. Locally the same code refuses the 31st catalog request. In release 0.2.0 the login limit also let the first 28 attempts through and refused later.
+- **What was decided:** the Workers Rate Limiting limits of decisions 026 and 038 stay as they are, documented as **best effort**: Cloudflare counts approximately (per location, apparently per machine), so at these low numbers one source can go past them. Nothing relies on them alone: the public catalog is protected by its memory cache (spec 024: each request reads two index entries), and passwords by the exact login lockout in D1 (decision 022) and 24-character generated passwords.
+- **Why:** an exact counter in D1 costs one write per request (the free plan has 100,000 a day), which was discarded in decision 026; the remaining exposure is spending the Worker's daily request quota, already a low risk.
+- **Discarded alternatives:** exact counters in D1; investigating further now. **For later:** with a custom domain, a Cloudflare rate limiting rule (WAF) counts exactly before the Worker runs.
+- **What changes:** decisions 026 and 038 (notes), `seguridad.md` (S-02, S-10, S-17, Accepted risks).
+- **For non-programmers:** the "too many requests" limits help but aren't exact; the catalog and the login have their own protections that are.
 
 ## 042 — MCP stack and OAuth tokens; design change: "Conectar Claude Desktop" page (2026-12-09)
 

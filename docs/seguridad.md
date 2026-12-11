@@ -93,7 +93,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 - **Risk:** a stolen token, a loop in Claude or an injected instruction creates thousands of proposals or calls, filling D1, burying real proposals and spending the free plan's daily requests.
 - **Required:** at most 200 lines per batch call and 1,000 new proposals per day per admin; over either limit the call creates nothing (decision 020); request rate limit on `/mcp` per token (429, P-04).
 - **Tested:** a 201-line call creates nothing; the 1,001st proposal of the day is refused; exceeding the request rate → 429.
-- **Covered so far:** request rate on `/api/*`, 120 per minute per IP (spec 003, decision 026); the public catalog 30 per minute per IP (spec 023, decision 038). `/mcp` 60 per minute per token, counted on a hash of the token, before any D1 read (spec 017); `/register` and `/token`, public and writing to KV (1,000 writes a day on the free plan), 10 per minute per IP on the login binding with their own key (decision 043). Still to do: the proposal limits (spec 019).
+- **Covered so far:** request rate on `/api/*`, 120 per minute per IP (spec 003, decision 026); the public catalog 30 per minute per IP (spec 023, decision 038). Both best effort in production (decision 041, Accepted risks). `/mcp` 60 per minute per token, counted on a hash of the token, before any D1 read (spec 017); `/register` and `/token`, public and writing to KV (1,000 writes a day on the free plan), 10 per minute per IP on the login binding with their own key (decision 043); best effort too (decision 041). Still to do: the proposal limits (spec 019).
 
 **S-11 — Secret exposure and leaky errors.** OWASP A02 · ASVS V13, V16.
 
@@ -129,7 +129,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 **S-17 — Public search exhausts the free plan's D1 reads.** OWASP A06 · ASVS V2 (anti-automation). *(Added by the spec 009 review, 2026-12-09; covered by specs 023 and 024.)*
 
 - **Risk:** a public search with `LIKE '%…%'` can't use an index, so each one read every row of `parts`; the brand list too. D1's free plan allows about 5 million rows read a day (D1 docs; to confirm). With a catalog of 500–1,000 parts (Mario, 2026-12-09), one IP at 120/min could use it up in ~40 minutes and stop the catalog **and the panel** until the next day. Availability only: no data is read or changed.
-- **Required:** the public catalog is served from a per-instance memory copy; each request reads only the version (`max(updated_at)` of parts and brands, through the `*_updated_at` indexes) and the whole catalog is read again only when it changed or the copy is 60 s old (spec 024, decision 040); `/api/catalog/*` limited to 30 requests per minute per IP on its own binding (spec 023, decision 038); page size and query length bounded (spec 009).
+- **Required:** the public catalog is served from a per-instance memory copy; each request reads only the version (`max(updated_at)` of parts and brands, through the `*_updated_at` indexes) and the whole catalog is read again only when it changed or the copy is 60 s old (spec 024, decision 040); `/api/catalog/*` limited to 30 requests per minute per IP on its own binding (spec 023, decision 038; best effort, decision 041); page size and query length bounded (spec 009).
 - **Tested:** `src/worker/services/catalog.test.ts` (no reload without a change; a change shows on the next request; 60 s reload; the version query uses the indexes); `src/worker/middleware/rateLimit.test.ts` (the 31st catalog request is 429, counted apart from the API).
 ## Automatic tools
 
@@ -151,6 +151,7 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 
 | Finding | Severity | Why it is accepted | Accepted by | Date |
 | ------- | -------- | ------------------ | ----------- | ---- |
+| The per-minute request limits (decisions 026 and 038) are best effort: after release 0.3.0 one IP got 40 catalog requests in ~22 s and 135 `/api/health` requests past the 30 and 120 per minute without a 429; the binding answers (no `rate_limit_unavailable` in `wrangler tail`) but counts approximately. Remaining exposure: spending the Worker's daily request quota | Low | The catalog doesn't depend on them (memory cache, spec 024) and passwords have the exact D1 lockout (decision 022) and 24-character generated passwords; an exact D1 counter costs a write per request. With a custom domain, a Cloudflare WAF rate limiting rule would be exact (decision 041) | Mario Gutierrez | 2026-12-09 |
 | Admin login spends 14–22 ms of CPU in production (median 17 ms, release 0.2.1), over the free plan's 10 ms (CA-12 of spec 002, fix 001). If Cloudflare enforced it, logins could fail with error 1102 | Low | ~30 production logins on 2026-12-08, some at 38 ms, and none was cut; one admin; login limited to 10 per minute per IP (decision 026). Halving the PBKDF2 iterations didn't lower it, so the cause is unclear and finding it would take several releases. Watched in the Worker logs for "exceeded CPU" (1102); if it shows up, it is acted on (decision 028) | Mario Gutierrez | 2026-12-08 |
 
 ## Pending

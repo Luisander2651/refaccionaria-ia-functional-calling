@@ -23,7 +23,9 @@ Format:
 
 **Untested:** CA-11 (Claude Desktop against production), the authorize page in a real browser and at 390 px.
 
-**Next:** Mario creates the `OAUTH_KV` namespace and its id goes into `wrangler.jsonc` (`deploy.md` step 8); open the PR; after merge, release and CA-11 by hand. Then spec 025 (Conexiones MCP).
+- **Later the same day:** PR #42 opened. Mario created the production `OAUTH_KV` namespace; its id is in `wrangler.jsonc` (tested). `main` (decision 041) merged into the branch; conflicts in `decisiones.md`, `seguridad.md` (S-10) and `consumo.md` resolved.
+
+**Next:** Mario reviews PR #42; after merge, release and CA-11 by hand. Then spec 025 (Conexiones MCP).
 
 ## 2026-12-11 — Spec 017 T2 and T3 (branch `spec/017-mcp-base`)
 
@@ -54,7 +56,9 @@ Format:
 
 **Untested:** reload CPU and rows read in production (`wrangler tail` and the D1 metrics, needs Mario's Cloudflare login).
 
-**Next:** Mario loads the real brands and parts in the panel; retry the catalog limit; `wrangler tail` while searching. Then Phase 4: spec 017 (MCP base).
+**Same day, limits checked again:** with IPv4 forced and Mario's `wrangler tail`, 40 catalog requests in ~22 s all "Ok", no `rate_limit_unavailable`; 135 `/api/health` also passed. Decision 041: the per-minute limits are best effort (Accepted risks); the catalog relies on its cache and the login on the D1 lockout. `wrangler tail --format pretty` doesn't show CPU: check it in the dashboard (Workers → Metrics).
+
+**Next:** Mario loads the real brands and parts in the panel. Then Phase 4: spec 017 (MCP base).
 ## 2026-12-09 — Spec 024 public catalog cache in the Worker (branch `spec/024-catalog-cache`)
 
 - **Done:** PR #36 (spec 010) merged, marked Done. Spec 024 approved by Mario (his proposal); decision 040: the public catalog is served from a memory copy per Worker instance, reloaded only when `max(updated_at)` of parts or brands changes, or every 60 s; migration with two `updated_at` indexes. CA-5 changed with Mario while coding (no shared loads between requests). Measured with 1,000 parts: reload ~1.5 ms CPU, search ~0.3 ms.
