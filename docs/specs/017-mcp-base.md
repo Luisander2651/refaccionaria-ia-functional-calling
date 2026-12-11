@@ -159,6 +159,7 @@ T4 and T5 run in parallel with T3.
   - Under `bun test`, `cloudflare:workers` (imported by the library) is replaced by a stub preloaded from `bunfig.toml`.
   - Bundle: 1,311 KiB, 237 KiB gzip (`wrangler deploy --dry-run`), far under the free plan's 3 MiB.
   - CIMD stays off (decision 042: dynamic client registration); the library prints a one-line notice about it at start-up.
+- **T2 (main session, 2026-12-11):** `shared/oauth.ts`, `src/worker/oauth/consent.ts` (the consent step on the library's helpers: `parseAuthRequest` on the page's query rebuilt at `/oauth/authorize`, `describeConsent`, `beginConsent` / `approveConsent` / `denyConsent`) and `src/worker/routes/oauth.ts` (thin, behind `requireAdmin`). The handle is single use, bound to the browser by a `__Host-` cookie the library sets, 10 minutes. Every invalid request or handle answers 400 `invalid_request` (the page shows the "ya no es válida" message); errors are never redirected to the client from the API. The grant's admin is the session's; extra body fields are dropped by zod (tested).
 - **T5 (`odd:auxiliar`, worktree):** `docs/mcp-instalacion.md` draft; `ANTHROPIC_API_KEY` removed from `.dev.vars.example` and `scripts/check-bundle.test.ts`. Reviewed without changes. `arquitectura.md` and `guia-tecnica.md` still mention the key: fixed in T6.
 - **For T2 (to agree with Mario):** the library's consent helpers (`beginConsent` / `approveConsent` / `denyConsent`) bind a single-use handle to the browser. "Cancelar" needs a server call (`denyConsent`, so the handle is spent and Claude gets `access_denied`), which is one more route than the API table lists (`POST /api/oauth/deny`). The library also asks the consent card to show the redirect host (and a warning when it is `localhost`).
 
@@ -169,11 +170,12 @@ Rama `spec/017-mcp-base` en este equipo (plugin odd 0.3.0). Lo actualizan solos 
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 24 | 79,633 | 8,368,801 | 23,424 | 7 | $2.54 |
+| Sesión principal | claude-opus-5-5 | 81 | 192,145 | 16,186,730 | 60,582 | 18 | $5.41 |
+| odd:auxiliar: T5 spec 017: docs and cleanup | claude-haiku-5-5 | 9 | 43,369 | 255,602 | 7,396 | 2 | $0.01 |
 | odd:auxiliar: Spec 017 T5: MCP install doc | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 | 2 | $0.02 |
-| **Total** | claude-opus-5-5 | 24 | 79,633 | 8,368,801 | 23,424 |  | $2.54 |
-| **Total** | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 |  | $0.02 |
+| **Total** | claude-opus-5-5 | 81 | 192,145 | 16,186,730 | 60,582 |  | $5.41 |
+| **Total** | claude-haiku-5-5 | 17 | 100,977 | 567,233 | 18,116 |  | $0.03 |
 
-**Costo estimado total:** $2.56 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":32,"entrada":70,"escrituraCache":137171,"lecturaCache":8680432,"salida":34144,"minutos":7,"costo":2.55602811,"porModelo":{"claude-opus-5-5":{"respuestas":24,"entrada":54,"escrituraCache":79579,"lecturaCache":8368801,"salida":23424},"claude-haiku-5-5":{"respuestas":8,"entrada":16,"escrituraCache":57592,"lecturaCache":311631,"salida":10720}}} -->
+**Costo estimado total:** $5.44 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":98,"entrada":208,"escrituraCache":292914,"lecturaCache":16753963,"salida":78698,"minutos":18,"costo":5.436888605,"porModelo":{"claude-opus-5-5":{"respuestas":81,"entrada":174,"escrituraCache":191971,"lecturaCache":16186730,"salida":60582},"claude-haiku-5-5":{"respuestas":17,"entrada":34,"escrituraCache":100943,"lecturaCache":567233,"salida":18116}}} -->
 <!-- /odd-consumo:rama:spec/017-mcp-base -->
