@@ -13,14 +13,14 @@ Nothing Claude proposes is applied on its own. Every proposal waits in the panel
 
 ## Add the connector
 
-> Draft: confirmed step by step in CA-11 (spec 017), with Claude Desktop against production.
+> Checked by Mario with Claude Desktop against production on 2026-12-11 (spec 017, CA-11).
 
 1. In Claude Desktop, open **Settings → Connectors → Add custom connector**.
 2. Name it **Refacciones**.
-3. In the URL field, enter `https://<production domain>/mcp`. The production address is in the GitHub variable `PRODUCTION_URL`.
+3. In the URL field, enter `https://refacciones-tortilleras.luisander.workers.dev/mcp` (the GitHub variable `PRODUCTION_URL` plus `/mcp`).
 4. Claude opens our page **"Conectar Claude Desktop"** in the browser.
 5. Log in with your panel email and password.
-6. The consent card appears: **"Claude Desktop quiere conectarse a tu panel."** Press **"Permitir"**.
+6. The consent card appears: **"Claude Desktop quiere conectarse a tu panel."** Check that it says **"Los permisos se envían a claude.ai"** (or `claude.com`), then press **"Permitir"**. If it names any other site, press **"Cancelar"**.
 7. Go back to Claude Desktop. The connector shows as connected. It has no tools yet.
 
 If the page says **"Esta solicitud de conexión ya no es válida."**, start again from step 1 in Claude Desktop.
@@ -34,14 +34,15 @@ If the page says **"Esta solicitud de conexión ya no es válida."**, start agai
 ## Disconnect
 
 - **In Claude Desktop:** remove the connector from **Settings → Connectors**. Claude stops using it.
-- **On the server:** until spec 025 adds the "Conexiones MCP" screen, a connection is revoked by deleting its grant from the `OAUTH_KV` namespace. This needs your Cloudflare login, so you run it yourself:
+- **On the server:** until spec 025 adds the "Conexiones MCP" screen, a connection is revoked in the `OAUTH_KV` namespace. This needs your Cloudflare login, so you run it yourself. Each connection has one grant, `grant:<admin id>:<grant id>`, and its tokens, `token:<admin id>:<grant id>:<token id>`. **Delete both:** the server checks an access token by its own key, so deleting only the grant leaves the current access token working for up to an hour (it can't be renewed, though).
 
   ```sh
   bunx wrangler kv key list --binding=OAUTH_KV --remote --prefix="grant:"
+  bunx wrangler kv key list --binding=OAUTH_KV --remote --prefix="token:<admin id>:<grant id>:"
   bunx wrangler kv key delete --binding=OAUTH_KV --remote "<key>"
   ```
 
-  Replace `<key>` with the key from the list. The exact prefix (`grant:`) is confirmed in CA-11.
+  Run them from the repo folder (wrangler reads the namespace from `wrangler.jsonc`). Run the delete once for the grant key and once for each token key. Keys are ids and hashes, never the token itself. Checked on 2026-12-11: after one connection the namespace holds one `client:`, one `grant:` and one `token:` key.
 
 ## Safe use (S-07)
 

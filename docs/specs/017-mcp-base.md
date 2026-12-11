@@ -1,6 +1,6 @@
 # Spec 017 — MCP base: `/mcp` endpoint with OAuth through the admin login
 
-- **Status:** Done (PR #42, 2026-12-11; CA-11 by hand after release 0.4.0)
+- **Status:** Done (PR #42, 2026-12-11; CA-11 checked by Mario after release 0.4.0)
 - **Size:** L (new functionality in two high-risk domains: MCP OAuth and the MCP endpoint)
 - **Branch:** `spec/017-mcp-base`
 - **Depends on:** specs 002 (admin login), 003 (rate limits)
@@ -166,6 +166,7 @@ T4 and T5 run in parallel with T3.
 - **Security (`/odd:seguridad`, 2026-12-11):** no critical or high. One medium fixed: any client could register with its own redirect and the consent card said "Claude Desktop" anyway; now only redirects on `claude.ai` / `claude.com` register (decision 044, tested). One low in Pending: KV writes spent from many IPs. `bun audit`: only the known esbuild dev advisory. Semgrep, gitleaks and OSV-Scanner run in CI on the PR.
 - **Architecture:** respects A-1 to A-7. New components already described in `arquitectura.md` (OAuth provider as the Worker entry, flow 4.2 redrawn). `src/worker/mcp/` imports only `services/auth` (`adminExists`), `middleware/rateLimit`, `oauth/provider` and `shared/`.
 - **Design:** the page reuses the login frame (`AuthShell`), `btn` and `panel-alert` components and design tokens; two shared classes added to `admin.css`. Decisions 042 and 043 cover the departure (new screen; redirect host on the card).
+- **CA-11 (Mario, 2026-12-11, production 0.4.0):** Claude Desktop connected through `/oauth/authorize` and shows the server with no tools. KV afterwards: one `client:`, one `grant:`, one `token:` key. Revoking needs the grant **and** its `token:` keys (the library checks an access token by its own key): `mcp-instalacion.md` updated; spec 025 should use the library's `revokeGrant`, which deletes both.
 - **For T2 (agreed, decision 043):** the library's consent helpers (`beginConsent` / `approveConsent` / `denyConsent`) bind a single-use handle to the browser. "Cancelar" needs a server call (`denyConsent`, so the handle is spent and Claude gets `access_denied`), which is one more route than the API table lists (`POST /api/oauth/deny`). The library also asks the consent card to show the redirect host (and a warning when it is `localhost`).
 
 ### Consumo
