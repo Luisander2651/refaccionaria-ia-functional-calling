@@ -1,5 +1,6 @@
 import { AdminHome } from './admin/AdminHome';
 import { Bitacora } from './admin/Bitacora';
+import { Conexiones } from './admin/Conexiones';
 import { Login } from './admin/Login';
 import { Marcas } from './admin/Marcas';
 import { Refacciones } from './admin/Refacciones';
@@ -20,6 +21,7 @@ export function App() {
   )?.[1];
   if (partId) return <RefaccionForm id={partId} />;
   if (path === '/admin/marcas') return <Marcas />;
+  if (path === '/admin/conexiones') return <Conexiones />;
   if (path === '/admin/bitacora') return <Bitacora />;
   if (path === '/admin') return <AdminHome />;
   // Spec 010: the server answers 404 to an id that isn't a UUID, so the page says not found.

@@ -15,6 +15,12 @@ export const admins = sqliteTable('admins', {
   password_iterations: integer('password_iterations').notNull(),
   created_at: text('created_at').notNull(),
   updated_at: text('updated_at').notNull(),
+  /**
+   * Spec 025 (decision 045): when the password was last reset with `scripts/create-admin.ts`.
+   * NULL until the first reset. `/mcp` refuses connections made before it. The rehash at login
+   * (decision 027) does not set it.
+   */
+  password_changed_at: text('password_changed_at'),
 });
 
 /** Spec 002: sessions; only the SHA-256 of the token is stored. */

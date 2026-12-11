@@ -55,13 +55,21 @@ test('CA-7: every protected route of the app answers 401 without a valid session
   const protectedPaths = [
     ...new Set(
       app.routes
-        .filter((r) => r.path.startsWith('/api/admin') || /^\/api\/auth\/(me|logout)$/.test(r.path))
+        .filter(
+          (r) =>
+            r.path.startsWith('/api/admin') ||
+            r.path.startsWith('/api/oauth/') ||
+            /^\/api\/auth\/(me|logout)$/.test(r.path),
+        )
         .map((r) => `${r.method} ${r.path.replace('*', 'anything')}`),
     ),
   ];
   expect(protectedPaths).toContain('POST /api/auth/logout');
   expect(protectedPaths).toContain('GET /api/auth/me');
   expect(protectedPaths.some((p) => p.includes('/api/admin'))).toBe(true);
+  // Spec 025 review: the OAuth consent and "Conexiones MCP" routes are panel routes too.
+  expect(protectedPaths).toContain('GET /api/oauth/connections');
+  expect(protectedPaths).toContain('DELETE /api/oauth/connections/:id');
 
   for (const entry of protectedPaths) {
     const [method, path] = entry.split(' ') as [string, string];

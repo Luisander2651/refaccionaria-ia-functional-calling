@@ -11,7 +11,7 @@ import {
   SESSION_IDLE_MINUTES,
   SESSION_MAX_HOURS,
 } from '../../../shared/auth';
-import { findAdminByEmail, findAdminEmailById, updateAdminPassword } from '../db/admins';
+import { findAdminByEmail, findAdminPasswordChange, updateAdminPassword } from '../db/admins';
 import { deleteAttemptsBefore, lastFailures, recordAttempt } from '../db/loginAttempts';
 import { findSession, insertSession, revokeSession, touchSession } from '../db/sessions';
 import type { Env } from '../env';
@@ -134,7 +134,24 @@ export async function logout(env: Env, tokenHash: string, now: Date = new Date()
   await revokeSession(env.DB, tokenHash, iso(now));
 }
 
-/** Spec 017 (R-1): an MCP token's admin must still exist; a deleted admin's token gets 401. */
-export async function adminExists(env: Env, adminId: string): Promise<boolean> {
-  return (await findAdminEmailById(env.DB, adminId)) !== null;
+/** Spec 025: when the admin's password was last reset, or `null` if never (or no such admin). */
+export async function adminPasswordChangedAt(env: Env, adminId: string): Promise<string | null> {
+  return (await findAdminPasswordChange(env.DB, adminId))?.passwordChangedAt ?? null;
+}
+
+/**
+ * `/mcp` (spec 017 R-1, spec 025 R-4): the token's admin must still exist, and the connection
+ * must be newer than the admin's last password reset (decision 045). A connection without
+ * `connectedAt` (made before spec 025) is valid only while the admin has never been reset.
+ */
+export async function mcpConnectionValid(
+  env: Env,
+  adminId: string,
+  connectedAt: string | undefined,
+): Promise<boolean> {
+  const admin = await findAdminPasswordChange(env.DB, adminId);
+  if (!admin) return false;
+  if (admin.passwordChangedAt === null) return true;
+  if (!connectedAt) return false;
+  return Date.parse(connectedAt) > Date.parse(admin.passwordChangedAt);
 }

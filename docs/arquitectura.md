@@ -97,7 +97,7 @@ sequenceDiagram
 
 ### 4.2 Connecting Claude Desktop (`funcionamiento.md` §6.1; decision 020; S-15)
 
-Updated with the real endpoints in spec 017 (decisions 042 and 043). Claude connects from Anthropic's cloud; only the authorize page runs in the admin's browser.
+Updated with the real endpoints in spec 017 (decisions 042 and 043) and the panel's revoke in spec 025 (decision 045). Claude connects from Anthropic's cloud; only the authorize page and the "Conexiones MCP" screen run in the admin's browser.
 
 ```mermaid
 sequenceDiagram
@@ -117,15 +117,22 @@ sequenceDiagram
   R-->>B: client name, redirect host, handle + __Host- cookie
   B->>R: POST /api/oauth/approve {handle} (or /deny)
   R->>O: approveConsent, completeAuthorization(session's admin)
-  O->>K: grant (props encrypted), code hashed
+  O->>K: grant (props {adminId, connectedAt} encrypted), code hashed
   R-->>B: redirectTo (code + state, or access_denied)
   B->>C: navigate to Claude's callback
   C->>O: POST /token (code + PKCE verifier; 10/min per IP)
   O-->>C: access 1 h + refresh 30 days
   C->>O: POST /mcp + Bearer
-  O->>M: valid token → props {adminId} (A-7)
-  M->>M: 60/min per token; admin still exists
+  O->>M: valid token → props {adminId, connectedAt} (A-7)
+  M->>M: 60/min per token; admin still exists; connected after the last password reset
   M-->>C: MCP answer
+  B->>R: GET /api/oauth/connections ("Conexiones MCP")
+  R->>O: listUserGrants(session's admin); revokeGrant for grants older than the last reset
+  B->>R: DELETE /api/oauth/connections/:id (session + Origin)
+  R->>O: revokeGrant(id, session's admin)
+  O->>K: delete grant and its tokens
+  C->>O: POST /mcp or /token with that connection's tokens
+  O-->>C: 401 / invalid_grant
 ```
 
 ### 4.3 Order or note → MCP tools → proposals (`funcionamiento.md` §6.2–6.6; S-07)

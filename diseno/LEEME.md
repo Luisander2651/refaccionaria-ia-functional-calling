@@ -21,7 +21,7 @@ Each screen has a desktop board (1440 px) and a mobile board (390 px, file `*-mo
 | Refacciones (admin table, inline price edit, proposals banner) | `prototipo/V2-Refacciones.dc.html` | 008, 022 |
 | Editar refacción (part form, price history) | `prototipo/V2-RefaccionForm.dc.html` | 008, 022 |
 | Máquinas y sistemas → **Marcas** (decision 005) | `prototipo/V2-Catalogos.dc.html` | 007, 022 (built: brand list only) |
-| Agente de notas | `prototipo/V2-Agente.dc.html` | — (not built: decision 017) |
+| Agente de notas | `prototipo/V2-Agente.dc.html` | — (not built: decision 017); its menu item becomes "Conexiones MCP", spec 025 (decision 045) |
 | Propuestas por revisar | `prototipo/V2-Propuestas.dc.html` | 014 |
 | Bitácora (audit log grouped by day) | `prototipo/V2-Bitacora.dc.html` | 004, 022 |
 

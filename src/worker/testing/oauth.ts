@@ -16,8 +16,15 @@ export const testCtx = {
   props: {},
 } as unknown as ExecutionContext;
 
-/** An app whose `/oauth/authorize` grants to `adminId()`; anything else is a 404. */
-export function authorizeAs(adminId: () => string): FetchHandler {
+/**
+ * An app whose `/oauth/authorize` grants to `adminId()`; anything else is a 404. The grant's
+ * `connectedAt` (spec 025) is now by default; `connectedAt` returning `undefined` makes a grant
+ * like the ones made before spec 025.
+ */
+export function authorizeAs(
+  adminId: () => string,
+  connectedAt: () => string | undefined = () => new Date().toISOString(),
+): FetchHandler {
   return {
     async fetch(request, env) {
       const helpers = (env as Env).OAUTH_PROVIDER;
@@ -32,7 +39,7 @@ export function authorizeAs(adminId: () => string): FetchHandler {
           userId: id,
           metadata: {},
           scope: authRequest.scope,
-          props: { adminId: id },
+          props: { adminId: id, ...(connectedAt() ? { connectedAt: connectedAt() } : {}) },
         });
         return Response.redirect(redirectTo, 302);
       } catch {
