@@ -156,9 +156,11 @@ Rama `spec/017-mcp-base` en este equipo (plugin odd 0.3.0). Lo actualizan solos 
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 12 | 26,358 | 5,054,282 | 17,243 | 5 | $1.49 |
-| **Total** | claude-opus-5-5 | 12 | 26,358 | 5,054,282 | 17,243 |  | $1.49 |
+| Sesión principal | claude-opus-5-5 | 24 | 79,633 | 8,368,801 | 23,424 | 7 | $2.54 |
+| odd:auxiliar: Spec 017 T5: MCP install doc | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 | 2 | $0.02 |
+| **Total** | claude-opus-5-5 | 24 | 79,633 | 8,368,801 | 23,424 |  | $2.54 |
+| **Total** | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 |  | $0.02 |
 
-**Costo estimado total:** $1.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":12,"entrada":28,"escrituraCache":26330,"lecturaCache":5054282,"salida":17243,"minutos":5,"costo":1.4874783999999999,"porModelo":{"claude-opus-5-5":{"respuestas":12,"entrada":28,"escrituraCache":26330,"lecturaCache":5054282,"salida":17243}}} -->
+**Costo estimado total:** $2.56 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":32,"entrada":70,"escrituraCache":137171,"lecturaCache":8680432,"salida":34144,"minutos":7,"costo":2.55602811,"porModelo":{"claude-opus-5-5":{"respuestas":24,"entrada":54,"escrituraCache":79579,"lecturaCache":8368801,"salida":23424},"claude-haiku-5-5":{"respuestas":8,"entrada":16,"escrituraCache":57592,"lecturaCache":311631,"salida":10720}}} -->
 <!-- /odd-consumo:rama:spec/017-mcp-base -->

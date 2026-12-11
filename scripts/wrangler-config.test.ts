@@ -23,16 +23,18 @@ test('spec 016: no binding sends local dev or tests to the remote database', () 
   expect(raw).not.toMatch(/"remote"\s*:\s*true/);
 });
 
-test('spec 003 CA-6 / spec 023 CA-5: rate limit bindings for login (10/60 s), the API (120/60 s) and the catalog (30/60 s), distinct namespaces', () => {
+test('spec 003 CA-6 / spec 023 CA-5: rate limit bindings for login (10/60 s), the API (120/60 s) the catalog (30/60 s) and /mcp (spec 017, 60/60 s), distinct namespaces', () => {
   const byName = Object.fromEntries(config.ratelimits.map((r) => [r.name, r]));
   expect(Object.keys(byName).sort()).toEqual([
     'RATE_LIMIT_API',
     'RATE_LIMIT_CATALOG',
     'RATE_LIMIT_LOGIN',
+    'RATE_LIMIT_MCP',
   ]);
   expect(byName.RATE_LIMIT_LOGIN?.simple).toEqual({ limit: 10, period: 60 });
   expect(byName.RATE_LIMIT_API?.simple).toEqual({ limit: 120, period: 60 });
   expect(byName.RATE_LIMIT_CATALOG?.simple).toEqual({ limit: 30, period: 60 });
+  expect(byName.RATE_LIMIT_MCP?.simple).toEqual({ limit: 60, period: 60 });
   const ids = config.ratelimits.map((r) => r.namespace_id);
   expect(new Set(ids).size).toBe(ids.length);
   for (const id of ids) expect(id).toMatch(/^[1-9][0-9]*$/);

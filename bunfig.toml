@@ -1,0 +1,3 @@
+[test]
+# Stand-in for the workerd-only module `cloudflare:workers` (spec 017).
+preload = ["./src/worker/testing/cloudflareWorkers.ts"]
