@@ -141,11 +141,11 @@ Rama `spec/025-mcp-connections` en este equipo (plugin odd 0.3.0). Lo actualizan
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 50 | 169,837 | 6,853,085 | 40,875 | 11 | $3.04 |
-| odd:implementador: Spec 025 T3: Conexiones screen | claude-sonnet-5-5 | 1 | 6,962 | 8,495 | 209 | 0 | $0.02 |
-| **Total** | claude-opus-5-5 | 50 | 169,837 | 6,853,085 | 40,875 |  | $3.04 |
-| **Total** | claude-sonnet-5-5 | 1 | 6,962 | 8,495 | 209 |  | $0.02 |
+| Sesión principal | claude-opus-5-5 | 96 | 403,552 | 16,014,657 | 60,114 | 39 | $6.42 |
+| odd:implementador: Spec 025 T3: Conexiones screen | claude-sonnet-5-5 | 10 | 38,070 | 311,419 | 12,679 | 4 | $0.25 |
+| **Total** | claude-opus-5-5 | 96 | 403,552 | 16,014,657 | 60,114 |  | $6.42 |
+| **Total** | claude-sonnet-5-5 | 10 | 38,070 | 311,419 | 12,679 |  | $0.25 |
 
-**Costo estimado total:** $3.06 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":51,"entrada":106,"escrituraCache":176693,"lecturaCache":6861580,"salida":41084,"minutos":11,"costo":3.0575415,"porModelo":{"claude-opus-5-5":{"respuestas":50,"entrada":104,"escrituraCache":169733,"lecturaCache":6853085,"salida":40875},"claude-sonnet-5-5":{"respuestas":1,"entrada":2,"escrituraCache":6960,"lecturaCache":8495,"salida":209}}} -->
+**Costo estimado total:** $6.68 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":106,"entrada":242,"escrituraCache":441380,"lecturaCache":16326076,"salida":72793,"minutos":39,"costo":6.675846300000001,"porModelo":{"claude-opus-5-5":{"respuestas":96,"entrada":222,"escrituraCache":403330,"lecturaCache":16014657,"salida":60114},"claude-sonnet-5-5":{"respuestas":10,"entrada":20,"escrituraCache":38050,"lecturaCache":311419,"salida":12679}}} -->
 <!-- /odd-consumo:rama:spec/025-mcp-connections -->
