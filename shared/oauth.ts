@@ -32,7 +32,13 @@ export const ConsentDecisionBody = z.object({ handle: z.string().min(1).max(512)
 export type ConsentDecisionBody = z.infer<typeof ConsentDecisionBody>;
 
 /** Answer of approve and deny: where the page sends the browser back to Claude. */
-export const ConsentRedirect = z.object({ redirectTo: z.string().url() });
+export const ConsentRedirect = z.object({
+  // Only web URLs: the page navigates to it, so never a `javascript:` or other scheme.
+  redirectTo: z
+    .string()
+    .url()
+    .refine((url) => /^https?:\/\//i.test(url)),
+});
 export type ConsentRedirect = z.infer<typeof ConsentRedirect>;
 
 /**

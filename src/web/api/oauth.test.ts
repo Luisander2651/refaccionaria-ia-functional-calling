@@ -75,3 +75,11 @@ describe('approveConsent and denyConsent', () => {
     expect(await approveConsent('h')).toEqual({ kind: 'error' });
   });
 });
+
+test('spec 017: a redirectTo that is not an http(s) URL is refused, never followed', async () => {
+  for (const redirectTo of ['javascript:alert(1)', 'data:text/html,x', 'claude://callback']) {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ redirectTo }), { status: 200 })) as unknown as typeof fetch;
+    expect(await approveConsent('h')).toEqual({ kind: 'error' });
+  }
+});
