@@ -18,6 +18,7 @@
     "@cloudflare/workers-oauth-provider": "^1.4.2",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@modelcontextprotocol/server": "2.4.0",
     "agents": "^0.35.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",

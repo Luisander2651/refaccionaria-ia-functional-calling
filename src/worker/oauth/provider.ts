@@ -21,8 +21,7 @@ export const OAUTH_PATHS = {
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 
-/** What a grant carries to the `/mcp` handler as `ctx.props`. Only the admin's id (R-2). */
-export type McpProps = { adminId: string };
+export type { McpProps } from '../../../shared/oauth';
 
 /** A handler with `fetch` (the library's own type for it is not exported). */
 export type FetchHandler = ExportedHandler<Env> & Required<Pick<ExportedHandler<Env>, 'fetch'>>;

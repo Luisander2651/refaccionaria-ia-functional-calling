@@ -34,3 +34,10 @@ export type ConsentDecisionBody = z.infer<typeof ConsentDecisionBody>;
 /** Answer of approve and deny: where the page sends the browser back to Claude. */
 export const ConsentRedirect = z.object({ redirectTo: z.string().url() });
 export type ConsentRedirect = z.infer<typeof ConsentRedirect>;
+
+/**
+ * What an MCP grant carries to `/mcp` as `ctx.props` (spec 017): only the admin's id, set from
+ * the session at approval (R-2). Checked again on every `/mcp` request.
+ */
+export const McpProps = z.object({ adminId: z.string().min(1).max(64) });
+export type McpProps = z.infer<typeof McpProps>;

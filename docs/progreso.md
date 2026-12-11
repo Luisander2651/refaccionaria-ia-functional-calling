@@ -16,6 +16,13 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 017 T2 and T3 (branch `spec/017-mcp-base`)
+
+- **Done:** T2 (`/api/oauth/request`, `approve`, `deny`; consent on the library's helpers) and T3 (the MCP server at `/mcp`: stateless, empty `tools/list`, admin must exist, 60/min per token). New dependency `@modelcontextprotocol/server` 2.4.0. T4 (the screen) running with `odd:implementador` in a worktree.
+- **Tests:** 452 pass. Types and Biome pass.
+
+**Next:** review and merge T4; then T6 (docs, `/odd:seguridad`, production KV, CA-11 by hand).
+
 ## 2026-12-11 — Spec 017 T1 and T5 (branch `spec/017-mcp-base`)
 
 - **Done:** T1, the OAuth provider as the Worker entry (discovery, `/register`, `/token`, the token check on `/mcp`; `OAUTH_KV`, `RATE_LIMIT_MCP`). T5 by `odd:auxiliar`: install doc draft, `ANTHROPIC_API_KEY` removed. Differences from the plan are in the spec's implementation notes.
