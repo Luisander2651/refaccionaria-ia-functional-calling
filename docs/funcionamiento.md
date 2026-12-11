@@ -58,7 +58,7 @@ A web catalog of spare parts for tortilla machines. Anyone can browse it without
 ### 6.1 Connection
 
 1. The admin adds the MCP server (`https://<domain>/mcp`) to Claude Desktop as a custom connector, following `docs/mcp-instalacion.md`, and uses it with their own Claude subscription. The system makes no call to the Anthropic API and holds no model key (decision 017).
-2. When connecting, Claude Desktop opens our admin login page (OAuth). Without a valid, unexpired, unrevoked token bound to an admin, `/mcp` answers **401** (decision 020).
+2. When connecting, Claude Desktop opens our page "Conectar Claude Desktop" (OAuth): the admin logs in with the panel's rules, and a consent card shows the client's name and where the access is sent, with "Permitir" and "Cancelar" (decisions 042 and 043). Without a valid, unexpired, unrevoked token bound to an admin who still exists, `/mcp` answers **401** (decision 020). The access token lasts 1 hour and renews itself; the connection expires after 30 days without use. `/mcp` takes up to 60 requests a minute per token (429 over it).
 3. Note photos, price lists and the conversation stay in Claude Desktop; they never reach our server. Our server only receives tool calls.
 
 ### 6.2 Tools

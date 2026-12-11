@@ -156,13 +156,13 @@ Sesión `01379c28`, desde 2026-12-11T15:26:47.227Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 100 | 165,290 | 16,815,017 | 71,960 | 20 | $5.63 |
+| Sesión principal | claude-opus-5-5 | 108 | 180,218 | 18,733,416 | 75,755 | 21 | $6.16 |
 | odd:auxiliar: T5 spec 017: docs and cleanup | claude-haiku-5-5 | 9 | 43,369 | 255,602 | 7,396 | 2 | $0.01 |
-| odd:implementador: T4 spec 017: authorize screen | claude-sonnet-5-5 | 12 | 55,121 | 377,870 | 12,977 | 4 | $0.31 |
-| **Total** | claude-opus-5-5 | 100 | 165,290 | 16,815,017 | 71,960 |  | $5.63 |
+| odd:implementador: T4 spec 017: authorize screen | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 | 5 | $0.34 |
+| **Total** | claude-opus-5-5 | 108 | 180,218 | 18,733,416 | 75,755 |  | $6.16 |
 | **Total** | claude-haiku-5-5 | 9 | 43,369 | 255,602 | 7,396 |  | $0.01 |
-| **Total** | claude-sonnet-5-5 | 12 | 55,121 | 377,870 | 12,977 |  | $0.31 |
+| **Total** | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 |  | $0.34 |
 
-**Costo estimado total:** $5.95 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 017","version":"0.3.0","desde":"2026-12-11T15:26:47.227Z","hasta":null,"respuestas":121,"entrada":248,"escrituraCache":263532,"lecturaCache":17448489,"salida":92333,"minutos":20,"costo":5.9454695950000005,"porModelo":{"claude-opus-5-5":{"respuestas":100,"entrada":206,"escrituraCache":165084,"lecturaCache":16815017,"salida":71960},"claude-haiku-5-5":{"respuestas":9,"entrada":18,"escrituraCache":43351,"lecturaCache":255602,"salida":7396},"claude-sonnet-5-5":{"respuestas":12,"entrada":24,"escrituraCache":55097,"lecturaCache":377870,"salida":12977}}} -->
+**Costo estimado total:** $6.51 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 017","version":"0.3.0","desde":"2026-12-11T15:26:47.227Z","hasta":null,"respuestas":131,"entrada":270,"escrituraCache":279969,"lecturaCache":19478150,"salida":97738,"minutos":21,"costo":6.510723095,"porModelo":{"claude-opus-5-5":{"respuestas":108,"entrada":224,"escrituraCache":179994,"lecturaCache":18733416,"salida":75755},"claude-haiku-5-5":{"respuestas":9,"entrada":18,"escrituraCache":43351,"lecturaCache":255602,"salida":7396},"claude-sonnet-5-5":{"respuestas":14,"entrada":28,"escrituraCache":56624,"lecturaCache":489132,"salida":14587}}} -->
 <!-- /odd-consumo:spec-017:2026-12-11T15:26:47.227Z -->

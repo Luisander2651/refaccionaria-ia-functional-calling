@@ -172,14 +172,14 @@ Rama `spec/017-mcp-base` en este equipo (plugin odd 0.3.0). Lo actualizan solos 
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 125 | 245,892 | 25,247,277 | 95,529 | 27 | $8.19 |
+| Sesión principal | claude-opus-5-5 | 133 | 260,820 | 27,165,676 | 99,324 | 29 | $8.72 |
 | odd:auxiliar: T5 spec 017: docs and cleanup | claude-haiku-5-5 | 9 | 43,369 | 255,602 | 7,396 | 2 | $0.01 |
-| odd:implementador: T4 spec 017: authorize screen | claude-sonnet-5-5 | 12 | 55,121 | 377,870 | 12,977 | 4 | $0.31 |
+| odd:implementador: T4 spec 017: authorize screen | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 | 5 | $0.34 |
 | odd:auxiliar: Spec 017 T5: MCP install doc | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 | 2 | $0.02 |
-| **Total** | claude-opus-5-5 | 125 | 245,892 | 25,247,277 | 95,529 |  | $8.19 |
+| **Total** | claude-opus-5-5 | 133 | 260,820 | 27,165,676 | 99,324 |  | $8.72 |
 | **Total** | claude-haiku-5-5 | 17 | 100,977 | 567,233 | 18,116 |  | $0.03 |
-| **Total** | claude-sonnet-5-5 | 12 | 55,121 | 377,870 | 12,977 |  | $0.31 |
+| **Total** | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 |  | $0.34 |
 
-**Costo estimado total:** $8.52 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":154,"entrada":322,"escrituraCache":401668,"lecturaCache":26192380,"salida":126622,"minutos":27,"costo":8.521930505,"porModelo":{"claude-opus-5-5":{"respuestas":125,"entrada":264,"escrituraCache":245628,"lecturaCache":25247277,"salida":95529},"claude-haiku-5-5":{"respuestas":17,"entrada":34,"escrituraCache":100943,"lecturaCache":567233,"salida":18116},"claude-sonnet-5-5":{"respuestas":12,"entrada":24,"escrituraCache":55097,"lecturaCache":377870,"salida":12977}}} -->
+**Costo estimado total:** $9.09 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":164,"entrada":344,"escrituraCache":418105,"lecturaCache":28222041,"salida":132027,"minutos":29,"costo":9.087184005000001,"porModelo":{"claude-opus-5-5":{"respuestas":133,"entrada":282,"escrituraCache":260538,"lecturaCache":27165676,"salida":99324},"claude-haiku-5-5":{"respuestas":17,"entrada":34,"escrituraCache":100943,"lecturaCache":567233,"salida":18116},"claude-sonnet-5-5":{"respuestas":14,"entrada":28,"escrituraCache":56624,"lecturaCache":489132,"salida":14587}}} -->
 <!-- /odd-consumo:rama:spec/017-mcp-base -->
