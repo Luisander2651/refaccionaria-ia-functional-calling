@@ -22,9 +22,11 @@ Format:
   - Restore point: `00000019-00000000-0000513e-709c18c7c65d4b285bddd6e321012914` (kept 7 days). No migrations. Worker version `ae0892ce-d1a8-4f8e-ad3f-c97806f6deab`, with `OAUTH_KV` and `RATE_LIMIT_MCP`. Bundle 332 KiB gzip. Health check passed.
   - Verified: OAuth metadata 200 naming `/oauth/authorize`, `/token`, `/register` and S256; resource metadata names `/mcp`; `POST /mcp` without token 401 with `WWW-Authenticate` and HSTS; `/register` with a foreign redirect 400 (decision 044); `/oauth/authorize` 200 (the app); `/api/oauth/request` 401 without session; health, home, `/admin/login` and the catalog 200; `/api/auth/me` 401.
 
-**Untested:** CA-11 (Claude Desktop connected to production, following `docs/mcp-instalacion.md`); the authorize page at 390 px.
+- **CA-11 passed** (Mario): Claude Desktop connected to production with no tools. `mcp-instalacion.md` is no longer a draft. Found while checking the KV keys: revoking needs the grant **and** its `token:` keys, because the library checks an access token by its own key (doc fixed; spec 025 uses the library's `revokeGrant`).
 
-**Next:** Mario does CA-11 and we confirm `mcp-instalacion.md` step by step (and the KV key prefix for revoking). Then spec 025 ("Conexiones MCP").
+**Untested:** the authorize page at 390 px.
+
+**Next:** spec 025 ("Conexiones MCP": list and revoke connections; revoke all on password reset).
 ## 2026-12-11 — Spec 017 T6: docs and security review (branch `spec/017-mcp-base`)
 
 - **Done:** `arquitectura.md` (component, flow 4.2 redrawn, KV row), `seguridad.md` (S-10, S-14, S-15), `deploy.md` (one-time step 8: the `OAUTH_KV` namespace; MCP checks after release), `guia-tecnica.md` and `funcionamiento.md` §6.1. `/odd:seguridad`: no critical or high; the medium (a stranger's client could get an approval while the card says "Claude Desktop") fixed with decision 044 (only `claude.ai` / `claude.com` redirects register); one low in Pending (KV writes from many IPs).
