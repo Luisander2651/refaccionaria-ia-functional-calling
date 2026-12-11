@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 025 implemented (branch `spec/025-mcp-connections`)
+
+- **Done:** T1 (reset ends connections: `password_changed_at`, `connectedAt`, `/mcp` check), T2 (`GET` / `DELETE /api/oauth/connections`, `oauth/grants.ts`), T3 (screen "Conexiones MCP", by `odd:implementador`, reviewed), T4 (docs). PR opened.
+- **Tests:** 492 pass. Types, Biome and build pass. Migration applied locally.
+- **Security:** `/odd:seguridad`: no critical, high or medium; one low fixed (all-routes 401 test now covers `/api/oauth/*`), one low in Pending (reset timed by the operator's clock).
+
+**Untested:** CA-7 by hand in production; the screen in a real browser and at 390 px.
+
+**Next:** Mario reviews the PR; release (the migration runs in the workflow); CA-7 by hand; then spec 018.
+
 ## 2026-12-11 — Spec 025 written and approved (branch `spec/025-mcp-connections`)
 
 - **Done:** spec 025 ("Conexiones MCP") drafted as L (was M in the index: new functionality in MCP OAuth) and approved by Mario with option (a): a password reset ends connections by date (`password_changed_at` vs the grant's `connectedAt`), decision 045 (also the design change for the new screen). Index and `diseno/LEEME.md` updated.

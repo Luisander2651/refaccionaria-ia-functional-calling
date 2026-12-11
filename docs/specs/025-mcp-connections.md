@@ -1,6 +1,6 @@
 # Spec 025 — "Conexiones MCP": list and revoke Claude Desktop connections
 
-- **Status:** Approved
+- **Status:** In progress (PR open)
 - **Size:** L (the index said M; it is new functionality in a high-risk domain, MCP OAuth, and it touches `/mcp`, the reset script and a migration: the profile puts that in L)
 - **Branch:** `spec/025-mcp-connections`
 - **Depends on:** spec 017 (MCP base with OAuth)
@@ -125,7 +125,14 @@ How a password reset ends the admin's connections: **(a)**, decision 045.
 
 ## Implementation notes
 
-<!-- When done. -->
+- **T1 (main session):** migration `20261211195145_admins_password_changed_at`; `create-admin.ts` sets it on reset only (the login rehash, decision 027, doesn't); `approveConsent` puts `connectedAt` in the props; `/mcp` calls `mcpConnectionValid` (admin exists **and** connected after the last reset) in place of `adminExists`. The unused `findAdminEmailById` was replaced by `findAdminPasswordChange`. Equal times count as "before" (refused).
+- **T2 (main session):** `src/worker/oauth/grants.ts` (`listConnections`, `revokeConnection`) over the library's `listUserGrants`, `lookupClient` and `revokeGrant`. The list uses the grant's own `createdAt` (seconds) for the date and for the reset check, so grants made before spec 025 are also cleaned once the admin resets. `GrantId` is strict (16 characters of the library's alphabet) because it goes inside a KV key. Tests live in a new `src/worker/routes/connections.test.ts` instead of `grants.test.ts` and `oauth.test.ts` (one file runs the whole flow against the real provider, app and MCP handler).
+- **T3 (`odd:implementador`, worktree):** `Conexiones.tsx` (+ test), `listConnections` / `disconnect` in `src/web/api/oauth.ts` (+ tests), route, nav item and `IconLink`. No new CSS: shared `panel-row*`, `panel-alert`, `btn btn-danger btn-sm`. Differences from the spec: the client name uses `panel-row-title` (700, not 600) to keep the shared class; the empty state says "agrega el conector desde Claude Desktop" (no doc path in the UI); the nav item is in a new `MORE_SECTIONS` (side bar and the "Más" panel, not a tab), so the "Más" tab is not highlighted while its panel is closed. Reviewed without changes.
+- **T4 (main session):** docs (`mcp-instalacion.md`, `funcionamiento.md` §6.1, `seguridad.md` S-15, `arquitectura.md` flow 4.2, `guia-tecnica.md`).
+- **Security (`/odd:seguridad`, 2026-12-11):** no critical, high or medium. Low, fixed: the all-routes 401 test didn't include `/api/oauth/*` (since 017); now it does. Low, in Pending: the reset is timed by the operator's clock. `bun audit`: only the known esbuild dev advisory. Semgrep, gitleaks and OSV-Scanner run in CI on the PR.
+- **Architecture:** respects A-1 to A-7. Routes reach KV only through `oauth/grants.ts` and D1 only through `services/auth.ts`; `src/worker/mcp/` still imports only `services/auth`.
+- **Design:** respects design system v1 (shared classes and tokens only); the new screen is the decision 045 design change.
+- **Untested:** CA-7 (production, by hand, after the release); the screen's state flow in a real browser and at 390 px (tests render static markup).
 
 ### Consumo
 
@@ -134,9 +141,11 @@ Rama `spec/025-mcp-connections` en este equipo (plugin odd 0.3.0). Lo actualizan
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 9 | 18,961 | 993,625 | 10,151 | 3 | $0.50 |
-| **Total** | claude-opus-5-5 | 9 | 18,961 | 993,625 | 10,151 |  | $0.50 |
+| Sesión principal | claude-opus-5-5 | 50 | 169,837 | 6,853,085 | 40,875 | 11 | $3.04 |
+| odd:implementador: Spec 025 T3: Conexiones screen | claude-sonnet-5-5 | 1 | 6,962 | 8,495 | 209 | 0 | $0.02 |
+| **Total** | claude-opus-5-5 | 50 | 169,837 | 6,853,085 | 40,875 |  | $3.04 |
+| **Total** | claude-sonnet-5-5 | 1 | 6,962 | 8,495 | 209 |  | $0.02 |
 
-**Costo estimado total:** $0.50 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":9,"entrada":20,"escrituraCache":18941,"lecturaCache":993625,"salida":10151,"minutos":3,"costo":0.49653,"porModelo":{"claude-opus-5-5":{"respuestas":9,"entrada":20,"escrituraCache":18941,"lecturaCache":993625,"salida":10151}}} -->
+**Costo estimado total:** $3.06 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":51,"entrada":106,"escrituraCache":176693,"lecturaCache":6861580,"salida":41084,"minutos":11,"costo":3.0575415,"porModelo":{"claude-opus-5-5":{"respuestas":50,"entrada":104,"escrituraCache":169733,"lecturaCache":6853085,"salida":40875},"claude-sonnet-5-5":{"respuestas":1,"entrada":2,"escrituraCache":6960,"lecturaCache":8495,"salida":209}}} -->
 <!-- /odd-consumo:rama:spec/025-mcp-connections -->
