@@ -5,11 +5,15 @@ import {
   ConsentDecisionBody,
   type ConsentInfo,
   type ConsentRedirect,
+  GrantId,
+  type McpConnections,
   OAuthQuery,
 } from '../../../shared/oauth';
 import type { AppEnv } from '../env';
 import { requireAdmin } from '../middleware/requireAdmin';
 import { approveConsent, beginConsent, type ConsentOutcome, denyConsent } from '../oauth/consent';
+import { listConnections, revokeConnection } from '../oauth/grants';
+import { adminPasswordChangedAt } from '../services/auth';
 
 /** Sends the outcome: the consent cookies from the library, never cached; 400 when invalid. */
 function answer<T>(c: Context<AppEnv>, outcome: ConsentOutcome<T>, body: (value: T) => object) {
@@ -29,6 +33,9 @@ async function readHandle(c: Context<AppEnv>): Promise<string | null> {
  * /api/oauth (spec 017 T2, decisions 042 and 043): the server side of "Conectar Claude Desktop".
  * Every route needs an admin session (S-01); approve and deny already passed the Origin check
  * (S-04) and the rate limit. The grant's admin is always the session's (R-2).
+ *
+ * Spec 025 ("Conexiones MCP"): list and revoke the session admin's connections. DELETE passed
+ * the Origin check too; the admin id comes only from the session.
  */
 export const oauthRoutes = new Hono<AppEnv>()
   .use('*', requireAdmin)
@@ -59,4 +66,24 @@ export const oauthRoutes = new Hono<AppEnv>()
     if (handle === null) return c.json<ApiError>({ error: 'invalid_request' }, 400);
     const outcome = await denyConsent(helpers, c.req.raw, handle);
     return answer(c, outcome, (redirectTo) => ({ redirectTo }) satisfies ConsentRedirect);
+  })
+  .get('/connections', async (c) => {
+    const helpers = c.env.OAUTH_PROVIDER;
+    if (!helpers) throw new Error('OAUTH_PROVIDER missing');
+    const { adminId } = c.get('session');
+    const connections = await listConnections(
+      helpers,
+      adminId,
+      await adminPasswordChangedAt(c.env, adminId),
+    );
+    c.header('Cache-Control', 'no-store');
+    return c.json({ connections } satisfies McpConnections);
+  })
+  .delete('/connections/:id', async (c) => {
+    const helpers = c.env.OAUTH_PROVIDER;
+    if (!helpers) throw new Error('OAUTH_PROVIDER missing');
+    const id = GrantId.safeParse(c.req.param('id'));
+    if (!id.success) return c.json<ApiError>({ error: 'invalid_request' }, 400);
+    await revokeConnection(helpers, c.get('session').adminId, id.data);
+    return c.body(null, 204);
   });

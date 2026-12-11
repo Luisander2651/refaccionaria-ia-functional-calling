@@ -95,11 +95,11 @@ Contracts in `shared/oauth.ts`. The admin id is always the session's: a grant id
 
 | Criterion | Test |
 | --------- | ---- |
-| CA-1 | `src/worker/routes/oauth.test.ts`; `src/worker/oauth/grants.test.ts` |
-| CA-2 | `src/worker/routes/oauth.test.ts` |
-| CA-3 | `src/worker/oauth/oauth.test.ts` (full flow, then revoke) |
-| CA-4 | `src/worker/mcp/mcp.test.ts`; `scripts/create-admin.test.ts` |
-| CA-5 | `src/worker/oauth/grants.test.ts` |
+| CA-1 | `src/worker/routes/connections.test.ts` |
+| CA-2 | `src/worker/routes/connections.test.ts` |
+| CA-3 | `src/worker/routes/connections.test.ts` (full flow, then revoke) |
+| CA-4 | `src/worker/mcp/mcp.test.ts`; `scripts/create-admin.test.ts`; `src/worker/routes/oauth.test.ts` (`connectedAt` in the props) |
+| CA-5 | `src/worker/routes/connections.test.ts` |
 | CA-6 | `src/web/admin/Conexiones.test.tsx`; `src/web/admin/AdminHome.test.tsx` (nav) |
 | CA-7 | By hand, production |
 

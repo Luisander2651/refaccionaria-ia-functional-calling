@@ -134,6 +134,11 @@ export async function logout(env: Env, tokenHash: string, now: Date = new Date()
   await revokeSession(env.DB, tokenHash, iso(now));
 }
 
+/** Spec 025: when the admin's password was last reset, or `null` if never (or no such admin). */
+export async function adminPasswordChangedAt(env: Env, adminId: string): Promise<string | null> {
+  return (await findAdminPasswordChange(env.DB, adminId))?.passwordChangedAt ?? null;
+}
+
 /**
  * `/mcp` (spec 017 R-1, spec 025 R-4): the token's admin must still exist, and the connection
  * must be newer than the admin's last password reset (decision 045). A connection without
