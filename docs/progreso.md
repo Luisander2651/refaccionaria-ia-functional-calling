@@ -16,6 +16,10 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Specs 025 and 026 merged (branch `docs/close-025-026`)
+
+- PR #46 (spec 025) and PR #47 (spec 026) merged; both marked Done. Next: release (migration `admins.password_changed_at` runs in the workflow), then CA-7 of spec 025 by hand, then spec 018.
+
 ## 2026-12-11 — Spec 026: the panel opens on Refacciones (branch `spec/026-admin-landing`)
 
 - **Done:** `/odd:cambio` classified it as M. Mario saw the spec 021 placeholder at `/admin` and approved sending `/admin`, the login and the logo to `/admin/refacciones` (decision 046). Placeholder page removed. PR opened.

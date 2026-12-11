@@ -1,6 +1,6 @@
 # Spec 025 — "Conexiones MCP": list and revoke Claude Desktop connections
 
-- **Status:** In progress (PR open)
+- **Status:** Done (PR #46, 2026-12-11; CA-7 pending by hand after the release)
 - **Size:** L (the index said M; it is new functionality in a high-risk domain, MCP OAuth, and it touches `/mcp`, the reset script and a migration: the profile puts that in L)
 - **Branch:** `spec/025-mcp-connections`
 - **Depends on:** spec 017 (MCP base with OAuth)
