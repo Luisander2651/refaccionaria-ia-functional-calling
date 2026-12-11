@@ -1,6 +1,6 @@
 # Spec 026 — The panel opens on Refacciones
 
-- **Status:** In progress (PR open)
+- **Status:** Done (PR #47, 2026-12-11)
 - **Size:** M (changes what `/admin` does; no written rule covered it; one module, no high risk, 3 criteria)
 - **Branch:** `spec/026-admin-landing`
 - **Approved by:** Mario Gutierrez, 2026-12-11 (in chat; decision 046)
@@ -47,9 +47,9 @@ Rama `spec/026-admin-landing` en este equipo (plugin odd 0.3.0). Lo actualizan s
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 12 | 11,966 | 2,933,011 | 9,592 | 3 | $0.84 |
-| **Total** | claude-opus-5-5 | 12 | 11,966 | 2,933,011 | 9,592 |  | $0.84 |
+| Sesión principal | claude-opus-5-5 | 20 | 18,190 | 4,961,535 | 12,433 | 7 | $1.33 |
+| **Total** | claude-opus-5-5 | 20 | 18,190 | 4,961,535 | 12,433 |  | $1.33 |
 
-**Costo estimado total:** $0.84 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/026-admin-landing","carril":null,"version":"0.3.0","desde":"2026-12-11T21:43:50.234Z","respuestas":12,"entrada":26,"escrituraCache":11940,"lecturaCache":2933011,"salida":9592,"minutos":3,"costo":0.8382462,"porModelo":{"claude-opus-5-5":{"respuestas":12,"entrada":26,"escrituraCache":11940,"lecturaCache":2933011,"salida":9592}}} -->
+**Costo estimado total:** $1.33 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/026-admin-landing","carril":null,"version":"0.3.0","desde":"2026-12-11T21:43:50.234Z","respuestas":20,"entrada":44,"escrituraCache":18146,"lecturaCache":4961535,"salida":12433,"minutos":7,"costo":1.3318729999999999,"porModelo":{"claude-opus-5-5":{"respuestas":20,"entrada":44,"escrituraCache":18146,"lecturaCache":4961535,"salida":12433}}} -->
 <!-- /odd-consumo:rama:spec/026-admin-landing -->
