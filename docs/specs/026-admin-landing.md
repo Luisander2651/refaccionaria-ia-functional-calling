@@ -39,3 +39,17 @@ After logging in, or when opening `/admin`, the admin lands on **Refacciones** i
 - Security: not run; web-only routing, no server, permission or data change (each panel screen still checks the session itself).
 - Architecture: no changes. Design: no new screen.
 - Untested: the redirect in a real browser (to check after the next local build or release).
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/026-admin-landing -->
+Rama `spec/026-admin-landing` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 12 | 11,966 | 2,933,011 | 9,592 | 3 | $0.84 |
+| **Total** | claude-opus-5-5 | 12 | 11,966 | 2,933,011 | 9,592 |  | $0.84 |
+
+**Costo estimado total:** $0.84 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/026-admin-landing","carril":null,"version":"0.3.0","desde":"2026-12-11T21:43:50.234Z","respuestas":12,"entrada":26,"escrituraCache":11940,"lecturaCache":2933011,"salida":9592,"minutos":3,"costo":0.8382462,"porModelo":{"claude-opus-5-5":{"respuestas":12,"entrada":26,"escrituraCache":11940,"lecturaCache":2933011,"salida":9592}}} -->
+<!-- /odd-consumo:rama:spec/026-admin-landing -->
