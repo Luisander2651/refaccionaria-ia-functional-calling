@@ -34,15 +34,15 @@ If the page says **"Esta solicitud de conexión ya no es válida."**, start agai
 ## Disconnect
 
 - **In Claude Desktop:** remove the connector from **Settings → Connectors**. Claude stops using it.
-- **On the server:** until spec 025 adds the "Conexiones MCP" screen, a connection is revoked in the `OAUTH_KV` namespace. This needs your Cloudflare login, so you run it yourself. Each connection has one grant, `grant:<admin id>:<grant id>`, and its tokens, `token:<admin id>:<grant id>:<token id>`. **Delete both:** the server checks an access token by its own key, so deleting only the grant leaves the current access token working for up to an hour (it can't be renewed, though).
+- **On the server (do this too):** in the panel, open **Conexiones MCP**, find the connection (client name, "Los permisos se envían a claude.ai", date connected) and press **Desconectar**, then confirm. From that moment `/mcp` refuses its tokens and Claude can't renew them. Removing the connector in Claude Desktop alone leaves the connection valid on the server until it expires.
+- **After a password reset:** `scripts/create-admin.ts` ends every connection made before the reset (decision 045). Connect Claude Desktop again.
+- **Last resort, without the panel:** each connection is a grant `grant:<admin id>:<grant id>` plus its tokens `token:<admin id>:<grant id>:<token id>` in the `OAUTH_KV` namespace. Delete **both** (the server checks an access token by its own key) with your Cloudflare login, from the repo folder:
 
   ```sh
   bunx wrangler kv key list --binding=OAUTH_KV --remote --prefix="grant:"
   bunx wrangler kv key list --binding=OAUTH_KV --remote --prefix="token:<admin id>:<grant id>:"
   bunx wrangler kv key delete --binding=OAUTH_KV --remote "<key>"
   ```
-
-  Run them from the repo folder (wrangler reads the namespace from `wrangler.jsonc`). Run the delete once for the grant key and once for each token key. Keys are ids and hashes, never the token itself. Checked on 2026-12-11: after one connection the namespace holds one `client:`, one `grant:` and one `token:` key.
 
 ## Safe use (S-07)
 
