@@ -175,14 +175,14 @@ Rama `spec/017-mcp-base` en este equipo (plugin odd 0.3.0). Lo actualizan solos 
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 151 | 288,325 | 31,847,867 | 115,930 | 51 | $10.13 |
+| Sesión principal | claude-opus-5-5 | 154 | 290,483 | 32,673,344 | 118,431 | 53 | $10.36 |
 | odd:auxiliar: T5 spec 017: docs and cleanup | claude-haiku-5-5 | 9 | 43,369 | 255,602 | 7,396 | 2 | $0.01 |
 | odd:implementador: T4 spec 017: authorize screen | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 | 5 | $0.34 |
 | odd:auxiliar: Spec 017 T5: MCP install doc | claude-haiku-5-5 | 8 | 57,608 | 311,631 | 10,720 | 2 | $0.02 |
-| **Total** | claude-opus-5-5 | 151 | 288,325 | 31,847,867 | 115,930 |  | $10.13 |
+| **Total** | claude-opus-5-5 | 154 | 290,483 | 32,673,344 | 118,431 |  | $10.36 |
 | **Total** | claude-haiku-5-5 | 17 | 100,977 | 567,233 | 18,116 |  | $0.03 |
 | **Total** | claude-sonnet-5-5 | 14 | 56,652 | 489,132 | 14,587 |  | $0.34 |
 
-**Costo estimado total:** $10.49 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":182,"entrada":384,"escrituraCache":445570,"lecturaCache":32904232,"salida":148633,"minutos":51,"costo":10.493227205,"porModelo":{"claude-opus-5-5":{"respuestas":151,"entrada":322,"escrituraCache":288003,"lecturaCache":31847867,"salida":115930},"claude-haiku-5-5":{"respuestas":17,"entrada":34,"escrituraCache":100943,"lecturaCache":567233,"salida":18116},"claude-sonnet-5-5":{"respuestas":14,"entrada":28,"escrituraCache":56624,"lecturaCache":489132,"salida":14587}}} -->
+**Costo estimado total:** $10.72 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/017-mcp-base","carril":null,"version":"0.3.0","desde":"2026-12-09T22:20:38.622Z","respuestas":185,"entrada":392,"escrituraCache":447720,"lecturaCache":33729709,"salida":151134,"minutos":53,"costo":10.719124605000001,"porModelo":{"claude-opus-5-5":{"respuestas":154,"entrada":330,"escrituraCache":290153,"lecturaCache":32673344,"salida":118431},"claude-haiku-5-5":{"respuestas":17,"entrada":34,"escrituraCache":100943,"lecturaCache":567233,"salida":18116},"claude-sonnet-5-5":{"respuestas":14,"entrada":28,"escrituraCache":56624,"lecturaCache":489132,"salida":14587}}} -->
 <!-- /odd-consumo:rama:spec/017-mcp-base -->

@@ -192,7 +192,7 @@ test('CA-1: wrangler runs the Worker first on the OAuth and MCP paths, with the 
   const raw = readFileSync(resolve(import.meta.dirname, '../../../wrangler.jsonc'), 'utf8');
   const config = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, '')) as {
     assets: { run_worker_first: string[] };
-    kv_namespaces: { binding: string }[];
+    kv_namespaces: { binding: string; id?: string; remote?: boolean }[];
   };
   for (const path of ['/api/*', '/mcp', '/token', '/register', '/.well-known/*']) {
     expect(config.assets.run_worker_first).toContain(path);
@@ -200,6 +200,9 @@ test('CA-1: wrangler runs the Worker first on the OAuth and MCP paths, with the 
   // The authorize page is the React app: a static file, not a Worker route.
   expect(config.assets.run_worker_first).not.toContain('/oauth/*');
   expect(config.kv_namespaces.map((k) => k.binding)).toEqual(['OAUTH_KV']);
+  // The production namespace (deploy.md step 8); never a remote binding for dev and tests.
+  expect(config.kv_namespaces[0]?.id).toMatch(/^[0-9a-f]{32}$/);
+  expect(config.kv_namespaces[0]?.remote).toBeUndefined();
 });
 
 // CA-3
