@@ -14,6 +14,15 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.4.0 — 2026-12-11
+
+Claude Desktop can now connect to the panel with the admin's email and password. It has no tools yet: searching parts and proposing changes come in the next versions.
+
+### New
+- **Conectar Claude Desktop:** in Claude Desktop, add the custom connector `https://<site>/mcp`. Claude opens our page "Conectar Claude Desktop": log in with the panel's email and password, check where the access is sent, and press "Permitir" (or "Cancelar"). The connection renews itself every hour and expires after 30 days without use. Steps in `docs/mcp-instalacion.md` (spec 017).
+- Only Claude can connect: a connection request from any other site is refused before the "Permitir" button appears (decision 044).
+- Limits so the connection can't be abused: 60 requests a minute per connection, and 10 a minute per address for the connection pages (decisions 043 and 041: approximate).
+- To disconnect for now: remove the connector in Claude Desktop; on the server, `docs/mcp-instalacion.md` explains it. A "Conexiones MCP" screen comes in spec 025.
 ## 0.3.0 — 2026-12-09
 
 The panel can now manage brands and parts with their prices, every change is recorded, and anyone can search the public catalog and open each part's page. New look for the whole site.
