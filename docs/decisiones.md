@@ -605,6 +605,18 @@ Decided by: Mario Gutierrez, after the security review of spec 017 (`/odd:seguri
 - **What changes:** `src/worker/oauth/provider.ts` (`clientRegistrationCallback`); spec 017 notes; `seguridad.md` S-15. Other MCP clients (for example Claude Code with a `localhost` callback) can't connect; that needs a new decision.
 - **For non-programmers:** only Claude can connect to the panel; a link from anyone else to "Conectar Claude Desktop" fails before showing the button.
 
+## 045 — A password reset ends MCP connections by date; design change: "Conexiones MCP" screen (2026-12-11)
+
+Decided by: Mario Gutierrez, approving spec 025.
+
+- **What was decided:**
+  - Resetting an admin's password (`scripts/create-admin.ts`) records `admins.password_changed_at`. Each new connection carries `connectedAt` in its grant props; `/mcp` answers 401 when a connection was made before the admin's last reset. When the panel lists connections it revokes the ones older than the last reset. Connections made before spec 025 (no `connectedAt`) stay valid until the admin's next reset.
+  - Design change: a new panel screen "Conexiones MCP" (`/admin/conexiones`), not in the boards, built from existing components (Brands skeleton, card with rows, `btn-del btn-sm`, inline confirm as in Marcas); item in the side bar and under "Más".
+- **Why:** the check runs in the same D1 read `/mcp` already does, so the reset needs no new permission on the Cloudflare API token and cannot fail halfway with connections left alive.
+- **Discarded alternatives:** the script deletes the admin's grants and tokens in KV through Cloudflare's API (needs "Workers KV Storage: Edit" on the token; a partial failure leaves connections working).
+- **What changes:** spec 025; migration `admins.password_changed_at`; `funcionamiento.md` §6.1, `seguridad.md` S-15, `arquitectura.md` flow 4.2 (in T4); `diseno/LEEME.md` (spec column).
+- **For non-programmers:** the panel shows where Claude Desktop is connected and lets you cut it off; changing the password also cuts every connection.
+
 ## 046 — The panel opens on Refacciones (2026-12-11)
 
 Decided by: Mario Gutierrez, after seeing the placeholder at `/admin` in the browser.

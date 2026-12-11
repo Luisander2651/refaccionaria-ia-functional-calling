@@ -223,7 +223,10 @@ test('CA-3 / CA-5: "Permitir" sends Claude a code whose token is bound to the se
     env,
     ctx,
   );
-  expect(await mcp.json()).toEqual({ props: { adminId: session.adminId } });
+  // Spec 025: the grant also records when it was approved (decision 045).
+  const { props } = (await mcp.json()) as { props: { adminId: string; connectedAt: string } };
+  expect(props).toEqual({ adminId: session.adminId, connectedAt: expect.any(String) });
+  expect(Math.abs(Date.parse(props.connectedAt) - Date.now())).toBeLessThan(60_000);
 });
 
 test('a handle works once, only in the browser that opened it, and must be well formed', async () => {

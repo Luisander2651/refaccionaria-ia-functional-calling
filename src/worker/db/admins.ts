@@ -26,12 +26,13 @@ export async function findAdminByEmail(
   return row ?? null;
 }
 
-export async function findAdminEmailById(
+/** Spec 025: an admin's last password reset, or `null` if the admin doesn't exist. */
+export async function findAdminPasswordChange(
   binding: D1Database,
   id: string,
-): Promise<{ email: string } | null> {
+): Promise<{ passwordChangedAt: string | null } | null> {
   const row = await db(binding)
-    .select({ email: admins.email })
+    .select({ passwordChangedAt: admins.password_changed_at })
     .from(admins)
     .where(eq(admins.id, id))
     .get();

@@ -7,7 +7,8 @@
  *                                                  needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
  *
  * Every statement goes through Drizzle with bound parameters, locally and remotely (S-06;
- * decision 024). Nothing but the new
+ * decision 024). A reset also ends the admin's MCP connections (`password_changed_at`, spec 025,
+ * decision 045). Nothing but the new
  * password is printed; the hash never leaves the database write.
  */
 import { readFileSync } from 'node:fs';
@@ -52,6 +53,8 @@ export async function upsertAdmin(
         password_salt: h.salt,
         password_iterations: h.iterations,
         updated_at: at,
+        // Spec 025 (decision 045): ends every Claude Desktop connection made before now.
+        password_changed_at: at,
       })
       .where(eq(admins.id, existing.id));
     await d

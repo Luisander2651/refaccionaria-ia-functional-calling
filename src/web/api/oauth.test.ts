@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { approveConsent, denyConsent, getConsentRequest } from './oauth';
+import {
+  approveConsent,
+  denyConsent,
+  disconnect,
+  getConsentRequest,
+  listConnections,
+} from './oauth';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -82,4 +88,53 @@ test('spec 017: a redirectTo that is not an http(s) URL is refused, never follow
       new Response(JSON.stringify({ redirectTo }), { status: 200 })) as unknown as typeof fetch;
     expect(await approveConsent('h')).toEqual({ kind: 'error' });
   }
+});
+
+// Spec 025: CA-6 (client of the connections screen).
+const conn = {
+  id: 'AAAAAAAAAAAAAAAA',
+  clientName: 'Claude',
+  redirectHost: 'claude.ai',
+  connectedAt: '2026-12-11T10:00:00.000Z',
+};
+
+describe('listConnections', () => {
+  test('200 returns the parsed connections', async () => {
+    const calls = mock(200, { connections: [conn] });
+    expect(await listConnections()).toEqual({ kind: 'ok', connections: [conn] });
+    expect(calls[0]?.url).toBe('/api/oauth/connections');
+    expect(calls[0]?.init?.credentials).toBe('same-origin');
+  });
+  test('401, other statuses and a malformed body are told apart', async () => {
+    mock(401, { error: 'unauthorized' });
+    expect(await listConnections()).toEqual({ kind: 'unauthorized' });
+    mock(500, { error: 'internal_error' });
+    expect(await listConnections()).toEqual({ kind: 'error' });
+    mock(200, { connections: [{ id: 'x' }] });
+    expect(await listConnections()).toEqual({ kind: 'error' });
+  });
+  test('a network failure is an error', async () => {
+    globalThis.fetch = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(await listConnections()).toEqual({ kind: 'error' });
+  });
+});
+
+describe('disconnect', () => {
+  test('204 is ok and the request is a DELETE on the id', async () => {
+    const calls = mock(204);
+    expect(await disconnect('AAAAAAAAAAAAAAAA')).toEqual({ kind: 'ok' });
+    expect(calls[0]?.url).toBe('/api/oauth/connections/AAAAAAAAAAAAAAAA');
+    expect(calls[0]?.init?.method).toBe('DELETE');
+    expect(calls[0]?.init?.credentials).toBe('same-origin');
+  });
+  test('401 and every other status', async () => {
+    mock(401, { error: 'unauthorized' });
+    expect(await disconnect('AAAAAAAAAAAAAAAA')).toEqual({ kind: 'unauthorized' });
+    for (const status of [400, 403, 500]) {
+      mock(status, { error: 'x' });
+      expect(await disconnect('AAAAAAAAAAAAAAAA')).toEqual({ kind: 'error' });
+    }
+  });
 });

@@ -19,12 +19,30 @@ Format:
 ## 2026-12-11 — Spec 026: the panel opens on Refacciones (branch `spec/026-admin-landing`)
 
 - **Done:** `/odd:cambio` classified it as M. Mario saw the spec 021 placeholder at `/admin` and approved sending `/admin`, the login and the logo to `/admin/refacciones` (decision 046). Placeholder page removed. PR opened.
-- **Tests:** 471 pass on this branch (from `main`, without spec 025). Types, Biome and build pass.
+- **Tests:** 495 pass after merging `main` (spec 025) into the branch; conflicts in `AdminHome.tsx` (imports) and the docs resolved keeping both sides. Types, Biome and build pass.
 - **Security:** not run: web routing only.
 
 **Untested:** the redirect in a real browser.
 
-**Next:** merge PR #46 (spec 025) and this one; release; CA-7 of spec 025.
+**Next:** merge this PR (PR #46 is merged); release; CA-7 of spec 025.
+
+## 2026-12-11 — Spec 025 implemented (branch `spec/025-mcp-connections`)
+
+- **Done:** T1 (reset ends connections: `password_changed_at`, `connectedAt`, `/mcp` check), T2 (`GET` / `DELETE /api/oauth/connections`, `oauth/grants.ts`), T3 (screen "Conexiones MCP", by `odd:implementador`, reviewed), T4 (docs). PR opened.
+- **Tests:** 492 pass. Types, Biome and build pass. Migration applied locally.
+- **Security:** `/odd:seguridad`: no critical, high or medium; one low fixed (all-routes 401 test now covers `/api/oauth/*`), one low in Pending (reset timed by the operator's clock).
+
+**Untested:** CA-7 by hand in production; the screen in a real browser and at 390 px.
+
+**Next:** Mario reviews the PR; release (the migration runs in the workflow); CA-7 by hand; then spec 018.
+
+## 2026-12-11 — Spec 025 written and approved (branch `spec/025-mcp-connections`)
+
+- **Done:** spec 025 ("Conexiones MCP") drafted as L (was M in the index: new functionality in MCP OAuth) and approved by Mario with option (a): a password reset ends connections by date (`password_changed_at` vs the grant's `connectedAt`), decision 045 (also the design change for the new screen). Index and `diseno/LEEME.md` updated.
+- **Tests:** no code yet.
+- **Security:** not run (no code yet).
+
+**Next:** implement spec 025: T1 (migration, reset script, `connectedAt` in props, `/mcp` check), T2 (`oauth/grants.ts` and routes), T3 (screen, `odd:implementador`), T4 (docs, `/odd:seguridad`).
 
 ## 2026-12-11 — Release 0.4.0 (`/odd:publicar`, branch `publicar/v0.4.0`)
 

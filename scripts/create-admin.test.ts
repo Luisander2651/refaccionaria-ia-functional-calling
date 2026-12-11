@@ -41,6 +41,19 @@ test('CA-10: an existing email gets a new password and its sessions are revoked'
   expect(ok.kind).toBe('ok');
 });
 
+test('CA-4 (spec 025): creating leaves password_changed_at empty; a reset records it', async () => {
+  const changedAt = () =>
+    env.DB.prepare('SELECT password_changed_at AS at FROM admins WHERE email = ?')
+      .bind('changed@example.com')
+      .first<{ at: string | null }>();
+  await upsertAdmin(d1Db(env.DB), 'changed@example.com', new Date(), 1_000);
+  expect((await changedAt())?.at).toBeNull();
+
+  const reset = new Date('2026-12-11T15:00:00.000Z');
+  await upsertAdmin(d1Db(env.DB), 'changed@example.com', reset, 1_000);
+  expect((await changedAt())?.at).toBe(reset.toISOString());
+});
+
 test('CA-10: an invalid email is refused before touching the database', async () => {
   let calls = 0;
   const counting = (async () => {
