@@ -1,10 +1,10 @@
 # Spec 025 — "Conexiones MCP": list and revoke Claude Desktop connections
 
-- **Status:** Draft
+- **Status:** Approved
 - **Size:** L (the index said M; it is new functionality in a high-risk domain, MCP OAuth, and it touches `/mcp`, the reset script and a migration: the profile puts that in L)
 - **Branch:** `spec/025-mcp-connections`
 - **Depends on:** spec 017 (MCP base with OAuth)
-- **Approved by:** —
+- **Approved by:** Mario Gutierrez, 2026-12-11 (decision 045: option (a))
 
 ## Goal
 
@@ -32,7 +32,7 @@ The admin opens "Conexiones MCP" in the panel, sees their Claude Desktop connect
 
 - **List:** "Conexiones MCP" shows the session admin's grants, newest first: the client's name as text (from its registration; "Cliente sin nombre" if none), where access is sent (redirect host, as in the consent card, decision 043) and the date connected ("Conectada el 11 dic 2026"). Empty state: "No tienes conexiones. Para conectar Claude Desktop, sigue `docs/mcp-instalacion.md`." (text to adjust in review).
 - **Disconnect:** each row has "Desconectar" (`btn-del btn-sm`); pressing it asks inline "¿Desconectar? Claude Desktop dejará de tener acceso." with "Desconectar" and "Cancelar". On success the row disappears and a status message says "Conexión cerrada."; if the grant was already gone (another tab, expired), same outcome (idempotent, 204).
-- **Reset ends connections (decision at approval, see "Open decision" below).** Recommended option: a nullable column `admins.password_changed_at`; the reset script sets it; the grant's props carry `connectedAt` (set at "Permitir"); `/mcp` answers 401 when `connectedAt` is earlier than `password_changed_at`. Grants made before this spec have no `connectedAt` and stay valid until the admin's next reset. When the panel lists connections, grants older than the last reset are revoked (deleted) on the spot, so the list never shows a dead connection.
+- **Reset ends connections (decision at approval, decision 045).** a nullable column `admins.password_changed_at`; the reset script sets it; the grant's props carry `connectedAt` (set at "Permitir"); `/mcp` answers 401 when `connectedAt` is earlier than `password_changed_at`. Grants made before this spec have no `connectedAt` and stay valid until the admin's next reset. When the panel lists connections, grants older than the last reset are revoked (deleted) on the spot, so the list never shows a dead connection.
 - **Navigation:** "Conexiones MCP" in the side bar (≥ 1024 px) and under "Más" in the tab bar, current item marked with `aria-current="page"` like the others.
 - **Docs:** `mcp-instalacion.md` (disconnect from the panel; `wrangler kv` only as a last resort), `funcionamiento.md` §6.1, `seguridad.md` S-15 ("Covered"), `arquitectura.md` flow 4.2, `guia-tecnica.md` (script), `deploy.md` (nothing new: the migration runs in the release).
 
@@ -61,14 +61,14 @@ Contracts in `shared/oauth.ts`. The admin id is always the session's: a grant id
 ## Screens
 
 - **Conexiones MCP** (`/admin/conexiones`): panel frame (§7.9); title "Conexiones MCP" + lead "Claude Desktop conectado a tu panel. Si desconectas una conexión, Claude deja de tener acceso al momento."; one `box` with a row per connection (name in 600, below it "Los permisos se envían a claude.ai · Conectada el 11 dic 2026" in 14px `#57524A`; "Desconectar" at the right); empty state inside the card; errors with `panel-alert` (`role="alert"`); "Conexión cerrada." as `role="status"`. Same layout on mobile (rows stack the button under the text below 768 px).
-- Design change (decision at approval): new screen not in the boards, built from existing components; no new token or component.
+- Design change (decision 045): new screen not in the boards, built from existing components; no new token or component.
 
 ## Rules the server validates
 
 - R-1: both routes require an admin session; `DELETE` also the same Origin (S-04).
 - R-2: list and revoke work only under the session admin's id (`listUserGrants(adminId)`, `revokeGrant(id, adminId)`); no admin id in the request.
 - R-3: after `DELETE`, `/mcp` answers 401 to that grant's access token at once, and its refresh token is refused at `/token`.
-- R-4: `/mcp` answers 401 when the token's `connectedAt` is earlier than the admin's `password_changed_at` (recommended option).
+- R-4: `/mcp` answers 401 when the token's `connectedAt` is earlier than the admin's `password_changed_at`.
 - R-5: answers carry the client name and redirect host as text only; no token, grant props or client secret (S-11).
 
 ## Security
@@ -112,12 +112,12 @@ Contracts in `shared/oauth.ts`. The admin id is always the session's: a grant id
 | T3 | `src/web/admin/Conexiones.tsx`, `src/web/api/oauth.ts`, `App.tsx`, nav in `AdminHome.tsx` (+ tests) | CA-6 | Medium | `odd:implementador` (worktree) | T2 (contracts) |
 | T4 | Docs (`mcp-instalacion.md`, `funcionamiento.md`, `seguridad.md`, `arquitectura.md`, `guia-tecnica.md`), `/odd:seguridad`, CA-7 after release | CA-7 | — | Main session | all |
 
-## Open decision (for approval)
+## Decision at approval
 
-How a password reset ends the admin's connections:
+How a password reset ends the admin's connections: **(a)**, decision 045.
 
-- **(a) Recommended: `/mcp` compares dates.** Column `password_changed_at`; `/mcp` refuses connections made before it (R-4); the panel list deletes them when it sees them. Nothing new for the deploy token; works even if KV is down during the reset; one small migration.
-- **(b) The script deletes the grants in KV.** `create-admin.ts --remote` lists and deletes `grant:<admin>:*` and `token:<admin>:*` through Cloudflare's KV HTTP API. No migration and no change to `/mcp`, but the API token must also get "Workers KV Storage: Edit", and a failure halfway leaves some connections alive.
+- **(a) Chosen: `/mcp` compares dates.** Column `password_changed_at`; `/mcp` refuses connections made before it (R-4); the panel list deletes them when it sees them. Nothing new for the deploy token; works even if KV is down during the reset; one small migration.
+- **(b) Discarded: the script deletes the grants in KV.** `create-admin.ts --remote` lists and deletes `grant:<admin>:*` and `token:<admin>:*` through Cloudflare's KV HTTP API. No migration and no change to `/mcp`, but the API token must also get "Workers KV Storage: Edit", and a failure halfway leaves some connections alive.
 
 ## Open questions that affect it
 
@@ -127,6 +127,16 @@ How a password reset ends the admin's connections:
 
 <!-- When done. -->
 
-### Consumption
+### Consumo
 
-<!-- Written automatically by odd's hooks on the spec branch. -->
+<!-- odd-consumo:rama:spec/025-mcp-connections -->
+Rama `spec/025-mcp-connections` en este equipo (plugin odd 0.3.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 3 | 6,662 | 310,162 | 6,639 | 0 | $0.23 |
+| **Total** | claude-opus-5-5 | 3 | 6,662 | 310,162 | 6,639 |  | $0.23 |
+
+**Costo estimado total:** $0.23 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":3,"entrada":6,"escrituraCache":6656,"lecturaCache":310162,"salida":6639,"minutos":0,"costo":0.2281164,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":6656,"lecturaCache":310162,"salida":6639}}} -->
+<!-- /odd-consumo:rama:spec/025-mcp-connections -->

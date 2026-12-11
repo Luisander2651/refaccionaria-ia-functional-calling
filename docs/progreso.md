@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 025 written and approved (branch `spec/025-mcp-connections`)
+
+- **Done:** spec 025 ("Conexiones MCP") drafted as L (was M in the index: new functionality in MCP OAuth) and approved by Mario with option (a): a password reset ends connections by date (`password_changed_at` vs the grant's `connectedAt`), decision 045 (also the design change for the new screen). Index and `diseno/LEEME.md` updated.
+- **Tests:** no code yet.
+- **Security:** not run (no code yet).
+
+**Next:** implement spec 025: T1 (migration, reset script, `connectedAt` in props, `/mcp` check), T2 (`oauth/grants.ts` and routes), T3 (screen, `odd:implementador`), T4 (docs, `/odd:seguridad`).
+
 ## 2026-12-11 — Release 0.4.0 (`/odd:publicar`, branch `publicar/v0.4.0`)
 
 - **Release 0.4.0:** spec 017 (MCP base with OAuth), decisions 041–044. PR #43, tag `v0.4.0` on `5bbb6b0`, run [48847038590](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48847038590), approved by Mario.
