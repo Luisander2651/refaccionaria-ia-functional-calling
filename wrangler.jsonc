@@ -5,11 +5,16 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     // Built by Vite (`bun run build`). Static files are served by Cloudflare without running the
-    // Worker; only /api/* runs it first. _headers (generated) adds the security headers there.
+    // Worker; only these paths run it first. _headers (generated) adds the security headers there.
+    // Spec 017: the OAuth library's endpoints and /mcp. The authorize page /oauth/authorize is
+    // the React app (a static file); its server side is /api/oauth/*.
     "directory": "dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/token", "/register", "/.well-known/*"]
   },
+  // Spec 017: OAuth grants and hashed tokens (decision 042). Production namespace created by
+  // Mario on 2026-12-11 (docs/deploy.md, step 8); its id is not a secret.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "2935774e3eff46ae8ef35d091a456556" }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -28,7 +33,9 @@
       "name": "RATE_LIMIT_CATALOG",
       "namespace_id": "1003",
       "simple": { "limit": 30, "period": 60 }
-    }
+    },
+    // Spec 017: /mcp, 60 per minute per token (decision 026; best effort, decision 041).
+    { "name": "RATE_LIMIT_MCP", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
   ],
   "observability": { "enabled": true }
 }

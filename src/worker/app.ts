@@ -7,6 +7,7 @@ import { securityHeaders } from './middleware/securityHeaders';
 import { adminRoutes, authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { healthRoutes } from './routes/health';
+import { oauthRoutes } from './routes/oauth';
 
 /** Builds the Hono app. Only /api/* reaches the Worker; static files are served by Cloudflare. */
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
   app.route('/api/catalog', catalogRoutes);
   app.route('/api/auth', authRoutes);
   app.route('/api/admin', adminRoutes);
+  app.route('/api/oauth', oauthRoutes);
   app.notFound(notFound);
   app.onError(onError);
   return app;

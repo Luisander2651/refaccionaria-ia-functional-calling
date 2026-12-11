@@ -10,8 +10,8 @@ How the system is built in general. Specs cite its sections.
 - **Database:** Cloudflare D1 (SQLite). Optional file storage: Cloudflare R2.
 - **Validation:** zod (shared schemas between Worker and React).
 - **Data access:** Drizzle ORM (`drizzle-orm`, D1 driver) with the schema in `src/worker/db/schema.ts`; drizzle-kit generates the migrations, wrangler applies them (decision 024).
-- **AI:** an MCP server inside the Worker at `/mcp` (Streamable HTTP, stateless), used from the admin's Claude Desktop as a custom connector, with OAuth (decisions 017 and 020). The MCP and OAuth libraries are chosen in spec 017 (candidates: the official `@modelcontextprotocol/sdk` and Cloudflare's `workers-oauth-provider`; P-14). No model API, no AI SDK, no model key. *(Until 2026-12-04: Vercel AI SDK with Claude Haiku/Sonnet — decision 002.)*
-- **OAuth storage:** Cloudflare KV (free plan), only if the chosen OAuth library needs it (P-14).
+- **AI:** an MCP server inside the Worker at `/mcp` (Streamable HTTP, stateless), used from the admin's Claude Desktop as a custom connector, with OAuth (decisions 017 and 020). Libraries (spec 017, decision 042): `createMcpHandler` from Cloudflare's `agents` (stateless, no Durable Object) with the MCP SDK v2 `@modelcontextprotocol/server` (pinned to the version `agents` asks), and `@cloudflare/workers-oauth-provider` for OAuth, which is the Worker entry (`src/worker/index.ts`) and passes everything that is not OAuth or `/mcp` to the Hono app. No model API, no AI SDK, no model key. *(Until 2026-12-04: Vercel AI SDK with Claude Haiku/Sonnet — decision 002.)*
+- **OAuth storage:** Cloudflare KV (free plan), namespace `OAUTH_KV`, written only by the OAuth library (decision 042).
 - **Tooling:** Bun (dependencies, scripts, tests), wrangler (dev and deploy).
 
 ## 2. Code structure
@@ -124,7 +124,7 @@ Local commands (from the root of the repo, after `bun install`):
 - `bun run build`: builds only the web app into `dist/` (and `dist/_headers`).
 - `bun test`, `bun run typecheck`, `bun run lint`, `bunx biome format .`: the checks described in `README.md`.
 
-Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed; today `.dev.vars.example` still lists the model key (`ANTHROPIC_API_KEY`), which decision 017 removes; spec 017 takes it out and adds the OAuth secret if one is needed. Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
+Local secrets go in `.dev.vars`, which is a copy of `.dev.vars.example`: `cp .dev.vars.example .dev.vars`, then fill in the values. Wrangler reads it when `wrangler dev` starts. `.dev.vars` is git-ignored and never committed. Today there are no local secrets: the model key was removed by decision 017 (spec 017), and OAuth needs no secret (the library keeps everything in KV). Tests replace the workerd-only module `cloudflare:workers` with a stub preloaded from `bunfig.toml`. Production secrets are set with `bunx wrangler secret put` (see `docs/deploy.md`).
 
 ## 7. How to document while coding
 

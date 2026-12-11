@@ -5,7 +5,7 @@ import type { AppEnv, Env } from '../env';
 /** Seconds the client is told to wait; the bindings' window (decision 026). */
 export const RETRY_AFTER_SECONDS = 60;
 
-type LimiterName = 'RATE_LIMIT_LOGIN' | 'RATE_LIMIT_API' | 'RATE_LIMIT_CATALOG';
+type LimiterName = 'RATE_LIMIT_LOGIN' | 'RATE_LIMIT_API' | 'RATE_LIMIT_CATALOG' | 'RATE_LIMIT_MCP';
 
 /**
  * The counting unit for an address. IPv4 as it is. IPv6 by its /64 block: one client usually
@@ -58,7 +58,11 @@ function reportUnavailable(name: LimiterName): void {
  * Checks one request against a limiter. True when it may go on: under the limit, or the
  * limiter is missing or failing (fail open; the login lockout still protects passwords).
  */
-async function allowed(env: Env | undefined, name: LimiterName, key: string): Promise<boolean> {
+export async function allowed(
+  env: Env | undefined,
+  name: LimiterName,
+  key: string,
+): Promise<boolean> {
   const limiter = env?.[name];
   if (!limiter) {
     reportUnavailable(name);

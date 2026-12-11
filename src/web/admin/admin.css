@@ -109,6 +109,15 @@
   min-height: 52px;
   font-size: var(--text-lead);
 }
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.auth-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .auth-note {
   margin: 0;
   display: flex;
@@ -680,6 +689,11 @@ a.panel-row-title:hover {
 .btn:disabled {
   opacity: 0.7;
   cursor: progress;
+}
+.auth-actions .btn {
+  flex: 1 1 140px;
+  min-height: 52px;
+  font-size: var(--text-lead);
 }
 .icon-btn {
   display: inline-flex;

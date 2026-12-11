@@ -16,6 +16,37 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 017 T6: docs and security review (branch `spec/017-mcp-base`)
+
+- **Done:** `arquitectura.md` (component, flow 4.2 redrawn, KV row), `seguridad.md` (S-10, S-14, S-15), `deploy.md` (one-time step 8: the `OAUTH_KV` namespace; MCP checks after release), `guia-tecnica.md` and `funcionamiento.md` §6.1. `/odd:seguridad`: no critical or high; the medium (a stranger's client could get an approval while the card says "Claude Desktop") fixed with decision 044 (only `claude.ai` / `claude.com` redirects register); one low in Pending (KV writes from many IPs).
+- **Tests:** 468 pass. Types, Biome and build pass.
+
+**Untested:** CA-11 (Claude Desktop against production), the authorize page in a real browser and at 390 px.
+
+- **Later the same day:** PR #42 opened. Mario created the production `OAUTH_KV` namespace; its id is in `wrangler.jsonc` (tested). `main` (decision 041) merged into the branch; conflicts in `decisiones.md`, `seguridad.md` (S-10) and `consumo.md` resolved.
+
+**Next:** Mario reviews PR #42; after merge, release and CA-11 by hand. Then spec 025 (Conexiones MCP).
+
+## 2026-12-11 — Spec 017 T2 and T3 (branch `spec/017-mcp-base`)
+
+- **Done:** T2 (`/api/oauth/request`, `approve`, `deny`; consent on the library's helpers) and T3 (the MCP server at `/mcp`: stateless, empty `tools/list`, admin must exist, 60/min per token). New dependency `@modelcontextprotocol/server` 2.4.0. T4 (the page "Conectar Claude Desktop") by `odd:implementador`, reviewed and merged; `redirectTo` limited to http(s) in review.
+- **Tests:** 468 pass. Types, Biome and build pass.
+
+**Untested:** the authorize page in a real browser and at 390 px.
+
+**Next:** T6 (docs, `/odd:seguridad`, production KV, CA-11 by hand).
+
+## 2026-12-11 — Spec 017 T1 and T5 (branch `spec/017-mcp-base`)
+
+- **Done:** T1, the OAuth provider as the Worker entry (discovery, `/register`, `/token`, the token check on `/mcp`; `OAUTH_KV`, `RATE_LIMIT_MCP`). T5 by `odd:auxiliar`: install doc draft, `ANTHROPIC_API_KEY` removed. Differences from the plan are in the spec's implementation notes.
+- **Decision 043** (Mario): `/register` and `/token` limited to 10/min per IP on the login binding with their own key (done, tested); `POST /api/oauth/deny` and the redirect host on the consent card (for T2 and T4). Spec updated.
+- **Tests:** 435 pass. Types and Biome pass (the two known CSS warnings).
+- **Security:** not run yet (T6).
+
+**Untested:** everything against real Cloudflare (KV in production, Claude Desktop): CA-11.
+
+**Next:** T2 (`/api/oauth/*`) and T3 (MCP handler), and after them T4 (screen).
+
 ## 2026-12-09 — Release 0.3.0 (`/odd:publicar`, branch `publicar/v0.3.0`)
 
 - **Release 0.3.0:** specs 004–010, 022, 023, 024 and fix 002. PR #38, tag `v0.3.0` on `0f3f475`, run [48408718822](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48408718822), approved by Mario.

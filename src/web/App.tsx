@@ -6,10 +6,12 @@ import { Refacciones } from './admin/Refacciones';
 import { RefaccionForm } from './admin/RefaccionForm';
 import { Catalogo } from './catalog/Catalogo';
 import { Ficha } from './catalog/Ficha';
+import { Authorize } from './oauth/Authorize';
 
 /** Minimal routing by pathname; no router library. */
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/oauth/authorize') return <Authorize />;
   if (path === '/admin/login') return <Login />;
   if (path === '/admin/refacciones') return <Refacciones />;
   if (path === '/admin/refacciones/nueva') return <RefaccionForm />;

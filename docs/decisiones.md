@@ -566,3 +566,41 @@ Decided by: Mario Gutierrez, after checking release 0.3.0 in production.
 - **Discarded alternatives:** exact counters in D1; investigating further now. **For later:** with a custom domain, a Cloudflare rate limiting rule (WAF) counts exactly before the Worker runs.
 - **What changes:** decisions 026 and 038 (notes), `seguridad.md` (S-02, S-10, S-17, Accepted risks).
 - **For non-programmers:** the "too many requests" limits help but aren't exact; the catalog and the login have their own protections that are.
+
+## 042 — MCP stack and OAuth tokens; design change: "Conectar Claude Desktop" page (2026-12-09)
+
+Decided by: Mario Gutierrez, approving spec 017 (answers P-14 and P-16).
+
+- **What was decided:**
+  - The MCP server is Cloudflare's stateless `createMcpHandler` (package `agents`), with no Durable Objects; the OAuth authorization server is `@cloudflare/workers-oauth-provider`, which keeps grants and hashed tokens in a KV namespace `OAUTH_KV`. Claude registers itself (dynamic client registration) and uses PKCE.
+  - Tokens: access 1 h; refresh 30 days, rotated on every use.
+  - Mario's Claude plan (Pro or Max) has custom connectors; no fallback to a local stdio server is needed.
+  - Design change: a new page `/oauth/authorize`, "Conectar Claude Desktop", built from the login card and a consent card ("Permitir" / "Cancelar"); not in the design boards.
+  - The "Conexiones MCP" screen (list and revoke) is split into spec 025, placed right after 017 and before 018.
+- **Why:** both libraries run on the free plan without Durable Objects; one admin's use is far under KV's 1,000 writes a day; short access tokens with rotating refresh tokens limit what a stolen token can do.
+- **Discarded alternatives:** a stateful MCP with Durable Objects (not needed); OAuth grants in D1 (we'd write the authorization server ourselves); longer or shorter token lifetimes (90 days; 15 min and 7 days).
+- **What changes:** P-14 and P-16 answered; `arquitectura.md` (OAuth provider and flow 4.2); `seguridad.md` (S-14 minimum versions, S-15); `deploy.md` (one-time setup: KV namespace); `guia-tecnica.md` (stack); spec index (025).
+- **For non-programmers:** Claude Desktop connects to the panel with the same email and password; the connection renews itself every hour and expires after 30 days without use.
+
+## 043 — OAuth endpoints limited per IP; "Cancelar" goes through the server; consent card shows where access goes (2026-12-11)
+
+Decided by: Mario Gutierrez, while implementing spec 017.
+
+- **What was decided:**
+  - `/register` and `/token` count on the login binding (`RATE_LIMIT_LOGIN`, 10 per minute per IP, IPv6 by /64) under their own key, apart from the login's. Over the limit: 429 `rate_limited` with `Retry-After: 60`, before the library reads the body or KV.
+  - New route `POST /api/oauth/deny` (admin session + Origin, like `approve`): spends the pending consent and answers the redirect back to Claude with `access_denied`.
+  - Design change: the consent card also shows the redirect host ("Los permisos se envían a claude.ai") and a warning when it is `localhost`.
+- **Why:** both endpoints are public and write to KV, whose free plan allows 1,000 writes a day; without a limit one address could use it up and leave the admin unable to connect for the day. The library's consent handle is single use and bound to the browser, so cancelling must spend it on the server. The MCP authorization guidance asks the consent page to show where tokens go.
+- **Discarded alternatives:** the general API limit (120/min: one address could use the day's KV writes in about 9 minutes); no limit, accepted as a risk; cancelling without the server (the pending consent would live 10 minutes); a new binding (the login one, with its own key, is enough).
+- **What changes:** spec 017 (API table, Screens, R-5, CA-6, CA-9); `seguridad.md` S-10 in T6.
+- **For non-programmers:** the connection pages can't be hammered to use up the free quota, and the "Conectar Claude Desktop" page now says where the access is sent.
+
+## 044 — Only Claude may register as an OAuth client (2026-12-11)
+
+Decided by: Mario Gutierrez, after the security review of spec 017 (`/odd:seguridad`).
+
+- **What was decided:** `/register` accepts a client only if every redirect URI is `https` on `claude.ai` or `claude.com` (no other port, no subdomain); anything else gets 400 and nothing is stored.
+- **Why:** registration is open (Claude registers itself), so anyone could register a client named "Claude" with their own site as the redirect. An admin with an open session who opened such a link would see "Claude Desktop quiere conectarse a tu panel" and could hand that site a token. With the filter, only Claude's callback can receive the code, and the card's fixed title is true. It also stops strangers' registrations from spending KV writes.
+- **Discarded alternatives:** keep registration open and title the card with the client's self-asserted name plus "nombre no verificado" (the admin would have to read the host every time); accept the risk.
+- **What changes:** `src/worker/oauth/provider.ts` (`clientRegistrationCallback`); spec 017 notes; `seguridad.md` S-15. Other MCP clients (for example Claude Code with a `localhost` callback) can't connect; that needs a new decision.
+- **For non-programmers:** only Claude can connect to the panel; a link from anyone else to "Conectar Claude Desktop" fails before showing the button.

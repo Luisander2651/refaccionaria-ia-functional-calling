@@ -35,7 +35,7 @@ flowchart LR
 | Web app (React + Vite) | Public catalog, product page, login (also the OAuth login page), admin panel, proposal review and approval, MCP connections (revoke), audit log screen | `src/web/` → built static assets | None (only UI state) | §3–§6 |
 | API routes (Hono) | HTTP endpoints: public (GET only), auth, admin; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (rate limit, headers, Origin, session, errors) | None | §3–§6 |
 | MCP server | `/mcp` endpoint (Streamable HTTP, stateless): the tools `buscar_refaccion`, `obtener_detalle`, `listar_propuestas`, `proponer_cambio_precio`, `proponer_alta`, `proponer_baja`; zod on every argument; per-call and daily limits (decisions 017, 018, 020) | `src/worker/mcp/` | None (reads and creates proposals only through services) | §6 |
-| OAuth provider | Authorization, token and client registration endpoints for Claude Desktop; the authorize step requires an admin session; grants revocable from the panel (decision 020) | `src/worker/oauth/` (library chosen in spec 017, P-14) | OAuth grants and hashed tokens (KV) | §2, §6.1 |
+| OAuth provider | Authorization, token and client registration endpoints for Claude Desktop; the authorize step requires an admin session; grants revocable from the panel (decision 020) | `src/worker/oauth/` (`@cloudflare/workers-oauth-provider`, spec 017, decision 042; it is the Worker entry and passes non-OAuth requests to the Hono app); consent routes `src/worker/routes/oauth.ts`; page `src/web/oauth/Authorize.tsx` | OAuth grants and hashed tokens (KV) | §2, §6.1 |
 | Services | Use cases: sessions, brands, parts, public catalog search (spec 009, read only; since spec 024 served from a per-instance memory copy reloaded when parts or brands change, decision 040), proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
 | Price rules | Pure functions: sell price from buy + margin (rounded up to $5), margin from buy + sell, and a percentage applied to a price (decisions 011, 012, 018) | `shared/` or `src/worker/rules/` (decided in spec 006) | None | §5, §6 |
 | ~~Agent~~ | Removed by decision 017 (was `src/worker/agent/`, never built) | — | — | — |
@@ -97,20 +97,35 @@ sequenceDiagram
 
 ### 4.2 Connecting Claude Desktop (`funcionamiento.md` §6.1; decision 020; S-15)
 
+Updated with the real endpoints in spec 017 (decisions 042 and 043). Claude connects from Anthropic's cloud; only the authorize page runs in the admin's browser.
+
 ```mermaid
 sequenceDiagram
-  participant C as Claude Desktop
-  participant O as OAuth provider
-  participant B as Admin browser
-  participant S as Session service
-  participant K as KV
-  C->>O: register client, start authorization (PKCE)
-  O->>B: redirect to admin login / consent
-  B->>S: login (same rules as §3: lockout, rate limit)
-  S-->>O: admin id
-  O->>K: store grant (hashed), bound to admin
-  O-->>C: authorization code → access + refresh token
-  C->>O: MCP requests with Bearer token (A-7)
+  participant C as Claude (Anthropic's cloud)
+  participant O as OAuth provider (library)
+  participant B as Admin browser (/oauth/authorize)
+  participant R as /api/oauth/* (session + Origin)
+  participant K as KV OAUTH_KV
+  participant M as MCP handler (/mcp)
+  C->>O: POST /mcp without token
+  O-->>C: 401 + resource metadata
+  C->>O: GET /.well-known/*, POST /register (10/min per IP)
+  O->>K: store client
+  C->>B: open /oauth/authorize?client_id, redirect_uri, PKCE, state
+  B->>R: GET /api/oauth/request (401 → login, §3 rules)
+  R->>O: parseAuthRequest, describeConsent, beginConsent
+  R-->>B: client name, redirect host, handle + __Host- cookie
+  B->>R: POST /api/oauth/approve {handle} (or /deny)
+  R->>O: approveConsent, completeAuthorization(session's admin)
+  O->>K: grant (props encrypted), code hashed
+  R-->>B: redirectTo (code + state, or access_denied)
+  B->>C: navigate to Claude's callback
+  C->>O: POST /token (code + PKCE verifier; 10/min per IP)
+  O-->>C: access 1 h + refresh 30 days
+  C->>O: POST /mcp + Bearer
+  O->>M: valid token → props {adminId} (A-7)
+  M->>M: 60/min per token; admin still exists
+  M-->>C: MCP answer
 ```
 
 ### 4.3 Order or note → MCP tools → proposals (`funcionamiento.md` §6.2–6.6; S-07)
@@ -192,7 +207,7 @@ sequenceDiagram
 | ------- | -------- | --- | ------- | ------ | ----------- |
 | Claude Desktop (outside client) | The admin talks to Claude and Claude calls our MCP tools (decision 017) | Custom connector to `https://<domain>/mcp`, OAuth | None on our side (no model key); OAuth signing secret as a Worker secret if the library needs one (spec 017) | The admin's Claude subscription limits; our limits: 200 lines per call, 1,000 proposals per day per admin (decision 020) | The admin can't use the AI; the panel and the catalog keep working |
 | ~~Anthropic API~~ | Removed by decision 017 | — | ~~`ANTHROPIC_API_KEY`~~ | — | — |
-| Cloudflare KV | OAuth grants and tokens (hashed) | Worker binding | — (binding) | Free plan: 1,000 writes/day (to confirm, P-14) | Claude Desktop can't connect; the panel keeps working |
+| Cloudflare KV | OAuth grants and tokens (hashed) | Worker binding | — (binding) | Free plan: 1,000 writes/day (decision 042; `/register` and `/token` limited per IP, decision 043) | Claude Desktop can't connect; the panel keeps working |
 | Cloudflare Workers Rate Limiting | Request rate limits per IP: login 10/min, public catalog `/api/catalog/*` 30/min (spec 023, decision 038), rest of `/api` 120/min (spec 003, decision 026); `/mcp` per token in spec 017 | Worker bindings `RATE_LIMIT_LOGIN`, `RATE_LIMIT_API`, `RATE_LIMIT_CATALOG` (`ratelimits` in `wrangler.jsonc`) | — (binding) | 60 s window; counts approximate and per Cloudflare location; free-plan availability assumed, confirmed by the next deploy | Fail open: requests go on, one log line; the login lockout still protects passwords |
 | Cloudflare D1 | All data | Worker binding | — (binding) | Free plan quotas (check D1 docs) | API returns a generic error; no partial writes (batches) |
 | Cloudflare Workers | Runtime and static assets | `wrangler` | Cloudflare API token and account id (GitHub secrets, for deploy) | 10 ms CPU, 50 subrequests, 100,000 requests/day, 128 MB (P-07) | Site down; roll back with `wrangler rollback` |

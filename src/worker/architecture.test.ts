@@ -65,3 +65,26 @@ test('spec 004 CA-3: no source file updates or deletes audit_log', () => {
     .map(rel);
   expect(offenders).toEqual([]);
 });
+
+// Spec 017 CA-8 / A-3 (S-07): MCP code only reads or proposes; it never reaches data access or a
+// service that writes the catalog (parts, brands, prices, active flag) or the audit log.
+test('spec 017 CA-8 / A-3: nothing under src/worker/mcp imports db/ or a catalog-writing service', () => {
+  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit)(?:'|\.))/;
+  const offenders = sourceFiles(resolve(root, 'src/worker/mcp'))
+    .filter((f) => forbidden.test(readFileSync(f, 'utf8')))
+    .map(rel);
+  expect(offenders).toEqual([]);
+});
+
+test('spec 017 CA-8: the static check catches the imports it forbids', () => {
+  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit)(?:'|\.))/;
+  for (const line of [
+    "import { db } from '../db/client';",
+    "import { updatePart } from '../services/parts';",
+    "import { createBrand } from '../services/brands';",
+    "import { auditStatement } from '../services/audit';",
+  ]) {
+    expect(forbidden.test(line)).toBe(true);
+  }
+  expect(forbidden.test("import { adminExists } from '../services/auth';")).toBe(false);
+});

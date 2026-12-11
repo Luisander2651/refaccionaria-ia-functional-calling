@@ -83,17 +83,8 @@ function LockIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-export function LoginForm({
-  view = { kind: 'idle' },
-  sending = false,
-  onSubmit,
-}: {
-  view?: LoginView;
-  sending?: boolean;
-  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
-}) {
-  const [showPassword, setShowPassword] = useState(false);
-  const extra = view.kind === 'invalid' ? attemptsMessage(view.remainingAttempts) : null;
+/** The public frame of the login (grain, seal, column, back link); the authorize page reuses it. */
+export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth-page">
       <svg aria-hidden="true" className="auth-grain">
@@ -113,99 +104,7 @@ export function LoginForm({
           <Seal />
         </div>
         <div className="auth-column">
-          <section className="auth-card">
-            <div className="auth-brand">
-              <Logo size={40} onLight />
-              <span className="auth-brand-name">{BRAND}</span>
-            </div>
-            <div className="auth-head">
-              <h1 className="auth-title">{TITLE}</h1>
-              <p className="auth-subtitle">{LEAD}</p>
-            </div>
-            {view.kind === 'invalid' && (
-              <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
-                <Icon>
-                  <path d="M12 3l10 18H2z" />
-                  <path d="M12 10v5M12 18h.01" />
-                </Icon>
-                <span>
-                  <strong>Correo o contraseña incorrectos.</strong>
-                  {extra ? ` ${extra}` : null}
-                </span>
-              </div>
-            )}
-            {view.kind === 'locked' && (
-              <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
-                <LockIcon />
-                <span>
-                  <strong>Acceso bloqueado por {LOCK_MINUTES} minutos.</strong>{' '}
-                  {lockMessage(view.retryAt)}
-                </span>
-              </div>
-            )}
-            {view.kind === 'rate_limited' && (
-              <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
-                <LockIcon />
-                <span>
-                  <strong>{RATE_LIMITED_TITLE}</strong> {RATE_LIMITED_TEXT}
-                </span>
-              </div>
-            )}
-            {view.kind === 'error' && (
-              <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
-                <Icon>
-                  <path d="M12 3l10 18H2z" />
-                  <path d="M12 10v5M12 18h.01" />
-                </Icon>
-                <span>{GENERIC_ERROR}</span>
-              </div>
-            )}
-            <form className="auth-form" onSubmit={onSubmit}>
-              <div className="panel-field">
-                <label htmlFor="correo">Correo</label>
-                <input
-                  id="correo"
-                  name="email"
-                  type="email"
-                  placeholder="tu@correo.com"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-              <div className="panel-field">
-                <label htmlFor="pass">Contraseña</label>
-                <div className="auth-password">
-                  <input
-                    id="pass"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Tu contraseña"
-                    autoComplete="current-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword((v) => !v)}
-                  >
-                    <EyeIcon open={!showPassword} />
-                  </button>
-                </div>
-              </div>
-              <button type="submit" className="btn btn-primary auth-submit" disabled={sending}>
-                Entrar al panel
-              </button>
-            </form>
-            <p className="auth-note">
-              <LockIcon size={16} />
-              <span>
-                Tu sesión se cierra sola tras un rato sin uso. ¿Olvidaste tu contraseña? Por ahora
-                la restablece el administrador desde la consola.
-              </span>
-            </p>
-          </section>
+          {children}
           <a className="auth-back" href="/">
             <Icon size={18}>
               <path d="M15 6l-6 6 6 6" />
@@ -219,7 +118,127 @@ export function LoginForm({
   );
 }
 
-export function Login() {
+export function LoginForm({
+  view = { kind: 'idle' },
+  sending = false,
+  title = TITLE,
+  onSubmit,
+}: {
+  view?: LoginView;
+  /** The authorize page shows "Conectar Claude Desktop" here (spec 017). */
+  title?: string;
+  sending?: boolean;
+  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+}) {
+  const [showPassword, setShowPassword] = useState(false);
+  const extra = view.kind === 'invalid' ? attemptsMessage(view.remainingAttempts) : null;
+  return (
+    <AuthShell>
+      <section className="auth-card">
+        <div className="auth-brand">
+          <Logo size={40} onLight />
+          <span className="auth-brand-name">{BRAND}</span>
+        </div>
+        <div className="auth-head">
+          <h1 className="auth-title">{title}</h1>
+          <p className="auth-subtitle">{LEAD}</p>
+        </div>
+        {view.kind === 'invalid' && (
+          <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
+            <Icon>
+              <path d="M12 3l10 18H2z" />
+              <path d="M12 10v5M12 18h.01" />
+            </Icon>
+            <span>
+              <strong>Correo o contraseña incorrectos.</strong>
+              {extra ? ` ${extra}` : null}
+            </span>
+          </div>
+        )}
+        {view.kind === 'locked' && (
+          <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
+            <LockIcon />
+            <span>
+              <strong>Acceso bloqueado por {LOCK_MINUTES} minutos.</strong>{' '}
+              {lockMessage(view.retryAt)}
+            </span>
+          </div>
+        )}
+        {view.kind === 'rate_limited' && (
+          <div role="alert" className="panel-alert panel-alert-warning auth-alert-warning">
+            <LockIcon />
+            <span>
+              <strong>{RATE_LIMITED_TITLE}</strong> {RATE_LIMITED_TEXT}
+            </span>
+          </div>
+        )}
+        {view.kind === 'error' && (
+          <div role="alert" className="panel-alert panel-alert-error auth-alert-error">
+            <Icon>
+              <path d="M12 3l10 18H2z" />
+              <path d="M12 10v5M12 18h.01" />
+            </Icon>
+            <span>{GENERIC_ERROR}</span>
+          </div>
+        )}
+        <form className="auth-form" onSubmit={onSubmit}>
+          <div className="panel-field">
+            <label htmlFor="correo">Correo</label>
+            <input
+              id="correo"
+              name="email"
+              type="email"
+              placeholder="tu@correo.com"
+              autoComplete="username"
+              required
+            />
+          </div>
+          <div className="panel-field">
+            <label htmlFor="pass">Contraseña</label>
+            <div className="auth-password">
+              <input
+                id="pass"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Tu contraseña"
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                <EyeIcon open={!showPassword} />
+              </button>
+            </div>
+          </div>
+          <button type="submit" className="btn btn-primary auth-submit" disabled={sending}>
+            Entrar al panel
+          </button>
+        </form>
+        <p className="auth-note">
+          <LockIcon size={16} />
+          <span>
+            Tu sesión se cierra sola tras un rato sin uso. ¿Olvidaste tu contraseña? Por ahora la
+            restablece el administrador desde la consola.
+          </span>
+        </p>
+      </section>
+    </AuthShell>
+  );
+}
+
+export function Login({
+  title = TITLE,
+  onSuccess,
+}: {
+  title?: string;
+  /** Runs after a successful login instead of going to `/admin` (spec 017). */
+  onSuccess?: () => void;
+} = {}) {
   const [view, setView] = useState<LoginView>({ kind: 'idle' });
   const [sending, setSending] = useState(false);
 
@@ -230,7 +249,8 @@ export function Login() {
     setSending(true);
     const result = await login(String(data.get('email') ?? ''), String(data.get('password') ?? ''));
     if (result.kind === 'ok') {
-      navigate('/admin');
+      if (onSuccess) onSuccess();
+      else navigate('/admin');
       return;
     }
     setSending(false);
@@ -241,5 +261,5 @@ export function Login() {
     );
   }
 
-  return <LoginForm view={view} sending={sending} onSubmit={onSubmit} />;
+  return <LoginForm view={view} sending={sending} title={title} onSubmit={onSubmit} />;
 }

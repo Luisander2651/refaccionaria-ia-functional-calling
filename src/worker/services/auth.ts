@@ -11,7 +11,7 @@ import {
   SESSION_IDLE_MINUTES,
   SESSION_MAX_HOURS,
 } from '../../../shared/auth';
-import { findAdminByEmail, updateAdminPassword } from '../db/admins';
+import { findAdminByEmail, findAdminEmailById, updateAdminPassword } from '../db/admins';
 import { deleteAttemptsBefore, lastFailures, recordAttempt } from '../db/loginAttempts';
 import { findSession, insertSession, revokeSession, touchSession } from '../db/sessions';
 import type { Env } from '../env';
@@ -132,4 +132,9 @@ export async function getSession(
 /** Revokes the session on the server (CA-5). Unknown tokens are ignored. */
 export async function logout(env: Env, tokenHash: string, now: Date = new Date()): Promise<void> {
   await revokeSession(env.DB, tokenHash, iso(now));
+}
+
+/** Spec 017 (R-1): an MCP token's admin must still exist; a deleted admin's token gets 401. */
+export async function adminExists(env: Env, adminId: string): Promise<boolean> {
+  return (await findAdminEmailById(env.DB, adminId)) !== null;
 }
