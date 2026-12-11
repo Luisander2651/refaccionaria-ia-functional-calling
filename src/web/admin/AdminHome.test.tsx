@@ -86,3 +86,17 @@ describe('AdminShell', () => {
     expect(initialOf('')).toBe('?');
   });
 });
+
+// Spec 026 CA-3 (decision 046): the logo opens Refacciones; the old placeholder is gone.
+test('CA-3 (spec 026): the logo links to Refacciones and the placeholder exists nowhere', async () => {
+  const html = renderToStaticMarkup(<AdminShell email="admin@example.com" />);
+  expect(html).toContain('href="/admin/refacciones" class="admin-brand"');
+  expect(html).not.toContain('Panel de administración');
+  const glob = new Bun.Glob('**/*.tsx');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  for await (const file of glob.scan(root)) {
+    if (file.endsWith('.test.tsx')) continue;
+    const text = await Bun.file(`${root}/${file}`).text();
+    expect({ file, has: text.includes('siguientes versiones') }).toEqual({ file, has: false });
+  }
+});

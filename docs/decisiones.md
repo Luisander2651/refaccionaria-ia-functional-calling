@@ -616,3 +616,13 @@ Decided by: Mario Gutierrez, approving spec 025.
 - **Discarded alternatives:** the script deletes the admin's grants and tokens in KV through Cloudflare's API (needs "Workers KV Storage: Edit" on the token; a partial failure leaves connections working).
 - **What changes:** spec 025; migration `admins.password_changed_at`; `funcionamiento.md` §6.1, `seguridad.md` S-15, `arquitectura.md` flow 4.2 (in T4); `diseno/LEEME.md` (spec column).
 - **For non-programmers:** the panel shows where Claude Desktop is connected and lets you cut it off; changing the password also cuts every connection.
+
+## 046 — The panel opens on Refacciones (2026-12-11)
+
+Decided by: Mario Gutierrez, after seeing the placeholder at `/admin` in the browser.
+
+- **What was decided:** `/admin`, the panel login and the panel logo lead to `/admin/refacciones`. The placeholder "Las secciones del panel llegan en las siguientes versiones." (spec 021) is removed.
+- **Why:** the panel has had sections since specs 007, 008 and 004; the placeholder made every login land on an empty page. The design has no panel home and Refacciones is its first section, where the proposals banner goes.
+- **Discarded alternatives:** a panel home with a summary (not in the design; can come after spec 014).
+- **What changes:** spec 026; `src/web` (App, Login, AdminHome).
+- **For non-programmers:** after logging in you go straight to the parts list.

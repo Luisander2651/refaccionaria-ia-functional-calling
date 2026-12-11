@@ -3,7 +3,7 @@ import { LOCK_MINUTES } from '../../../shared/auth';
 import { login } from '../api/auth';
 import './admin.css';
 import { Logo } from './Icons';
-import { navigate } from './navigate';
+import { navigate, PANEL_HOME } from './navigate';
 import { Seal } from './Seal';
 
 export function attemptsMessage(remaining: number): string | null {
@@ -250,7 +250,7 @@ export function Login({
     const result = await login(String(data.get('email') ?? ''), String(data.get('password') ?? ''));
     if (result.kind === 'ok') {
       if (onSuccess) onSuccess();
-      else navigate('/admin');
+      else navigate(PANEL_HOME);
       return;
     }
     setSending(false);

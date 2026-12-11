@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 026: the panel opens on Refacciones (branch `spec/026-admin-landing`)
+
+- **Done:** `/odd:cambio` classified it as M. Mario saw the spec 021 placeholder at `/admin` and approved sending `/admin`, the login and the logo to `/admin/refacciones` (decision 046). Placeholder page removed. PR opened.
+- **Tests:** 495 pass after merging `main` (spec 025) into the branch; conflicts in `AdminHome.tsx` (imports) and the docs resolved keeping both sides. Types, Biome and build pass.
+- **Security:** not run: web routing only.
+
+**Untested:** the redirect in a real browser.
+
+**Next:** merge this PR (PR #46 is merged); release; CA-7 of spec 025.
+
 ## 2026-12-11 — Spec 025 implemented (branch `spec/025-mcp-connections`)
 
 - **Done:** T1 (reset ends connections: `password_changed_at`, `connectedAt`, `/mcp` check), T2 (`GET` / `DELETE /api/oauth/connections`, `oauth/grants.ts`), T3 (screen "Conexiones MCP", by `odd:implementador`, reviewed), T4 (docs). PR opened.

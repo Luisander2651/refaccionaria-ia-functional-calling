@@ -1,6 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import type { SessionInfo } from '../../../shared/auth';
-import { logout, me } from '../api/auth';
+import { type ReactNode, useState } from 'react';
 import './admin.css';
 import {
   IconClock,
@@ -12,7 +10,7 @@ import {
   IconMore,
   Logo,
 } from './Icons';
-import { navigate } from './navigate';
+import { PANEL_HOME } from './navigate';
 
 export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora' | 'conexiones';
 
@@ -34,7 +32,7 @@ export const initialOf = (email: string) => (email.trim()[0] ?? '?').toUpperCase
 /**
  * The panel frame (design system v1 §7.9, decisions 034 and 036): black top bar; from 1024 px a
  * side bar with the session on top; below, a bottom tab bar whose "Más" holds the session.
- * Pages pass their content as children; without any, the home content shows.
+ * Pages pass their content as children.
  */
 export function AdminShell({
   email,
@@ -55,7 +53,7 @@ export function AdminShell({
     <div className="admin-page">
       <header className="admin-top">
         <div className="admin-top-inner">
-          <a href="/admin" className="admin-brand">
+          <a href={PANEL_HOME} className="admin-brand">
             <Logo />
             <span className="admin-brand-name">Gutiérrez</span>
             <span className="admin-brand-sub">Panel</span>
@@ -102,14 +100,7 @@ export function AdminShell({
             </button>
           </div>
         </nav>
-        <main className="admin-main">
-          {children ?? (
-            <>
-              <h1>Panel de administración</h1>
-              <p>Las secciones del panel llegan en las siguientes versiones.</p>
-            </>
-          )}
-        </main>
+        <main className="admin-main">{children}</main>
       </div>
       {moreOpen ? (
         <div id="admin-more" className="admin-more">
@@ -150,28 +141,4 @@ export function AdminShell({
       </nav>
     </div>
   );
-}
-
-export function AdminHome() {
-  const [session, setSession] = useState<SessionInfo | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    me().then((s) => {
-      if (!alive) return;
-      if (s) setSession(s);
-      else navigate('/admin/login');
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  async function onLogout() {
-    await logout();
-    navigate('/admin/login');
-  }
-
-  if (!session) return <p className="admin-loading">Cargando…</p>;
-  return <AdminShell email={session.email} onLogout={onLogout} />;
 }
