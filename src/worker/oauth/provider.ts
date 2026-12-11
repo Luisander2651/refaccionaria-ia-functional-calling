@@ -34,6 +34,31 @@ type Handlers = {
 };
 
 /**
+ * Decision 044 (security review of spec 017): only Claude may register. Every redirect URI must be
+ * `https` on `claude.ai` or `claude.com`, so a client registered by someone else can't send an
+ * admin's approval to their own site, and the consent card's "Claude Desktop" is true.
+ */
+export const ALLOWED_REDIRECT_HOSTS = ['claude.ai', 'claude.com'] as const;
+
+export function redirectUrisAllowed(metadata: Record<string, unknown>): boolean {
+  const uris = metadata.redirect_uris;
+  if (!Array.isArray(uris) || uris.length === 0) return false;
+  return uris.every((uri) => {
+    if (typeof uri !== 'string') return false;
+    try {
+      const url = new URL(uri);
+      return (
+        url.protocol === 'https:' &&
+        url.port === '' &&
+        (ALLOWED_REDIRECT_HOSTS as readonly string[]).includes(url.hostname)
+      );
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
  * Logs an OAuth error with its stable code and internal reason only (CA-7, S-11): never the
  * description, the request, headers or `detail`, which could carry a token, code or client data.
  * Returns nothing, so the library's own answer (no token, no internals) is sent.
@@ -71,6 +96,10 @@ export function createOAuthProvider(origin: string, handlers: Handlers): OAuthPr
       resource: `${origin}${OAUTH_PATHS.mcp}`,
       resource_name: 'Refacciones Tortilleras',
     },
+    clientRegistrationCallback: ({ clientMetadata }) =>
+      redirectUrisAllowed(clientMetadata)
+        ? undefined
+        : { code: 'invalid_redirect_uri', description: 'Redirect URI not allowed.' },
     onError: logOAuthError,
   });
 }

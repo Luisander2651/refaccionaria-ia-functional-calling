@@ -16,6 +16,15 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 017 T6: docs and security review (branch `spec/017-mcp-base`)
+
+- **Done:** `arquitectura.md` (component, flow 4.2 redrawn, KV row), `seguridad.md` (S-10, S-14, S-15), `deploy.md` (one-time step 8: the `OAUTH_KV` namespace; MCP checks after release), `guia-tecnica.md` and `funcionamiento.md` §6.1. `/odd:seguridad`: no critical or high; the medium (a stranger's client could get an approval while the card says "Claude Desktop") fixed with decision 044 (only `claude.ai` / `claude.com` redirects register); one low in Pending (KV writes from many IPs).
+- **Tests:** 468 pass. Types, Biome and build pass.
+
+**Untested:** CA-11 (Claude Desktop against production), the authorize page in a real browser and at 390 px.
+
+**Next:** Mario creates the `OAUTH_KV` namespace and its id goes into `wrangler.jsonc` (`deploy.md` step 8); open the PR; after merge, release and CA-11 by hand. Then spec 025 (Conexiones MCP).
+
 ## 2026-12-11 — Spec 017 T2 and T3 (branch `spec/017-mcp-base`)
 
 - **Done:** T2 (`/api/oauth/request`, `approve`, `deny`; consent on the library's helpers) and T3 (the MCP server at `/mcp`: stateless, empty `tools/list`, admin must exist, 60/min per token). New dependency `@modelcontextprotocol/server` 2.4.0. T4 (the page "Conectar Claude Desktop") by `odd:implementador`, reviewed and merged; `redirectTo` limited to http(s) in review.

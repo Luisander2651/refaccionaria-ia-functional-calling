@@ -120,9 +120,33 @@ test('decision 043: the request answers the client name, the redirect host and t
   expect(info.handle).not.toBe('');
 });
 
-test('decision 043: a redirect to this computer is flagged for the warning', async () => {
-  const { info } = await openConsent('http://localhost:33418/callback');
-  expect(info.redirectIsLoopback).toBe(true);
+test('decision 044: a client whose redirect is not on claude.ai or claude.com cannot register', async () => {
+  for (const uris of [
+    ['http://localhost:33418/callback'],
+    ['https://attacker.example/cb'],
+    ['https://claude.ai.attacker.example/cb'],
+    ['https://claude.ai:8443/cb'],
+    ['http://claude.ai/api/mcp/auth_callback'],
+    [CLAUDE_CALLBACK, 'https://attacker.example/cb'],
+    [],
+  ]) {
+    const res = await call(OAUTH_PATHS.register, {
+      method: 'POST',
+      cookie: null,
+      body: { client_name: 'Claude', redirect_uris: uris, token_endpoint_auth_method: 'none' },
+    });
+    expect({ uris, status: res.status }).toEqual({ uris, status: 400 });
+  }
+  const ok = await call(OAUTH_PATHS.register, {
+    method: 'POST',
+    cookie: null,
+    body: {
+      client_name: 'Claude',
+      redirect_uris: ['https://claude.com/api/mcp/auth_callback'],
+      token_endpoint_auth_method: 'none',
+    },
+  });
+  expect(ok.status).toBe(201);
 });
 
 test('an invalid or unknown authorization request answers 400 invalid_request', async () => {

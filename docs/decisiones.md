@@ -582,3 +582,13 @@ Decided by: Mario Gutierrez, while implementing spec 017.
 - **Discarded alternatives:** the general API limit (120/min: one address could use the day's KV writes in about 9 minutes); no limit, accepted as a risk; cancelling without the server (the pending consent would live 10 minutes); a new binding (the login one, with its own key, is enough).
 - **What changes:** spec 017 (API table, Screens, R-5, CA-6, CA-9); `seguridad.md` S-10 in T6.
 - **For non-programmers:** the connection pages can't be hammered to use up the free quota, and the "Conectar Claude Desktop" page now says where the access is sent.
+
+## 044 — Only Claude may register as an OAuth client (2026-12-11)
+
+Decided by: Mario Gutierrez, after the security review of spec 017 (`/odd:seguridad`).
+
+- **What was decided:** `/register` accepts a client only if every redirect URI is `https` on `claude.ai` or `claude.com` (no other port, no subdomain); anything else gets 400 and nothing is stored.
+- **Why:** registration is open (Claude registers itself), so anyone could register a client named "Claude" with their own site as the redirect. An admin with an open session who opened such a link would see "Claude Desktop quiere conectarse a tu panel" and could hand that site a token. With the filter, only Claude's callback can receive the code, and the card's fixed title is true. It also stops strangers' registrations from spending KV writes.
+- **Discarded alternatives:** keep registration open and title the card with the client's self-asserted name plus "nombre no verificado" (the admin would have to read the host every time); accept the risk.
+- **What changes:** `src/worker/oauth/provider.ts` (`clientRegistrationCallback`); spec 017 notes; `seguridad.md` S-15. Other MCP clients (for example Claude Code with a `localhost` callback) can't connect; that needs a new decision.
+- **For non-programmers:** only Claude can connect to the panel; a link from anyone else to "Conectar Claude Desktop" fails before showing the button.
