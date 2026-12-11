@@ -2,16 +2,30 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
 import { logout, me } from '../api/auth';
 import './admin.css';
-import { IconClock, IconEye, IconGrid, IconList, IconLogout, IconMore, Logo } from './Icons';
+import {
+  IconClock,
+  IconEye,
+  IconGrid,
+  IconLink,
+  IconList,
+  IconLogout,
+  IconMore,
+  Logo,
+} from './Icons';
 import { navigate } from './navigate';
 
-export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora';
+export type AdminPage = 'home' | 'refacciones' | 'marcas' | 'bitacora' | 'conexiones';
 
 /** The built sections, in navigation order (decision 036). */
 const SECTIONS: { page: AdminPage; href: string; label: string; Icon: typeof IconList }[] = [
   { page: 'refacciones', href: '/admin/refacciones', label: 'Refacciones', Icon: IconList },
   { page: 'marcas', href: '/admin/marcas', label: 'Marcas', Icon: IconGrid },
   { page: 'bitacora', href: '/admin/bitacora', label: 'Bitácora', Icon: IconClock },
+];
+
+/** Settings-like sections: side bar and "Más" only, not tabs (spec 025). */
+const MORE_SECTIONS: typeof SECTIONS = [
+  { page: 'conexiones', href: '/admin/conexiones', label: 'Conexiones MCP', Icon: IconLink },
 ];
 
 /** The avatar shows the email's first letter: the system stores no admin name (decision 036). */
@@ -71,6 +85,12 @@ export function AdminShell({
               {label}
             </a>
           ))}
+          {MORE_SECTIONS.map(({ page, href, label, Icon }) => (
+            <a key={page} href={href} className="admin-nav-link" aria-current={here(page)}>
+              <Icon />
+              {label}
+            </a>
+          ))}
           <a href="/" className="admin-nav-link admin-nav-public">
             <IconEye />
             Ver catálogo público
@@ -94,6 +114,12 @@ export function AdminShell({
       {moreOpen ? (
         <div id="admin-more" className="admin-more">
           <span className="admin-user">{email}</span>
+          {MORE_SECTIONS.map(({ page, href, label, Icon }) => (
+            <a key={page} href={href} className="admin-nav-link" aria-current={here(page)}>
+              <Icon />
+              {label}
+            </a>
+          ))}
           <a href="/" className="admin-nav-link admin-nav-public">
             <IconEye />
             Ver catálogo público
