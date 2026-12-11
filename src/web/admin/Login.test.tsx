@@ -84,11 +84,19 @@ describe('render', () => {
     const shell = renderToStaticMarkup(<AdminShell email="a<b>@x.com" />);
     expect(shell).toContain('a&lt;b&gt;@x.com');
     expect(shell).toContain('Cerrar sesión');
-    expect(shell).toContain('Panel de administración');
-    expect(shell).toContain('Las secciones del panel llegan en las siguientes versiones.');
     for (const out of [html, shell]) {
       expect(out).not.toContain('dangerouslySetInnerHTML');
       expect(out).not.toContain(' style=');
     }
   });
+});
+
+// Spec 026 CA-1 (decision 046): the panel login goes to Refacciones. Login's navigation runs in
+// the browser, so this checks the source and the shared constant.
+test('CA-1 (spec 026): after login the panel opens on Refacciones', async () => {
+  const { PANEL_HOME } = await import('./navigate');
+  expect(PANEL_HOME).toBe('/admin/refacciones');
+  const source = await Bun.file(new URL('./Login.tsx', import.meta.url)).text();
+  expect(source).toContain('navigate(PANEL_HOME)');
+  expect(source).not.toContain("navigate('/admin')");
 });

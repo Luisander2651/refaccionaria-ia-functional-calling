@@ -604,3 +604,13 @@ Decided by: Mario Gutierrez, after the security review of spec 017 (`/odd:seguri
 - **Discarded alternatives:** keep registration open and title the card with the client's self-asserted name plus "nombre no verificado" (the admin would have to read the host every time); accept the risk.
 - **What changes:** `src/worker/oauth/provider.ts` (`clientRegistrationCallback`); spec 017 notes; `seguridad.md` S-15. Other MCP clients (for example Claude Code with a `localhost` callback) can't connect; that needs a new decision.
 - **For non-programmers:** only Claude can connect to the panel; a link from anyone else to "Conectar Claude Desktop" fails before showing the button.
+
+## 046 — The panel opens on Refacciones (2026-12-11)
+
+Decided by: Mario Gutierrez, after seeing the placeholder at `/admin` in the browser.
+
+- **What was decided:** `/admin`, the panel login and the panel logo lead to `/admin/refacciones`. The placeholder "Las secciones del panel llegan en las siguientes versiones." (spec 021) is removed.
+- **Why:** the panel has had sections since specs 007, 008 and 004; the placeholder made every login land on an empty page. The design has no panel home and Refacciones is its first section, where the proposals banner goes.
+- **Discarded alternatives:** a panel home with a summary (not in the design; can come after spec 014).
+- **What changes:** spec 026; `src/web` (App, Login, AdminHome).
+- **For non-programmers:** after logging in you go straight to the parts list.

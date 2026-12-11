@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-11 — Spec 026: the panel opens on Refacciones (branch `spec/026-admin-landing`)
+
+- **Done:** `/odd:cambio` classified it as M. Mario saw the spec 021 placeholder at `/admin` and approved sending `/admin`, the login and the logo to `/admin/refacciones` (decision 046). Placeholder page removed. PR opened.
+- **Tests:** 471 pass on this branch (from `main`, without spec 025). Types, Biome and build pass.
+- **Security:** not run: web routing only.
+
+**Untested:** the redirect in a real browser.
+
+**Next:** merge PR #46 (spec 025) and this one; release; CA-7 of spec 025.
+
 ## 2026-12-11 — Release 0.4.0 (`/odd:publicar`, branch `publicar/v0.4.0`)
 
 - **Release 0.4.0:** spec 017 (MCP base with OAuth), decisions 041–044. PR #43, tag `v0.4.0` on `5bbb6b0`, run [48847038590](https://github.com/Luisander2651/refaccionaria-ia-functional-calling/actions/runs/48847038590), approved by Mario.
