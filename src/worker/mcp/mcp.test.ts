@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, setSystemTime, test } from 'bun:test';
+import { d1Db, upsertAdmin } from '../../../scripts/create-admin';
 import type { Env } from '../env';
 import { createOAuthProvider } from '../oauth/provider';
 import { insertTestAdmin } from '../testing/admins';
@@ -123,6 +124,68 @@ test('CA-3: with a valid token, initialize answers our server and tools/list is 
   const listMsg = await message(list);
   expect(listMsg.error).toBeUndefined();
   expect(listMsg.result?.tools).toEqual([]);
+});
+
+// Spec 025 CA-4 (decision 045): a password reset ends the connections made before it.
+
+/** A fresh admin and a provider that grants to it with the given `connectedAt`. */
+async function adminWithProvider(connectedAt: () => string | undefined) {
+  const email = `reset-${crypto.randomUUID()}@example.com`;
+  const id = await insertTestAdmin(env, email, 'pw');
+  const p = createOAuthProvider(TEST_ORIGIN, {
+    mcp: mcpHandler,
+    app: authorizeAs(() => id, connectedAt),
+  });
+  return { email, provider: p };
+}
+
+async function initializeStatus(p: typeof provider, token: string): Promise<number> {
+  const res = await p.fetch(
+    new Request(`${TEST_ORIGIN}/mcp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        'MCP-Protocol-Version': '2025-06-18',
+        Host: 'localhost',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: ++nextId,
+        method: 'initialize',
+        params: INITIALIZE,
+      }),
+    }),
+    env,
+    testCtx,
+  );
+  return res.status;
+}
+
+test('CA-4 (spec 025): a connection made before a password reset gets 401', async () => {
+  const { email, provider: p } = await adminWithProvider(() => '2026-12-11T10:00:00.000Z');
+  const { access_token } = await connectClient(p, env);
+  expect(await initializeStatus(p, access_token)).toBe(200);
+
+  await upsertAdmin(d1Db(env.DB), email, new Date('2026-12-11T11:00:00.000Z'), 1_000);
+  expect(await initializeStatus(p, access_token)).toBe(401);
+});
+
+test('CA-4 (spec 025): a connection made after the reset works', async () => {
+  const { email, provider: p } = await adminWithProvider(() => '2026-12-11T12:00:00.000Z');
+  await upsertAdmin(d1Db(env.DB), email, new Date('2026-12-11T11:00:00.000Z'), 1_000);
+  const { access_token } = await connectClient(p, env);
+  expect(await initializeStatus(p, access_token)).toBe(200);
+});
+
+test('CA-4 (spec 025): a grant without connectedAt works until the first reset', async () => {
+  const { email, provider: p } = await adminWithProvider(() => undefined);
+  const { access_token } = await connectClient(p, env);
+  expect(await initializeStatus(p, access_token)).toBe(200);
+
+  await upsertAdmin(d1Db(env.DB), email, new Date(), 1_000);
+  expect(await initializeStatus(p, access_token)).toBe(401);
 });
 
 // CA-9

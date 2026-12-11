@@ -134,9 +134,9 @@ Rama `spec/025-mcp-connections` en este equipo (plugin odd 0.3.0). Lo actualizan
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 6,662 | 310,162 | 6,639 | 0 | $0.23 |
-| **Total** | claude-opus-5-5 | 3 | 6,662 | 310,162 | 6,639 |  | $0.23 |
+| Sesión principal | claude-opus-5-5 | 9 | 18,961 | 993,625 | 10,151 | 3 | $0.50 |
+| **Total** | claude-opus-5-5 | 9 | 18,961 | 993,625 | 10,151 |  | $0.50 |
 
-**Costo estimado total:** $0.23 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":3,"entrada":6,"escrituraCache":6656,"lecturaCache":310162,"salida":6639,"minutos":0,"costo":0.2281164,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":6656,"lecturaCache":310162,"salida":6639}}} -->
+**Costo estimado total:** $0.50 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/025-mcp-connections","carril":null,"version":"0.3.0","desde":"2026-12-11T18:41:24.507Z","respuestas":9,"entrada":20,"escrituraCache":18941,"lecturaCache":993625,"salida":10151,"minutos":3,"costo":0.49653,"porModelo":{"claude-opus-5-5":{"respuestas":9,"entrada":20,"escrituraCache":18941,"lecturaCache":993625,"salida":10151}}} -->
 <!-- /odd-consumo:rama:spec/025-mcp-connections -->

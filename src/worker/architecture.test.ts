@@ -86,5 +86,5 @@ test('spec 017 CA-8: the static check catches the imports it forbids', () => {
   ]) {
     expect(forbidden.test(line)).toBe(true);
   }
-  expect(forbidden.test("import { adminExists } from '../services/auth';")).toBe(false);
+  expect(forbidden.test("import { mcpConnectionValid } from '../services/auth';")).toBe(false);
 });

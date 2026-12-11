@@ -42,8 +42,13 @@ export const ConsentRedirect = z.object({
 export type ConsentRedirect = z.infer<typeof ConsentRedirect>;
 
 /**
- * What an MCP grant carries to `/mcp` as `ctx.props` (spec 017): only the admin's id, set from
- * the session at approval (R-2). Checked again on every `/mcp` request.
+ * What an MCP grant carries to `/mcp` as `ctx.props` (spec 017): the admin's id, set from the
+ * session at approval (R-2), and when the connection was approved (spec 025, decision 045:
+ * `/mcp` refuses connections made before the admin's last password reset). Grants made before
+ * spec 025 have no `connectedAt`. Checked again on every `/mcp` request.
  */
-export const McpProps = z.object({ adminId: z.string().min(1).max(64) });
+export const McpProps = z.object({
+  adminId: z.string().min(1).max(64),
+  connectedAt: z.string().datetime().optional(),
+});
 export type McpProps = z.infer<typeof McpProps>;

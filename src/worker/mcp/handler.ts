@@ -6,7 +6,7 @@ import type { Env } from '../env';
 import { allowed, RETRY_AFTER_SECONDS } from '../middleware/rateLimit';
 import type { FetchHandler } from '../oauth/provider';
 import { OAUTH_PATHS } from '../oauth/provider';
-import { adminExists } from '../services/auth';
+import { mcpConnectionValid } from '../services/auth';
 
 /**
  * `/mcp` (spec 017 T3, decisions 017 and 042): a stateless MCP server over Streamable HTTP,
@@ -72,7 +72,8 @@ export const mcpHandler: FetchHandler = {
       });
     }
 
-    if (!(await adminExists(env as Env, parsed.data.adminId))) return unauthorized(request);
+    const { adminId, connectedAt } = parsed.data;
+    if (!(await mcpConnectionValid(env as Env, adminId, connectedAt))) return unauthorized(request);
 
     return handle(request, env, ctx);
   },

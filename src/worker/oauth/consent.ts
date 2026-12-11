@@ -71,10 +71,11 @@ export async function approveConsent(
   request: Request,
   handle: string,
   adminId: string,
+  now: Date = new Date(),
 ): Promise<ConsentOutcome<string>> {
   try {
     const approved = await helpers.approveConsent(request, handle);
-    const props: McpProps = { adminId };
+    const props: McpProps = { adminId, connectedAt: now.toISOString() };
     const { redirectTo } = await helpers.completeAuthorization({
       request: approved.request, // from storage, not from the page
       userId: adminId,
