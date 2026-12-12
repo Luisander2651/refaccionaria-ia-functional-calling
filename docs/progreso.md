@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.9.2 released; CA-12 of specs 027 and 029; Dependabot (branch `docs/close-0.9`)
+
+- **Release:** tag `v0.9.2` on the merge of PR #66 (fix 004); release run 49040878014 green after Mario's approval. Restore point: D1 bookmark `00000064-00000000-0000513f-45e6b83a6235632e4bc1941ed5e87126`. No migrations. Health check passed; catalog and `/admin/propuestas` 200; `/api/admin/proposals` and `/mcp` 401 without credentials; HSTS present.
+- **CA-12 of specs 027 and 029** (Mario): all good. Every spec of the map is Done and checked in production.
+- **Dependabot PR #44** merged by Mario (not released): Biome 2.6.10, workers-types, Vite 8.4.2, Wrangler 4.172.0 (dev) and `@modelcontextprotocol/server` 2.5.0 (runtime: the MCP server). CI on `main` green; `bun audit` only the known esbuild dev advisory.
+
+**Next:** with the next release, check from Claude Desktop that the MCP tools still work (`@modelcontextprotocol/server` 2.5.0). Open: P-07 (MCP CPU, accepted), P-17 (brand name on the header), P-18 ($5 rounding on cheap parts, pending debt).
+
 ## 2026-12-12 — Version 0.9.1 released; fix 004 (branch `fix/004-sticky-panel-header`)
 
 - **Release:** tag `v0.9.1` on the merge of PR #64 (fix 003); release run 49038975823 green after Mario's approval. Restore point: D1 bookmark `00000060-00000000-0000513f-2a45cba6ed9495bb5bb8e2185be7de0c`. No migrations. Health check passed; catalog, `/admin/propuestas` 200; `/api/admin/proposals` and `/mcp` 401 without credentials; HSTS present.

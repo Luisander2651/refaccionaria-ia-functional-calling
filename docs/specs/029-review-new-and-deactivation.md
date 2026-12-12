@@ -1,6 +1,6 @@
 # Spec 029 — Review new-product and deactivation proposals in the panel
 
-- **Status:** Done (PR #61, 2026-12-12; CA-12 pending by hand after 0.9.0)
+- **Status:** Done (PR #61, 2026-12-12; released in 0.9.0; CA-12 checked by Mario, 2026-12-12)
 - **Size:** L
 - **Branch:** `spec/029-review-new-and-deactivation`
 - **Depends on:** specs 014, 027, 005, 008
@@ -112,7 +112,7 @@ As in Scope, inside spec 014's screen; the brand list from `GET /api/admin/brand
 | CA-1 to CA-7 | `services/approval-029.test.ts`, `routes/proposals.test.ts` |
 | CA-8 | `routes/proposals.test.ts` |
 | CA-9, CA-10, CA-11 | `web/admin/Propuestas.test.tsx`, `web/api/proposals.test.ts`, `AdminHome.test.tsx` |
-| CA-12 | By hand, production |
+| CA-12 | By hand, production: passed 2026-12-12 (v0.9.x) |
 
 ## Task plan
 
@@ -139,7 +139,7 @@ As in Scope, inside spec 014's screen; the brand list from `GET /api/admin/brand
 - **Architecture:** respects A-1 to A-7 (`services/approval.ts` + `db/approvals.ts` stay the only proposal code that writes the catalog; the A-3 checks still forbid them from `mcp/`).
 - **Design:** system v1 (tokens and shared classes); departures in decision 054 and `diseno/LEEME.md`.
 - **Security (`/odd:seguridad`):** no critical, high or medium. S-08 (name and buy price from the proposal, client sends only margin or sell price and brand, pending check, idempotent), S-12 (audit in the same batch), S-01 (session, Origin, strict bodies) and S-07 (Claude's text as text) reviewed with their tests. `bun audit`: only the known esbuild dev advisory.
-- **Untested:** the screen in a browser; CA-12 by hand after 0.9.0.
+- **CA-12 (production, 2026-12-12, Mario):** all good: the product created from the panel and the deactivation reviewed, with their Bitácora entries. Two screen details found on the way became fixes 003 and 004 (0.9.1, 0.9.2).
 
 ### Consumo
 
