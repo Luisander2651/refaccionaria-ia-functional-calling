@@ -1,5 +1,7 @@
 import {
   ApproveAnswer,
+  type ApproveBody,
+  type BatchApproveBody,
   BatchApproveAnswer,
   BatchRejectAnswer,
   PendingCount,
@@ -31,10 +33,18 @@ export type DecideFailure =
   | { kind: 'brand_not_found' }
   | { kind: 'error' };
 
-export type ApproveResult = { kind: 'ok'; changed: boolean } | DecideFailure;
+export type ApproveResult = { kind: 'ok'; changed: boolean; partId?: string } | DecideFailure;
 export type RejectResult = { kind: 'ok' } | DecideFailure;
 export type BatchApproveResult =
-  | { kind: 'ok'; approved: number; unchanged: number; left: number }
+  | {
+      kind: 'ok';
+      approved: number;
+      unchanged: number;
+      /** Rows left pending, every reason. */
+      left: number;
+      /** Of those, new products still needing a margin (spec 029). */
+      needsMargin: number;
+    }
   | DecideFailure;
 export type BatchRejectResult = { kind: 'ok'; rejected: number } | DecideFailure;
 
@@ -99,16 +109,20 @@ export async function pendingCount(): Promise<CountResult> {
   }
 }
 
-/** Approves one proposal; `sellCents` only when the admin changed the sell price. */
-export async function approve(id: string, sellCents?: number): Promise<ApproveResult> {
-  const res = await post(
-    `/api/admin/proposals/${encodeURIComponent(id)}/approve`,
-    sellCents === undefined ? {} : { sellCents },
-  );
+/**
+ * Approves one proposal. A price proposal takes `sellCents` only when the admin changed it; a
+ * new product takes a margin or a sell price plus a brand (spec 029). A bare number is the old
+ * price-only form.
+ */
+export async function approve(id: string, body?: number | ApproveBody): Promise<ApproveResult> {
+  const payload = body === undefined ? {} : typeof body === 'number' ? { sellCents: body } : body;
+  const res = await post(`/api/admin/proposals/${encodeURIComponent(id)}/approve`, payload);
   if (!res) return { kind: 'error' };
   if (res.status !== 200) return failure(res);
   const parsed = ApproveAnswer.safeParse(await readJson(res));
-  return parsed.success ? { kind: 'ok', changed: parsed.data.changed } : { kind: 'error' };
+  return parsed.success
+    ? { kind: 'ok', changed: parsed.data.changed, partId: parsed.data.partId }
+    : { kind: 'error' };
 }
 
 export async function reject(id: string): Promise<RejectResult> {
@@ -118,16 +132,19 @@ export async function reject(id: string): Promise<RejectResult> {
   return RejectAnswer.safeParse(await readJson(res)).success ? { kind: 'ok' } : { kind: 'error' };
 }
 
-/** Approves a whole batch; `sellCents` maps proposal id to the edited sell price. */
+/**
+ * Approves a whole batch; `sellCents` maps proposal id to the edited sell price and `newProducts`
+ * maps a new-product proposal id to its margin or sell price and brand (spec 029).
+ */
 export async function approveBatch(
   id: string,
   sellCents?: Record<string, number>,
+  newProducts?: Record<string, ApproveBody>,
 ): Promise<BatchApproveResult> {
-  const edited = sellCents && Object.keys(sellCents).length > 0;
-  const res = await post(
-    `/api/admin/proposal-batches/${encodeURIComponent(id)}/approve`,
-    edited ? { sellCents } : {},
-  );
+  const body: BatchApproveBody = {};
+  if (sellCents && Object.keys(sellCents).length > 0) body.sellCents = sellCents;
+  if (newProducts && Object.keys(newProducts).length > 0) body.newProducts = newProducts;
+  const res = await post(`/api/admin/proposal-batches/${encodeURIComponent(id)}/approve`, body);
   if (!res) return { kind: 'error' };
   if (res.status !== 200) return failure(res);
   const parsed = BatchApproveAnswer.safeParse(await readJson(res));
@@ -137,6 +154,7 @@ export async function approveBatch(
         approved: parsed.data.approved,
         unchanged: parsed.data.unchanged,
         left: parsed.data.left.length,
+        needsMargin: parsed.data.left.filter((l) => l.reason === 'needs_margin').length,
       }
     : { kind: 'error' };
 }

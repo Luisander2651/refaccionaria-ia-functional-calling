@@ -76,6 +76,47 @@ describe('approve', () => {
   });
 });
 
+describe('approve new products (spec 029)', () => {
+  const BRAND = '22222222-2222-4222-8222-222222222222';
+  test('sends the margin or the sell price with the brand and returns partId', async () => {
+    let calls = mock(200, { state: 'approved', changed: true, partId: BRAND });
+    expect(await approve(ID, { marginBp: 4000, brandId: BRAND })).toEqual({
+      kind: 'ok',
+      changed: true,
+      partId: BRAND,
+    });
+    expect(calls[0]?.init?.body).toBe(JSON.stringify({ marginBp: 4000, brandId: BRAND }));
+    calls = mock(200, { state: 'approved', changed: true, partId: BRAND });
+    await approve(ID, { sellCents: 2200, newBrand: 'Nueva' });
+    expect(calls[0]?.init?.body).toBe(JSON.stringify({ sellCents: 2200, newBrand: 'Nueva' }));
+  });
+  test('the new error kinds map to their own failure', async () => {
+    for (const error of ['needs_margin', 'invalid_brand', 'brand_not_found'] as const) {
+      mock(400, { error });
+      expect((await approve(ID, { brandId: BRAND })).kind).toBe(error);
+    }
+  });
+  test('approveBatch sends newProducts and counts needs_margin among the left', async () => {
+    const calls = mock(200, {
+      approved: 1,
+      unchanged: 0,
+      left: [
+        { id: ID, reason: 'needs_margin' },
+        { id: BRAND, reason: 'stale' },
+      ],
+    });
+    const nd = { [ID]: { marginBp: 3000, newBrand: 'X' } };
+    expect(await approveBatch(ID, undefined, nd)).toEqual({
+      kind: 'ok',
+      approved: 1,
+      unchanged: 0,
+      left: 2,
+      needsMargin: 1,
+    });
+    expect(calls[0]?.init?.body).toBe(JSON.stringify({ newProducts: nd }));
+  });
+});
+
 describe('reject and batches', () => {
   test('reject', async () => {
     const calls = mock(200, { state: 'rejected' });
@@ -95,6 +136,7 @@ describe('reject and batches', () => {
       approved: 2,
       unchanged: 1,
       left: 1,
+      needsMargin: 0,
     });
     expect(calls[0]?.url).toBe(`/api/admin/proposal-batches/${ID}/approve`);
     expect(calls[0]?.init?.body).toBe(JSON.stringify({ sellCents: { [ID]: 5000 } }));
