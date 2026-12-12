@@ -15,6 +15,7 @@ import { login, logout } from '../services/auth';
 import { auditRoutes } from './audit';
 import { brandRoutes } from './brands';
 import { partRoutes } from './parts';
+import { proposalBatchRoutes, proposalRoutes } from './proposals';
 
 /** /api/auth: login (public), logout and me (session). Spec 002. */
 export const authRoutes = new Hono<AppEnv>()
@@ -60,4 +61,6 @@ export const adminRoutes = new Hono<AppEnv>()
   .use('*', requireAdmin)
   .route('/audit', auditRoutes)
   .route('/brands', brandRoutes)
-  .route('/parts', partRoutes);
+  .route('/parts', partRoutes)
+  .route('/proposals', proposalRoutes)
+  .route('/proposal-batches', proposalBatchRoutes);

@@ -671,3 +671,18 @@ Decided by: Mario Gutierrez, approving spec 019.
 - **Discarded alternatives:** creating the valid lines and skipping the bad ones; allowing proposals for inactive parts; a calendar day in Mexico's time.
 - **What changes:** `funcionamiento.md` §6.4; spec 019.
 - **For non-programmers:** if one line of Claude's proposal is wrong, nothing is saved and Claude is told which line to fix; inactive parts can't get price proposals.
+
+## 051 — Approving price proposals in the panel; design changes for "Propuestas por revisar" (2026-12-12)
+
+Decided by: Mario Gutierrez, approving spec 014.
+
+- **What was decided:**
+  - Approving a price proposal always recalculates from the part's **current** prices with the stored change (percentage or value); the admin may type another sell price (decision 011), validated like a typed one. If the result equals the current price, the proposal is marked approved with no catalog change and no audit entry.
+  - The part, its audit entry and the proposal state are written in one D1 batch, guarded by the part's stamp and by the proposal still being pending. Approving or rejecting again changes nothing.
+  - Approving a **batch** applies every pending row with the same rules; a row whose part is inactive, or changed in the same instant, stays pending and is reported.
+  - An inactive part's proposal can only be rejected.
+  - **Design changes** for "Propuestas por revisar": no row checkboxes or "Confirmar seleccionados" (batch and row actions instead); no "Confirmar las de coincidencia alta"; only the sell price is editable before approving; batch cards show Claude's origin text and the server stamp.
+- **Why:** the stored prices are a suggestion made from values that may have changed (S-08); a batch of 200 rows must be reviewable in one step without losing per-row control.
+- **Discarded alternatives:** applying the stored proposed price as is; failing a whole batch when one row can't be applied; selection checkboxes.
+- **What changes:** `funcionamiento.md` §6.7–6.8; `diseno/LEEME.md` (departures); spec 014.
+- **For non-programmers:** you confirm or reject Claude's price changes in the panel, one by one or by batch, and you can adjust the sell price first; nothing changes until you confirm.

@@ -69,7 +69,7 @@ test('spec 004 CA-3: no source file updates or deletes audit_log', () => {
 // Spec 017 CA-8 / A-3 (S-07): MCP code only reads or proposes; it never reaches data access or a
 // service that writes the catalog (parts, brands, prices, active flag) or the audit log.
 test('spec 017 CA-8 / A-3: nothing under src/worker/mcp imports db/ or a catalog-writing service', () => {
-  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit)(?:'|\.))/;
+  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit|approval)(?:'|\.))/;
   const offenders = sourceFiles(resolve(root, 'src/worker/mcp'))
     .filter((f) => forbidden.test(readFileSync(f, 'utf8')))
     .map(rel);
@@ -77,7 +77,7 @@ test('spec 017 CA-8 / A-3: nothing under src/worker/mcp imports db/ or a catalog
 });
 
 test('spec 017 CA-8: the static check catches the imports it forbids', () => {
-  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit)(?:'|\.))/;
+  const forbidden = /from '[./]*(?:db\/|services\/(?:parts|brands|audit|approval)(?:'|\.))/;
   for (const line of [
     "import { db } from '../db/client';",
     "import { updatePart } from '../services/parts';",
@@ -98,6 +98,8 @@ test('spec 019 CA-10 / A-3: MCP services and proposals data access never write p
     expect(code).not.toMatch(/from '\.\/(?:parts|brands|audit)'/);
     expect(code).not.toMatch(/from '\.\.\/db\/audit'/);
     expect(code).not.toMatch(/insertPartStatement|updatePartStatement/);
+    // Spec 014: nor the approval service or its data access.
+    expect(code).not.toMatch(/from '\.\/approval'|from '\.\.\/db\/approvals'/);
   }
   const data = readFileSync(resolve(root, 'src/worker/db/proposals.ts'), 'utf8');
   expect(data).not.toMatch(/\b(?:insert|update|delete)\(\s*(?:parts|brands|audit_log)\b/);

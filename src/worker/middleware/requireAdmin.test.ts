@@ -70,11 +70,21 @@ test('CA-7: every protected route of the app answers 401 without a valid session
   // Spec 025 review: the OAuth consent and "Conexiones MCP" routes are panel routes too.
   expect(protectedPaths).toContain('GET /api/oauth/connections');
   expect(protectedPaths).toContain('DELETE /api/oauth/connections/:id');
+  // Spec 014 CA-9: the proposal review routes.
+  expect(protectedPaths).toContain('GET /api/admin/proposals');
+  expect(protectedPaths).toContain('POST /api/admin/proposals/:id/approve');
+  expect(protectedPaths).toContain('POST /api/admin/proposal-batches/:id/approve');
+  expect(protectedPaths).toContain('POST /api/admin/proposal-batches/:id/reject');
 
+  let ip = 0;
   for (const entry of protectedPaths) {
     const [method, path] = entry.split(' ') as [string, string];
     for (const cookie of cookies) {
-      const headers: Record<string, string> = { Origin: 'http://localhost' };
+      // One address per request: the routes outgrew the 120/min limit of one IP (spec 014).
+      const headers: Record<string, string> = {
+        Origin: 'http://localhost',
+        'CF-Connecting-IP': `203.0.113.${++ip % 250}`,
+      };
       if (cookie) headers.Cookie = cookie;
       const m = method === 'ALL' ? 'GET' : method;
       const res = await app.request(path, { method: m, headers }, env);

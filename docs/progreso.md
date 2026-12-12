@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 014: review and approve price proposals (branch `spec/014-proposal-review`)
+
+- **Done:** Mario chose 014 before 027 and approved it (decision 051). API `GET /api/admin/proposals`, `/count`, approve/reject per proposal and per batch (`services/approval.ts`, `db/approvals.ts`: one D1 batch, guarded by the part's stamp, audited); screen "Propuestas por revisar" with editable sell price, navigation count and banner in Refacciones (T3 by `odd:implementador`). Docs. PR opened.
+- **Tests:** 574 pass. Types, Biome and build pass. Checked against the local Worker over HTTP (approve with a typed price, approve twice, reject, Bitácora, public price).
+- **Security:** `/odd:seguridad`: no critical, high or medium.
+
+**Untested:** CA-12 by hand after the release (screen in the browser, 390 px).
+
+**Next:** merge; release 0.8.0 (no migration); CA-12 with the Toledo proposals. Then spec 027.
+
 ## 2026-12-12 — Version 0.7.0 released (branch `docs/release-0.7.0`)
 
 - **Done:** tag `v0.7.0` on the merge of PR #55; release run 49019396932 green after Mario's approval. Restore point: D1 bookmark `00000054-00000000-0000513f-69b1541cd173395ec5150b03df0c53e6` (2026-12-12, kept 7 days). Migration applied: `20261212194420_proposals.sql`. Health check passed.

@@ -122,6 +122,7 @@ The AI never touches the database: it only calls these tools, and each one calls
 - **Price changes:** the proposed sell price is a suggestion the admin can change before approving (decision 011).
 - **New products:** the row has **margin %** and **sell price** fields; the admin types one and the other is calculated (decisions 011 and 012). Until it has one, it shows "needs margin" and can't be approved (decision 006).
 - A batch can be **approved or rejected whole** or **row by row** (decision 018).
+- **As built in spec 014** (decision 051), for price changes: the screen "Propuestas por revisar" (`/admin/propuestas`) shows one card per batch with a pending row (origin text and server stamp), and each row with current → proposed buy, margin and sell, the reason, an editable **"Precio de venta"**, and "Confirmar" / "Rechazar"; the batch has "Confirmar lote" / "Rechazar lote". Rows are marked "Desactualizada" (part changed since; prices recalculated), "Refacción inactiva" (only reject) or by their state. The side navigation shows "Propuestas" with the pending count, and "Refacciones" shows "Tienes N propuestas por revisar." No row checkboxes and no approving by match level.
 
 ### 6.8 Approve and reject
 
@@ -129,6 +130,7 @@ The AI never touches the database: it only calls these tools, and each one calls
 2. **Reject** changes nothing in the catalog; the proposal is marked rejected with who and when.
 3. If the part's current value changed after the proposal was created (another approval, a manual edit, a margin change), the proposal is shown as **outdated** and its prices are recalculated from the current values before approving.
 4. Approving or rejecting twice has no further effect.
+5. **As built in spec 014** (decision 051): approving always recalculates from the part's current prices with the stored change; if the result equals the current price, the proposal is approved with no catalog change and no audit entry. A batch approves every pending row; rows of inactive parts, or whose part changed in the same instant, stay pending and are reported. An inactive part's proposal can only be rejected.
 
 ### 6.9 Rules
 

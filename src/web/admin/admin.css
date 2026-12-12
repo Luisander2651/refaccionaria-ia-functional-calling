@@ -265,6 +265,9 @@
 .admin-nav-link[aria-current="page"] {
   background: var(--color-brand-yellow);
 }
+.admin-nav-count {
+  margin-left: auto;
+}
 .admin-nav-public {
   margin-top: 4px;
   color: var(--color-link);
@@ -823,4 +826,64 @@ a.panel-row-title:hover {
 /* In the login's column the shared field must not take its 160 px row basis as height. */
 .auth-form .panel-field {
   flex: none;
+}
+
+/* Proposals review (spec 014). Tokens only. */
+.prop-batch {
+  margin-bottom: 16px;
+}
+.prop-batch-head {
+  align-items: flex-start;
+}
+.prop-origin {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: var(--text-h3);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.prop-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prop-prices {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.prop-prices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.prop-prices dt {
+  min-width: 64px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.prop-prices dd {
+  margin: 0;
+  font-weight: 600;
+}
+.prop-num {
+  font-variant-numeric: tabular-nums;
+}
+.prop-change {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.prop-field {
+  flex: 0 1 160px;
+}
+.parts-proposals {
+  align-items: center;
+}
+.parts-proposals p {
+  flex: 1 1 auto;
+  margin: 0;
+  font-weight: 700;
 }

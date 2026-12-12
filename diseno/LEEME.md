@@ -42,6 +42,7 @@ Recorded on import (2026-11-29) and reviewed with the v2 copy (2026-12-08). Each
 | Agente de notas | Chat screen in the panel where the note photo is uploaded and the agent works | **Not built.** The conversation and the photo happen in Claude Desktop through the MCP server; the panel only reviews and approves. The menu item "Agente de notas" is replaced by "Conexiones MCP" (list and revoke Claude Desktop connections). *(Before decision 017 the departure was: adds `calcular_precio_venta`, note price is the buy price, no "Código" column — decisions 004, 010.)* | 017, 020 |
 | Propuestas — batches, deactivations, origin | Rows come from one note, with "Ver conversación" | Pending proposals grouped by **batch** (approve or reject whole or row by row); a third kind, **deactivation**; each row shows reason and origin (Claude's text + server stamp) instead of "Ver conversación"; superseded and outdated rows marked | 018, 019 |
 | Propuestas — price updates | Old price → new price | Old → new buy price, margin %, old → new sell price | 004 |
+| Propuestas (spec 014) | Row checkboxes, "N cambios de precio seleccionados" and "Confirmar seleccionados"; "Coincidencia segura" badge; editable new price | No checkboxes: "Confirmar lote" / "Rechazar lote" on each batch card (inline confirm) and "Confirmar" / "Rechazar" per row; badges "Desactualizada", "Refacción inactiva", "Confirmada", "Rechazada", "Reemplazada"; only the **sell price** is editable; lead without "o se crea el producto" until spec 027 | 051 |
 | Propuestas — possible new products | "Precio", "Categoría sugerida" (system) and "Máquina sugerida" | Name, buy price, supplier, suggested brand, and a **margin %** field the admin fills in; "needs margin" until then; no supplier code | 005, 006, 010 |
 | Inicio de sesión — mobile | The seal goes above the card | Below 900 px the seal is hidden; only the card shows | 025 |
 | Panel navigation (side bar and tab bar) | Items "Agente" and "Máquinas y sistemas"; "Ver consulta de precios" | "Conexiones MCP" instead of "Agente"; "Marcas" instead of "Máquinas y sistemas"; "Ver catálogo público" | 005, 017 |
@@ -57,7 +58,7 @@ Recorded on import (2026-11-29) and reviewed with the v2 copy (2026-12-08). Each
 Not covered by any decision yet, to settle in the spec that builds the screen:
 
 - ~~**Bitácora:** "Exportar CSV" is not in `funcionamiento.md`~~ — settled by decision 029: not built for now.
-- **Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" (spec 014; batch approval is decided — decision 018 — but approving by match level is not). "Ver conversación" no longer applies (decision 017).
+- ~~**Propuestas:** bulk button "Confirmar las de coincidencia alta (2)" (spec 014; batch approval is decided — decision 018 — but approving by match level is not). "Ver conversación" no longer applies (decision 017).~~ — settled by decision 051: not built (batch and row actions only).
 - ~~**Acceso:** "Te quedan 2 intentos…" must not reveal whether an email exists~~ — settled by decision 022: counted by typed email, the same for any email.
 
 ## What the design simplifies and is not copied

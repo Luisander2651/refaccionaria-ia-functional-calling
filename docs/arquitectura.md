@@ -36,7 +36,7 @@ flowchart LR
 | API routes (Hono) | HTTP endpoints: public (GET only), auth, admin; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (rate limit, headers, Origin, session, errors) | None | §3–§6 |
 | MCP server | `/mcp` endpoint (Streamable HTTP, stateless): the tools `buscar_refaccion`, `obtener_detalle`, `listar_propuestas`, `proponer_cambio_precio`, `proponer_alta`, `proponer_baja`; zod on every argument; per-call and daily limits (decisions 017, 018, 020) | `src/worker/mcp/` | None (reads and creates proposals only through services) | §6 |
 | OAuth provider | Authorization, token and client registration endpoints for Claude Desktop; the authorize step requires an admin session; grants revocable from the panel (decision 020) | `src/worker/oauth/` (`@cloudflare/workers-oauth-provider`, spec 017, decision 042; it is the Worker entry and passes non-OAuth requests to the Hono app); consent routes `src/worker/routes/oauth.ts`; page `src/web/oauth/Authorize.tsx` | OAuth grants and hashed tokens (KV) | §2, §6.1 |
-| Services | Use cases: sessions, brands, parts, admin part lookup for the MCP read tools (`partLookup`, spec 018, read only), price proposals (`proposals`, spec 019: batches, superseding, 24-hour limit; writes only proposal tables), public catalog search (spec 009, read only; since spec 024 served from a per-instance memory copy reloaded when parts or brands change, decision 040), proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
+| Services | Use cases: sessions, brands, parts, admin part lookup for the MCP read tools (`partLookup`, spec 018, read only), approval of proposals (`approval`, spec 014: the only proposal code that writes the catalog, from admin routes), price proposals (`proposals`, spec 019: batches, superseding, 24-hour limit; writes only proposal tables), public catalog search (spec 009, read only; since spec 024 served from a per-instance memory copy reloaded when parts or brands change, decision 040), proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
 | Price rules | Pure functions: sell price from buy + margin (rounded up to $5), margin from buy + sell, and a percentage applied to a price (decisions 011, 012, 018) | `shared/` or `src/worker/rules/` (decided in spec 006) | None | §5, §6 |
 | ~~Agent~~ | Removed by decision 017 (was `src/worker/agent/`, never built) | — | — | — |
 | Data access | D1 queries and batches through Drizzle ORM; the schema (`schema.ts`) is the source of the migrations (decision 024) | `src/worker/db/` | admins, sessions, login attempts, brands, parts (with `active`), proposal batches, proposals (price change, new product, deactivation), audit log | all |
@@ -167,6 +167,8 @@ sequenceDiagram
 
 ### 4.4 Approving or rejecting a proposal (`funcionamiento.md` §6.7–6.8; S-08)
 
+Price proposals as built in spec 014 (decision 051); new products and deactivations join in spec 027. The approval service (`services/approval.ts`, data access `db/approvals.ts`) is the only proposal code that writes the catalog, and only admin routes call it (A-3).
+
 ```mermaid
 sequenceDiagram
   participant B as Admin browser
@@ -174,15 +176,15 @@ sequenceDiagram
   participant S as Approval service
   participant F as Price rules
   participant D as D1
-  B->>R: POST approve(proposal or batch id, typed margin or sell price?) / reject
-  R->>S: approve / reject
-  S->>D: read proposals (must be pending)
+  B->>R: POST /api/admin/proposals/:id/approve {sellCents?} (or /proposal-batches/:id/approve) / reject
+  R->>S: approve / reject (admin from the session)
+  S->>D: read proposals with their part's current values (must be pending)
   alt reject
-    S->>D: mark rejected (who, when); catalog untouched
+    S->>D: pending → rejected (who, when); catalog untouched
   else approve
-    S->>D: read current part values (outdated check)
-    S->>F: recalculate sell / derive margin
-    S->>D: batch: update / insert / deactivate part + audit entry + mark approved
+    S->>F: changePrice(current part, stored change); typed sell price → derived margin
+    S->>D: one batch (json_each, any size): audit entries + part prices, guarded by the part's stamp; proposals → approved where the part got the new stamp
+    S->>D: read the states back (rows skipped by a guard stay pending: stale)
   end
   R-->>B: result
 ```

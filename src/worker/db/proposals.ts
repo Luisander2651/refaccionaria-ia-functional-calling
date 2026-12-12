@@ -6,9 +6,9 @@
  * 200-line call never goes row by row: the lines travel as ONE bound JSON value and SQLite
  * unpacks them with `json_each` (Drizzle's `sql` tag; the JSON paths are constants).
  */
-import { and, type Column, count, desc, eq, gt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, type Column, count, desc, eq, gt, type SQL, sql } from 'drizzle-orm';
 import { db } from './client';
-import { brands, parts, price_proposals, proposal_batches } from './schema';
+import { admins, brands, parts, price_proposals, proposal_batches } from './schema';
 
 /** `<column> IN (the values of a JSON array)`, one bound value whatever the length. */
 function inJson(column: Column, ids: string[]): SQL {
@@ -185,4 +185,85 @@ export async function countPriceProposalRows(
 ): Promise<number> {
   const row = await db(binding).select({ n: count() }).from(price_proposals).where(where(f)).get();
   return row?.n ?? 0;
+}
+
+// ---- Spec 014: review and approval (decisions 032, 051) ----
+
+/** A price proposal with its batch, the batch's admin and the part's CURRENT values. */
+function reviewQuery(binding: D1Database, where: SQL) {
+  return db(binding)
+    .select({
+      id: price_proposals.id,
+      batch_id: price_proposals.batch_id,
+      batch_origin: proposal_batches.origin,
+      batch_channel: proposal_batches.channel,
+      batch_created_at: proposal_batches.created_at,
+      admin_email: admins.email,
+      part_id: price_proposals.part_id,
+      part_name: parts.name,
+      brand_name: brands.name,
+      field: price_proposals.field,
+      change_percent_bp: price_proposals.change_percent_bp,
+      change_value_cents: price_proposals.change_value_cents,
+      stored_part_updated_at: price_proposals.current_part_updated_at,
+      current_buy_cents: price_proposals.current_buy_cents,
+      current_margin_bp: price_proposals.current_margin_bp,
+      current_sell_cents: price_proposals.current_sell_cents,
+      proposed_buy_cents: price_proposals.proposed_buy_cents,
+      proposed_margin_bp: price_proposals.proposed_margin_bp,
+      proposed_sell_cents: price_proposals.proposed_sell_cents,
+      reason: price_proposals.reason,
+      state: price_proposals.state,
+      created_at: price_proposals.created_at,
+      part_buy_cents: parts.buy_cents,
+      part_margin_bp: parts.margin_bp,
+      part_sell_cents: parts.sell_cents,
+      part_active: parts.active,
+      part_updated_at: parts.updated_at,
+    })
+    .from(price_proposals)
+    .innerJoin(proposal_batches, eq(proposal_batches.id, price_proposals.batch_id))
+    .innerJoin(admins, eq(admins.id, proposal_batches.admin_id))
+    .innerJoin(parts, eq(parts.id, price_proposals.part_id))
+    .innerJoin(brands, eq(brands.id, parts.brand_id))
+    .where(where)
+    .orderBy(
+      desc(proposal_batches.created_at),
+      asc(proposal_batches.id),
+      asc(price_proposals.created_at),
+      asc(price_proposals.id),
+    );
+}
+export type ReviewRow = Awaited<ReturnType<typeof reviewQuery>>[number];
+
+/** Every row of the batches that still have a pending row, newest batch first. */
+export async function pendingBatchRows(binding: D1Database): Promise<ReviewRow[]> {
+  return reviewQuery(
+    binding,
+    sql`${price_proposals.batch_id} IN (SELECT ${price_proposals.batch_id} FROM ${price_proposals} WHERE ${price_proposals.state} = 'pending')`,
+  );
+}
+
+export async function reviewRowsOfBatch(binding: D1Database, batchId: string) {
+  return reviewQuery(binding, eq(price_proposals.batch_id, batchId));
+}
+
+export async function reviewRow(binding: D1Database, id: string): Promise<ReviewRow | null> {
+  return (await reviewQuery(binding, eq(price_proposals.id, id)))[0] ?? null;
+}
+
+export async function countPending(binding: D1Database): Promise<number> {
+  const row = await db(binding)
+    .select({ n: count() })
+    .from(price_proposals)
+    .where(eq(price_proposals.state, 'pending'))
+    .get();
+  return row?.n ?? 0;
+}
+
+export async function proposalStates(binding: D1Database, ids: string[]) {
+  return db(binding)
+    .select({ id: price_proposals.id, state: price_proposals.state })
+    .from(price_proposals)
+    .where(inJson(price_proposals.id, ids));
 }
