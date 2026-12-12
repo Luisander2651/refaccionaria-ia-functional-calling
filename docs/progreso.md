@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.7.0 released (branch `docs/release-0.7.0`)
+
+- **Done:** tag `v0.7.0` on the merge of PR #55; release run 49019396932 green after Mario's approval. Restore point: D1 bookmark `00000054-00000000-0000513f-69b1541cd173395ec5150b03df0c53e6` (2026-12-12, kept 7 days). Migration applied: `20261212194420_proposals.sql`. Health check passed.
+- **Verified in production:** catalog 200; `/api/oauth/connections` without a session 401; `POST /mcp` without a token 401; `Strict-Transport-Security` present.
+- **CA-12 of spec 019** (Mario, by hand): "raise the Toledo opresores 10 %" → one batch of two sell-price proposals ($25.00 → $30.00, the $5 rounding of decision 011 makes it +20 % on cheap parts); `listar_propuestas` lists them; catalog unchanged. The proposals wait for spec 014 (no panel screen yet).
+
+**Next:** spec 014 (Mario chose it before 027). The $5 rounding on cheap parts is recorded as pending debt P-18.
+
 ## 2026-12-12 — Spec 019: MCP price proposals (branch `spec/019-mcp-price-proposals`)
 
 - **Done:** Mario answered P-15 (decision 049: an unknown brand is kept as text) and split 019: price proposals here, new products and deactivations in the new spec 027. Spec 019 approved (decision 050: all or nothing per call, inactive parts refused, 24-hour limit). Migration `proposals` (`proposal_batches`, `price_proposals`), `proponer_cambio_precio`, `listar_propuestas`, pending proposals in `obtener_detalle`; docs. PR opened.
