@@ -14,6 +14,19 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.9.0 — 2026-12-12
+
+Claude can now propose new products and removals, and you review them in the panel next to the price changes.
+
+### New
+- **New products from Claude** (`proponer_alta`): name, buy price and brand, from a supplier's note. No margin: you set it when approving. An unknown brand is kept as text; a name that already exists comes back as a possible duplicate (spec 027, decisions 049, 053).
+- **Removals from Claude** (`proponer_baja`): deactivating active parts; nothing is deactivated until you approve (spec 027).
+- **Review in the panel** ("Propuestas"): new products (pick or create the brand, type the margin or the sell price, "Crear producto"; "Posible duplicado" warns about similar parts) and removals ("Desactivar"). A batch confirms everything that is ready; new products without a margin stay pending. Every change goes to the Bitácora as "Propuesta de Claude" (spec 029, decision 054).
+- `listar_propuestas` filters by kind; the 1,000-in-24-hours limit counts every kind; the pending count covers every kind.
+
+### Changed
+- "Refacciones" shows the label "Buscar" above the search field, like the other filters; text from Claude starts with a capital letter in Propuestas and the Bitácora (spec 028, decision 052).
+
 ## 0.8.0 — 2026-12-12
 
 Claude's price proposals can now be confirmed or rejected in the panel.
