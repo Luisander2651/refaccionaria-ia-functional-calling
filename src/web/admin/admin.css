@@ -387,13 +387,21 @@
   .admin-brand-sub {
     display: inline;
   }
+  /* Fix 004 (decision 055): on desktop the top bar stays while scrolling, so the side bar below
+     it always reaches the bottom of the screen. Phones keep it scrolling away (Mario). */
+  .admin-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
   .admin-shell {
     display: grid;
     grid-template-columns: var(--side-width) minmax(0, 1fr);
   }
   .admin-side {
     position: sticky;
-    top: 0;
+    /* Below the sticky top bar (56 px + 3 px accent border), fix 004. */
+    top: 59px;
     display: flex;
     flex-direction: column;
     gap: 4px;
