@@ -6,10 +6,11 @@ import { PART_PAGE_SIZE, type PanelPart, type PartListQuery } from '../../../sha
 import { logout, me } from '../api/auth';
 import { fetchBrands } from '../api/brands';
 import { fetchParts, type PartSaveResult, setPartActive, updatePart } from '../api/parts';
+import { pendingCount } from '../api/proposals';
 import './parts.css';
 import { AdminShell } from './AdminHome';
 import { MONTHS } from './Bitacora';
-import { IconCheck, IconEyeOff, IconPencil, IconPlus, IconTag, IconUndo } from './Icons';
+import { IconCheck, IconEyeOff, IconInbox, IconPencil, IconPlus, IconTag, IconUndo } from './Icons';
 import { navigate } from './navigate';
 import {
   EMPTY_PRICE,
@@ -83,7 +84,13 @@ export function saveMessage(r: PartSaveResult): string | null {
 /** What a row is doing: editing its price or asking to confirm a deactivation. */
 export type RowMode = { id: string; mode: 'price' | 'confirm' | 'reactivate' } | null;
 
+/** "Tienes 3 propuestas por revisar." (spec 014). */
+export const proposalsBanner = (n: number) =>
+  `Tienes ${n} ${n === 1 ? 'propuesta' : 'propuestas'} por revisar.`;
+
 export type RefaccionesViewProps = {
+  /** Pending price proposals; the banner shows only when above 0. */
+  pendingProposals?: number;
   parts: PanelPart[];
   total: number;
   page: number;
@@ -296,6 +303,7 @@ function PartBadges({ p }: { p: PanelPart }) {
 
 /** The content of the screen, without data fetching (tested with renderToStaticMarkup). */
 export function RefaccionesView({
+  pendingProposals = 0,
   parts,
   total,
   page,
@@ -350,6 +358,16 @@ export function RefaccionesView({
           </a>
         </div>
       </div>
+
+      {pendingProposals > 0 ? (
+        <div role="status" className="panel-alert panel-alert-warning parts-proposals">
+          <IconInbox size={20} />
+          <p>{proposalsBanner(pendingProposals)}</p>
+          <a href="/admin/propuestas" className="btn btn-secondary btn-sm">
+            Revisar
+          </a>
+        </div>
+      ) : null}
 
       <section className="panel-card" aria-label="Filtros">
         <div className="panel-fields">
@@ -534,6 +552,7 @@ export function RefaccionesView({
 }
 
 export function Refacciones() {
+  const [pendingProposals, setPendingProposals] = useState(0);
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [applied, setApplied] = useState<Filters>(DEFAULT_FILTERS);
@@ -583,6 +602,13 @@ export function Refacciones() {
       setPage(r.list.page);
     }
   }
+
+  useEffect(() => {
+    if (!session) return;
+    pendingCount().then((r) => {
+      if (r.kind === 'ok') setPendingProposals(r.pending);
+    });
+  }, [session]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the session or the applied filters change
   useEffect(() => {
@@ -653,8 +679,14 @@ export function Refacciones() {
 
   if (!session) return <p className="admin-loading">Cargando…</p>;
   return (
-    <AdminShell email={session.email} onLogout={onLogout} current="refacciones">
+    <AdminShell
+      email={session.email}
+      onLogout={onLogout}
+      current="refacciones"
+      pending={pendingProposals}
+    >
       <RefaccionesView
+        pendingProposals={pendingProposals}
         parts={parts}
         total={total}
         page={page}
