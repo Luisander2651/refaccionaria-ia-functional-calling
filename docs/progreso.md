@@ -16,6 +16,13 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.9.1 released; fix 004 (branch `fix/004-sticky-panel-header`)
+
+- **Release:** tag `v0.9.1` on the merge of PR #64 (fix 003); release run 49038975823 green after Mario's approval. Restore point: D1 bookmark `00000060-00000000-0000513f-2a45cba6ed9495bb5bb8e2185be7de0c`. No migrations. Health check passed; catalog, `/admin/propuestas` 200; `/api/admin/proposals` and `/mcp` 401 without credentials; HSTS present.
+- **Fix 004 (card, S):** Mario saw the side bar end short of the bottom after scrolling on desktop. From 1024 px the top bar is sticky and the side bar sits below it; phones unchanged (decision 055, design change). PR opened.
+
+**Next:** merge fix 004 and release 0.9.2; CA-12 of specs 027 and 029.
+
 ## 2026-12-12 — Version 0.9.0 released; fix 003 (branch `fix/003-proposals-headings`)
 
 - **Release:** tag `v0.9.0` on the merge of PR #62; release run 49036406848 green after Mario's approval. Restore point: D1 bookmark `0000005e-00000000-0000513f-4a7ba4475c0d6af34f3f7ebef5ff8246` (2026-12-12, kept 7 days). Migration applied: `20261212210537_new_and_deactivation_proposals.sql`. Health check passed. Verified: catalog and `/admin/propuestas` 200; `/api/admin/proposals` without a session 401; `/mcp` without a token 401; HSTS present.

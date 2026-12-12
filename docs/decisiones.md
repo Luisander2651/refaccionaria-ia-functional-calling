@@ -720,3 +720,13 @@ Decided by: Mario Gutierrez, approving spec 029.
 - **Discarded alternatives:** editing name or buy price before creating; refusing a deactivation when the part changed; failing the whole batch.
 - **What changes:** `funcionamiento.md` §6.7–6.8; spec 029.
 - **For non-programmers:** to create a product Claude proposed you pick the brand and the margin; deactivations apply with one click; a batch confirms everything that is ready.
+
+## 055 — On desktop the panel's top bar stays while scrolling (2026-12-12)
+
+Decided by: Mario Gutierrez, after seeing 0.9.1.
+
+- **What was decided:** design change: from 1024 px the panel's black top bar is fixed at the top while scrolling, and the side bar sits right below it, filling the rest of the screen. On phones the top bar scrolls away as before.
+- **Why:** with the top bar scrolling away, the fixed side bar ended short of the bottom of the window (fix 004).
+- **Discarded alternatives:** making the side bar grow when the top bar leaves (needs script); a fixed top bar on phones too (takes screen space; Mario prefers it scrolling there).
+- **What changes:** `src/web/admin/admin.css`; `diseno/LEEME.md` (departures); fix 004.
+- **For non-programmers:** on the computer the black bar stays at the top and the side menu always reaches the bottom; on the phone nothing changes.

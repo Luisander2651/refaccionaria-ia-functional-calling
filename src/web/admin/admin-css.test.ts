@@ -47,6 +47,15 @@ describe('admin.css', () => {
     );
   });
 
+  test('fix 004: on desktop the top bar is sticky and the side bar sits right below it, filling the screen', () => {
+    const wide = mediaBlock('min-width: 1024px');
+    expect(wide).toMatch(/\.admin-top\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/);
+    // Phones: the top bar scrolls away (outside the desktop rule it is not sticky).
+    const outside = css.replace(wide, '');
+    expect(outside).not.toMatch(/\.admin-top\s*\{[^}]*position:\s*sticky/);
+    expect(wide).toMatch(/\.admin-side\s*\{[^}]*top:\s*59px;[^}]*height:\s*calc\(100vh - 59px\);/);
+  });
+
   test('spec 022 CA-1: no loose colors, fonts or radii — only the design system variables', () => {
     expect(allCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(allCss).not.toMatch(/font-family:\s*(?!\s|var\()/);
