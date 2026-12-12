@@ -14,6 +14,15 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.6.0 — 2026-12-12
+
+Claude Desktop can now look up parts in the catalog: ask it in a new chat, for example "busca el rodillo superior".
+
+### New
+- **Search parts from Claude Desktop** (`buscar_refaccion`): by name and/or brand, as they come in a supplier's note. Abbreviations ("rod. sup."), spelling mistakes ("rodiyo") and extra words are fine. Each result shows buy price, margin, sell price, whether the part is active, and how sure the match is (from 0 to 1; below 0.8, check it's the right part). Inactive parts are included and marked (spec 018, decision 047).
+- **Part detail from Claude Desktop** (`obtener_detalle`): one part with its prices, margin, whether it's active and when it was last updated (spec 018).
+- Both tools only read: nothing in the catalog changes. Proposing price changes, new products and removals comes in the next version.
+
 ## 0.5.0 — 2026-12-11
 
 The panel now shows where Claude Desktop is connected and can cut any connection, and after logging in you go straight to the parts list.
