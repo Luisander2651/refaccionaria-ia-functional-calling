@@ -1,6 +1,6 @@
 # Spec 019 — MCP price proposals: `proponer_cambio_precio` and `listar_propuestas`
 
-- **Status:** Done (PR #54, 2026-12-12; CA-12 pending by hand after the release)
+- **Status:** Done (PR #54, 2026-12-12; released in 0.7.0; CA-12 checked by Mario, 2026-12-12)
 - **Size:** L
 - **Branch:** `spec/019-mcp-price-proposals`
 - **Depends on:** specs 004, 006, 018
@@ -116,7 +116,7 @@ None (spec 014).
 | CA-4, CA-7, CA-9, CA-10 | `services/proposals.test.ts` and `mcp/proposals.test.ts` (through `/mcp`) |
 | CA-10 (A-3) | `architecture.test.ts` |
 | CA-11 | `services/proposals.test.ts` (D1 wrapper that counts calls; a failing batch) |
-| CA-12 | By hand, production |
+| CA-12 | By hand, production: passed 2026-12-12 (v0.7.0) |
 
 ## Task plan
 
@@ -146,7 +146,8 @@ Not delegated: every code task covers S-07 or S-10 (high risk), and the migratio
 - **Architecture:** respects A-1 to A-7; `arquitectura.md` Services row and flow 4.3 updated.
 - **Design:** no screens.
 - **Security (`/odd:seguridad`):** no critical, high or medium. One low in Pending: two simultaneous calls can both pass the 1,000-a-day count and go over it by up to 199. `bun audit`: only the known esbuild dev advisory. S-07 and S-10 reviewed against CA-2 to CA-11.
-- **Untested:** CA-12 (production, by hand: "raise brand X 10%" from Claude Desktop; CPU time of the call).
+- **CA-12 (production, 2026-12-12):** Mario asked Claude to raise the Toledo opresores 10 %; Claude created one batch of two sell-price proposals ($25.00 → $30.00) and `listar_propuestas` showed them pending; the catalog was unchanged. CPU time of the call not recorded.
+- **Observed:** on cheap parts the $5 rounding of a sell price by percentage (decision 011) turns +10 % into +20 % ($27.50 → $30.00). Claude explained it and suggested rejecting in the panel if not wanted; the admin can also adjust the sell price when approving (spec 014, decision 011).
 
 ### Consumo
 
