@@ -1,6 +1,6 @@
 # Spec 018 — MCP read tools: `buscar_refaccion` and `obtener_detalle`
 
-- **Status:** Done (PR #51, 2026-12-12; CA-12 pending by hand after the release)
+- **Status:** Done (PR #51, 2026-12-12; released in 0.6.0; CA-12 checked by Mario, CPU over the free-plan figure accepted for now, decision 048)
 - **Size:** L
 - **Branch:** `spec/018-mcp-read-tools`
 - **Depends on:** specs 006, 017, 025
@@ -105,7 +105,7 @@ None.
 | CA-8, CA-9 | `mcp/tools.test.ts` (row counts before and after; result keys against the allow-list) |
 | CA-10 | `architecture.test.ts` (existing) |
 | CA-11 | `mcp/mcp.test.ts` |
-| CA-12 | By hand, production (after the release) |
+| CA-12 | By hand, production: passed 2026-12-12 (v0.6.0); one call used 87 ms CPU, accepted (decision 048) |
 
 ## Task plan
 
@@ -136,7 +136,7 @@ Not delegated: every code task covers S-07 (high risk) and the docs are a few li
 - **Architecture:** respects A-1 to A-7; `arquitectura.md` Services row names `partLookup`. No new component or flow.
 - **Design:** no screens.
 - **Security (`/odd:seguridad`):** no critical, high or medium. One low in Pending: each search reads the whole `parts` table, so a looping Claude at 60 calls a minute could spend the daily D1 reads in ~80 minutes (needs a valid admin token). `bun audit`: only the known esbuild dev advisory. S-07 reviewed: two tools only, strict arguments, allow-listed results, no writes, static A-3 check passes; S-15/A-7 unchanged (CA-11).
-- **Untested:** CA-12 (production, by hand: real search from Claude Desktop and CPU time).
+- **CA-12 (production, 2026-12-12):** Claude Desktop found "Opres All 3*3" as "Opresor Allem 3/8×3/8" and "3/8×1/2" (score 0.95 each), with prices and margins. The Worker log of that call: `cpuTimeMs: 87`, `wallTimeMs: 192`, outcome `ok`. That is far over the 10 ms of P-07, and most of it is probably the per-request MCP server and schema setup rather than the search (2–5 ms locally); not profiled. Mario accepts it for now (decision 048).
 
 ### Consumo
 

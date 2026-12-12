@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.6.0 released (branch `docs/release-0.6.0`)
+
+- **Done:** tag `v0.6.0` on the merge of PR #52; release run 49015861750 green after Mario's approval. Restore point: D1 bookmark `0000004e-00000000-0000513f-1c3da6cd5f6b6177344d1189ab9ac2ab` (2026-12-12, kept 7 days). No migrations. Health check passed.
+- **Verified in production:** catalog 200; `/api/oauth/connections` without a session 401; `POST /mcp` without a token 401; OAuth metadata and `Strict-Transport-Security` present.
+- **CA-12 of spec 018** (Mario, by hand): Claude Desktop found a real part from an abbreviated note ("Opres All 3*3"). One call used **87 ms CPU** (outcome `ok`), far over the free plan's 10 ms; Mario accepts it for now (decision 048; P-07 stays open).
+
+**Next:** spec 019 (proposal tools); it needs P-15 answered.
+
 ## 2026-12-12 — Spec 018: MCP read tools (branch `spec/018-mcp-read-tools`)
 
 - **Done:** Mario approved spec 018 (decision 047: tool search tolerant to abbreviations and spelling, at least half of the typed words). `buscar_refaccion` and `obtener_detalle` on `/mcp`, read service `partLookup`, contracts in `shared/mcp.ts`; docs (`funcionamiento.md` §6.2, `mcp-instalacion.md`, `arquitectura.md`, `guia-tecnica.md`). PR opened.
