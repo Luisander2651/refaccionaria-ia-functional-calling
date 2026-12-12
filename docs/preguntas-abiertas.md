@@ -10,13 +10,13 @@ A question that neither blocks nor affects any spec says "—" and why it is sti
 | #    | Question | To whom | Blocks | Affects (with assumption) | Assumption meanwhile |
 | ---- | -------- | ------- | ------ | ------------------------- | -------------------- |
 | P-07 | *(2026-12-12: a `buscar_refaccion` call measured 87 ms CPU in production and finished `ok`; Mario accepts it for now, decision 048.)* Does the free plan fit? Workers free (confirmed 2026-11-29): **10 ms CPU per request** (waiting on `fetch` doesn't count), **50 subrequests per invocation**, 100,000 requests/day, 128 MB memory. Password hashing (PBKDF2) may exceed 10 ms; a 200-line batch proposal call must fit the CPU and subrequest limits. | Mario Gutierrez | — | 002 (CA-12), 017, 019 | Measure in the first spec of each module; one D1 batch per call; lower the 200-line limit if it doesn't fit. |
-| P-15 | `proponer_alta` suggests a brand that doesn't exist: does the tool refuse, or is it kept as text? | Mario Gutierrez | — | 019, 014 | Kept as text; the admin picks an existing brand or creates it when approving. |
 | P-17 | Brand name on the public site and the panel: the login says "Refaccionaria Gutiérrez" (decision 023), the first design copy shows "Juquilita" on the other screens, and the app is called "Refacciones Tortilleras". Which name goes on the header and the page title? | Mario Gutierrez | — | 007, 008, 009, 010 | "Refaccionaria Gutiérrez" on the login only; the other screens keep the brand of their design until their spec asks. |
 
 ## Answered
 
 | # | Question | Answer | Decision | Specs unblocked |
 | - | -------- | ------ | -------- | --------------- |
+| P-15 | `proponer_alta` suggests a brand that doesn't exist: does the tool refuse, or is it kept as text? | Kept as text; the admin picks an existing brand or creates it when approving | 049 | — (019 and 014 were only affected; the assumption holds)
 | P-14 | Does the remote MCP + OAuth setup work as assumed (Claude plan; libraries; free plan)? | (a) Yes: Mario's plan is Pro or Max, which has custom connectors. (b) `createMcpHandler` (package `agents`) serves a stateless MCP without Durable Objects; `@cloudflare/workers-oauth-provider` keeps grants and hashed tokens in KV (`OAUTH_KV`); KV free has 1,000 writes a day, far above what one admin uses | 042 | — (017 was not blocked)
 | P-16 | OAuth token lifetimes for Claude Desktop. | Access token 1 h; refresh token 30 days, rotated on every use | 042 | —
 | P-11 | Margin when a part has none, and for new products from `proponer_alta`: default or set by the admin? | No default. The margin is required on every part; for new products the admin types it inside the new-product proposal before confirming. | 006 | 013, once P-01 was answered (decision 010) |

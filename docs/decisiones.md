@@ -646,3 +646,28 @@ Decided by: Mario Gutierrez, after CA-12 of spec 018 in production.
 - **Discarded alternatives:** optimizing now; the Workers paid plan (zero-cost rule).
 - **What changes:** spec 018 (CA-12); P-07 (note; still open).
 - **For non-programmers:** Claude's catalog search uses more computing time per request than the free plan promises; it works today, and we'll look again if it starts failing.
+
+## 049 — A new-product proposal keeps an unknown brand as text (2026-12-12)
+
+Decided by: Mario Gutierrez. Answers P-15.
+
+- **What was decided:** when `proponer_alta` suggests a brand that isn't in the catalog, the tool doesn't refuse it: the proposal keeps the brand as text, and the admin picks an existing brand or creates it when approving (spec 014).
+- **Why:** supplier notes bring new brands; refusing would make Claude drop the product or force a wrong brand.
+- **Discarded alternatives:** the tool refuses unknown brands (Claude could only propose products of existing brands).
+- **What changes:** `funcionamiento.md` §6.5; specs 019 and 014 (the assumption becomes the rule).
+- **For non-programmers:** if a note has a brand you don't have yet, the proposal keeps its name and you choose or create the brand when you approve it.
+
+## 050 — Price proposals from Claude: all or nothing, inactive parts refused, 24-hour limit (2026-12-12)
+
+Decided by: Mario Gutierrez, approving spec 019.
+
+- **What was decided:**
+  - A `proponer_cambio_precio` call is **all or nothing**: if any line is invalid (unknown or inactive part, the same part twice, out of range, sell below buy), nothing is created and the answer lists each bad line with its reason. Lines whose prices wouldn't change are not errors: they are reported as "sin cambio".
+  - **Inactive parts are refused**: reactivate the part in the panel first.
+  - The limit of 1,000 new proposals per admin (decision 020) counts the **last 24 hours**, not a calendar day.
+  - Every call that creates proposals creates one batch, even with one line.
+  - `listar_propuestas` lists every admin's proposals, without admin data.
+- **Why:** a half-created batch is harder to review than a corrected call; inactive parts aren't sold; a rolling window doesn't depend on time zones or reset all at once.
+- **Discarded alternatives:** creating the valid lines and skipping the bad ones; allowing proposals for inactive parts; a calendar day in Mexico's time.
+- **What changes:** `funcionamiento.md` §6.4; spec 019.
+- **For non-programmers:** if one line of Claude's proposal is wrong, nothing is saved and Claude is told which line to fix; inactive parts can't get price proposals.

@@ -97,10 +97,19 @@ const PART_KEYS = [
   'ventaCents',
 ];
 
-test('CA-1: tools/list has exactly the two read tools, with descriptions and input schemas', async () => {
+test('CA-1 (specs 018, 019): tools/list has exactly the four tools, with descriptions and input schemas', async () => {
   const { msg } = await rpc('tools/list', {});
   const tools = msg.result.tools as { name: string; description?: string; inputSchema?: object }[];
-  expect(tools.map((t) => t.name).sort()).toEqual(['buscar_refaccion', 'obtener_detalle']);
+  expect(tools.map((t) => t.name).sort()).toEqual([
+    'buscar_refaccion',
+    'listar_propuestas',
+    'obtener_detalle',
+    'proponer_cambio_precio',
+  ]);
+  // Spec 019 CA-1: Claude asks buy or sell when the order doesn't say.
+  expect(tools.find((t) => t.name === 'proponer_cambio_precio')?.description).toContain(
+    'PREGÚNTALE',
+  );
   for (const t of tools) {
     expect(t.description?.length).toBeGreaterThan(20);
     expect(t.inputSchema).toMatchObject({ type: 'object' });
@@ -160,7 +169,9 @@ test('CA-9: results carry only the allow-listed keys; HTML in a name comes back 
   }
   const detail = await call('obtener_detalle', { id: htmlId });
   const part = detail.structuredContent?.refaccion as Record<string, unknown>;
-  expect(Object.keys(part).sort()).toEqual([...PART_KEYS, 'actualizada'].sort());
+  expect(Object.keys(part).sort()).toEqual(
+    [...PART_KEYS, 'actualizada', 'propuestasPendientes'].sort(),
+  );
   expect(part.nombre).toBe('<b>Rodillo</b> <script>x</script>');
   expect(detail.content[0]?.text).toContain('<b>Rodillo</b> <script>x</script>');
 });

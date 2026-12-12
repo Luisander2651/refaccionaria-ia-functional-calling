@@ -2,7 +2,7 @@
 
 ## What it is
 
-Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. Since spec 018 it has the read tools `buscar_refaccion` and `obtener_detalle` (see "Tools" below); the proposal tools arrive in spec 019.
+Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. It has the read tools `buscar_refaccion` and `obtener_detalle` (spec 018) and the price proposal tools `proponer_cambio_precio` and `listar_propuestas` (spec 019); see "Tools" below. New products and deactivations arrive in spec 027.
 
 Nothing Claude proposes is applied on its own. Every proposal waits in the panel until you approve or reject it (decision 017).
 
@@ -31,9 +31,11 @@ If the page says **"Esta solicitud de conexión ya no es válida."**, start agai
 | Tool | What it does |
 | ---- | ------------ |
 | `buscar_refaccion` | Finds parts by name and/or brand, as they come in a note: abbreviations ("rod. sup."), spelling mistakes and extra words are fine. Includes inactive parts, marked. Each result has buy price, margin, sell price and a match score from 0 to 1 (1 is exact; below 0.8, confirm it's the right part). Up to 20 results unless Claude asks for more (50 at most). |
-| `obtener_detalle` | One part by its id: prices, margin, active or not, and when it was last updated. |
+| `obtener_detalle` | One part by its id: prices, margin, active or not, when it was last updated, and its pending price proposals. |
+| `proponer_cambio_precio` | Proposes new prices for one part or a batch (up to 200 lines): which price (buy or sell) and a percentage or a value in pesos. The server does the arithmetic. **Nothing in the catalog changes**: you approve or reject in the panel (spec 014). If one line is wrong, nothing is created and Claude is told which line to fix. 1,000 proposals at most in 24 hours. |
+| `listar_propuestas` | Lists proposals by state, batch or part. |
 
-Both only read: nothing in the catalog changes. A new chat sees the tools; a chat opened before the connector was added may not.
+No tool changes the catalog: the read tools only read, and the proposal tools only create proposals. Review Claude's tool calls before allowing them, and don't use this connector in the same chat as untrusted websites or other connectors that can write (S-07). A new chat sees the tools; a chat opened before the connector was added may not.
 
 ## Tokens
 

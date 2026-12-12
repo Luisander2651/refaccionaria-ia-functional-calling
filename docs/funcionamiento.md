@@ -70,13 +70,13 @@ The AI never touches the database: it only calls these tools, and each one calls
 | ---- | ---- | ------------ |
 | `buscar_refaccion` | Read | Searches parts by name (tolerant to abbreviations and spelling) and/or brand; returns id, name, brand, buy price, margin, sell price, active flag and a match score. Includes inactive parts, marked as such. |
 | `obtener_detalle` | Read | One part with its prices, margin, active flag and its pending proposals. |
-| `listar_propuestas` | Read | Proposals filtered by state (pending, approved, rejected, superseded), batch or part. |
+| `listar_propuestas` | Read | Proposals filtered by state (pending, approved, rejected, superseded), batch or part; newest first, 50 by default, 100 at most. Lists every admin's proposals, without admin data (decision 050). Price changes since spec 019; new products and deactivations with spec 027. |
 | `proponer_cambio_precio` | Proposal | One part or a batch of parts: new buy price or new sell price (6.4). |
 | `proponer_alta` | Proposal | A possible new product (6.5). |
 | `proponer_baja` | Proposal | Deactivating a part (6.6). |
 
 - **How `buscar_refaccion` matches** (decision 047; spec 018): capitals, accents and punctuation don't matter. Each typed word is compared with the words of the name: same word, abbreviation (a name word starts with it), contained, or one letter off (two for words of 7+ letters). A part is a result when at least half of the typed words match; results go by match score, then name. A brand, if given, must match word by word. Up to 20 results by default, 50 at most.
-- Until spec 019, `obtener_detalle` has no pending proposals (the proposals tables don't exist yet).
+- Since spec 019, `obtener_detalle` lists the part's pending price proposals (up to 20).
 - Read tools may return buy price and margin: they go only to the authenticated admin's Claude, never to a public route (S-13 covers public routes).
 - Every tool argument is validated with zod on the server: ids must exist, prices > 0 in integer cents, percentages bounded, every string and array length bounded. An invalid call creates nothing and returns an error Claude can read.
 - Tool results are data (JSON), never HTML, and text in them is shown as plain text in the panel.
@@ -99,6 +99,8 @@ The AI never touches the database: it only calls these tools, and each one calls
 3. If the admin's order doesn't say which price ("raise brand X 10%"), Claude asks before proposing. (This is an instruction for Claude written in the tool description; the server requires the field either way.)
 4. A call with more than one line creates a **batch**: one proposal per part, one origin. At most **200 lines per call** and **1,000 new proposals per day per admin**; over either limit the call creates nothing and answers an error (decision 020).
 5. A line whose proposed prices equal the current ones creates no proposal and is reported back as "no change".
+   - **All or nothing** (decision 050): if any line is invalid (unknown or **inactive** part, the same part twice, out of range, sell below buy, more than two decimals), the call creates nothing and the answer lists each bad line with its reason. Inactive parts get no price proposals: reactivate them first.
+   - Every call that creates proposals creates one batch, even with one line. The daily limit counts the **last 24 hours** (decision 050).
 6. If the part already has a **pending price proposal**, the old one becomes **superseded** and only the new one can be approved (decision 018).
 7. A purchase note is handled the same way: Claude reads the photo in Claude Desktop, finds each line with `buscar_refaccion` and proposes the note price as the new buy price; lines not found go to `proponer_alta`.
 
@@ -106,7 +108,7 @@ The AI never touches the database: it only calls these tools, and each one calls
 
 - Stores name, buy price, suggested brand, reason and origin (supplier and note stay on the proposal and the audit log, not on the part — decision 010).
 - **No margin**: the tool doesn't accept one and there is no default (decision 006).
-- If the suggested brand doesn't exist, it is kept as text and the admin chooses or creates the brand when approving (P-15, assumption).
+- If the suggested brand doesn't exist, it is kept as text and the admin chooses or creates the brand when approving (decision 049).
 - A pending new-product proposal with the same name (case and spaces ignored) is superseded by the new one.
 
 ### 6.6 Deactivation (`proponer_baja`)

@@ -109,7 +109,7 @@ test('CA-2 / R-1: a token whose admin was deleted answers 401 naming the resourc
 
 // CA-3 / CA-8
 
-test('CA-3: with a valid token, initialize answers our server and tools/list has the read tools (spec 018)', async () => {
+test('CA-3: with a valid token, initialize answers our server and tools/list has the read and proposal tools (specs 018, 019)', async () => {
   const { access_token } = await connectClient(provider, env);
 
   const init = await rpc('initialize', access_token, env, INITIALIZE);
@@ -125,7 +125,9 @@ test('CA-3: with a valid token, initialize answers our server and tools/list has
   expect(listMsg.error).toBeUndefined();
   expect(((listMsg.result?.tools ?? []) as { name: string }[]).map((t) => t.name).sort()).toEqual([
     'buscar_refaccion',
+    'listar_propuestas',
     'obtener_detalle',
+    'proponer_cambio_precio',
   ]);
 });
 

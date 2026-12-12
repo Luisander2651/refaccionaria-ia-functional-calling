@@ -36,7 +36,7 @@ flowchart LR
 | API routes (Hono) | HTTP endpoints: public (GET only), auth, admin; validation with zod, auth middleware, security headers, rate limits | `src/worker/routes/` and `src/worker/middleware/` (rate limit, headers, Origin, session, errors) | None | §3–§6 |
 | MCP server | `/mcp` endpoint (Streamable HTTP, stateless): the tools `buscar_refaccion`, `obtener_detalle`, `listar_propuestas`, `proponer_cambio_precio`, `proponer_alta`, `proponer_baja`; zod on every argument; per-call and daily limits (decisions 017, 018, 020) | `src/worker/mcp/` | None (reads and creates proposals only through services) | §6 |
 | OAuth provider | Authorization, token and client registration endpoints for Claude Desktop; the authorize step requires an admin session; grants revocable from the panel (decision 020) | `src/worker/oauth/` (`@cloudflare/workers-oauth-provider`, spec 017, decision 042; it is the Worker entry and passes non-OAuth requests to the Hono app); consent routes `src/worker/routes/oauth.ts`; page `src/web/oauth/Authorize.tsx` | OAuth grants and hashed tokens (KV) | §2, §6.1 |
-| Services | Use cases: sessions, brands, parts, admin part lookup for the MCP read tools (`partLookup`, spec 018, read only), public catalog search (spec 009, read only; since spec 024 served from a per-instance memory copy reloaded when parts or brands change, decision 040), proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
+| Services | Use cases: sessions, brands, parts, admin part lookup for the MCP read tools (`partLookup`, spec 018, read only), price proposals (`proposals`, spec 019: batches, superseding, 24-hour limit; writes only proposal tables), public catalog search (spec 009, read only; since spec 024 served from a per-instance memory copy reloaded when parts or brands change, decision 040), proposals (batches, superseding), approval and rejection, deactivation, audit | `src/worker/services/` | Through data access | §3, §5, §6 |
 | Price rules | Pure functions: sell price from buy + margin (rounded up to $5), margin from buy + sell, and a percentage applied to a price (decisions 011, 012, 018) | `shared/` or `src/worker/rules/` (decided in spec 006) | None | §5, §6 |
 | ~~Agent~~ | Removed by decision 017 (was `src/worker/agent/`, never built) | — | — | — |
 | Data access | D1 queries and batches through Drizzle ORM; the schema (`schema.ts`) is the source of the migrations (decision 024) | `src/worker/db/` | admins, sessions, login attempts, brands, parts (with `active`), proposal batches, proposals (price change, new product, deactivation), audit log | all |
@@ -137,6 +137,8 @@ sequenceDiagram
 
 ### 4.3 Order or note → MCP tools → proposals (`funcionamiento.md` §6.2–6.6; S-07)
 
+Price changes as built in spec 019 (decision 050); new products and deactivations follow the same path in spec 027. A call costs at most 4 D1 calls whatever its size (D1 free: 50 queries per request, 100 bound values per statement).
+
 ```mermaid
 sequenceDiagram
   participant A as Admin
@@ -153,12 +155,13 @@ sequenceDiagram
   P->>D: SELECT active and inactive parts
   M-->>C: candidates with prices
   C->>M: proponer_cambio_precio(lines, which price, +10%, reason, origin)
-  M->>M: zod, ≤ 200 lines, daily limit
-  M->>P: create batch
-  P->>D: read current values
-  P->>F: new prices from current + 10%
-  P->>D: batch: insert proposals (pending), supersede older pending ones
-  M-->>C: batch id, per-line result (proposed / no change / error)
+  M->>M: zod (strict), ≤ 200 lines
+  M->>P: propose (admin from the token)
+  P->>D: read the parts' current values (one query, json_each)
+  P->>F: new prices from current + 10% (changePrice)
+  P->>D: count the admin's proposals in the last 24 h; read pending ones to supersede
+  P->>D: one batch: batch row, supersede older pending, insert proposals (json_each)
+  M-->>C: batch id and per-line result (created / no change), or the bad lines (nothing created)
   C-->>A: summary; "review it in the panel"
 ```
 
