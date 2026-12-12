@@ -132,7 +132,7 @@ How a password reset ends the admin's connections: **(a)**, decision 045.
 - **Security (`/odd:seguridad`, 2026-12-11):** no critical, high or medium. Low, fixed: the all-routes 401 test didn't include `/api/oauth/*` (since 017); now it does. Low, in Pending: the reset is timed by the operator's clock. `bun audit`: only the known esbuild dev advisory. Semgrep, gitleaks and OSV-Scanner run in CI on the PR.
 - **Architecture:** respects A-1 to A-7. Routes reach KV only through `oauth/grants.ts` and D1 only through `services/auth.ts`; `src/worker/mcp/` still imports only `services/auth`.
 - **Design:** respects design system v1 (shared classes and tokens only); the new screen is the decision 045 design change.
-- **Untested:** the screen's state flow in a real browser and at 390 px (tests render static markup).
+- **Checked by hand:** the screen in a real browser (desktop, local, 2026-12-11) and at 390 px (Mario, 2026-12-12); CA-7 in production (2026-12-12).
 
 ### Consumo
 

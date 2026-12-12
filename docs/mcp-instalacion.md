@@ -2,7 +2,7 @@
 
 ## What it is
 
-Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. The tools arrive in specs 018 (read) and 019 (proposals). Until then the connector shows as connected with no tools.
+Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. Since spec 018 it has the read tools `buscar_refaccion` and `obtener_detalle` (see "Tools" below); the proposal tools arrive in spec 019.
 
 Nothing Claude proposes is applied on its own. Every proposal waits in the panel until you approve or reject it (decision 017).
 
@@ -21,9 +21,19 @@ Nothing Claude proposes is applied on its own. Every proposal waits in the panel
 4. Claude opens our page **"Conectar Claude Desktop"** in the browser.
 5. Log in with your panel email and password.
 6. The consent card appears: **"Claude Desktop quiere conectarse a tu panel."** Check that it says **"Los permisos se envían a claude.ai"** (or `claude.com`), then press **"Permitir"**. If it names any other site, press **"Cancelar"**.
-7. Go back to Claude Desktop. The connector shows as connected. It has no tools yet.
+7. Go back to Claude Desktop. The connector shows as connected, with its tools.
+8. Check it: in a new chat, ask "busca el rodillo superior". Claude calls `buscar_refaccion` and shows the parts it found with their prices.
 
 If the page says **"Esta solicitud de conexión ya no es válida."**, start again from step 1 in Claude Desktop.
+
+## Tools
+
+| Tool | What it does |
+| ---- | ------------ |
+| `buscar_refaccion` | Finds parts by name and/or brand, as they come in a note: abbreviations ("rod. sup."), spelling mistakes and extra words are fine. Includes inactive parts, marked. Each result has buy price, margin, sell price and a match score from 0 to 1 (1 is exact; below 0.8, confirm it's the right part). Up to 20 results unless Claude asks for more (50 at most). |
+| `obtener_detalle` | One part by its id: prices, margin, active or not, and when it was last updated. |
+
+Both only read: nothing in the catalog changes. A new chat sees the tools; a chat opened before the connector was added may not.
 
 ## Tokens
 
