@@ -1,6 +1,6 @@
 # Spec 029 — Review new-product and deactivation proposals in the panel
 
-- **Status:** In progress
+- **Status:** Done (PR #61, 2026-12-12; CA-12 pending by hand after 0.9.0)
 - **Size:** L
 - **Branch:** `spec/029-review-new-and-deactivation`
 - **Depends on:** specs 014, 027, 005, 008
@@ -148,11 +148,12 @@ Rama `spec/029-review-new-and-deactivation` en este equipo (plugin odd 0.4.0). L
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 33 | 56,282 | 16,616,037 | 45,408 | 11 | $4.51 |
+| Sesión principal | claude-opus-5-5 | 41 | 62,209 | 20,922,611 | 50,397 | 18 | $5.50 |
+| odd:implementador: Spec 029 T2 review screen rows | claude-sonnet-5-5 | 13 | 74,850 | 597,167 | 20,258 | 3 | $0.45 |
 | odd:implementador: Spec 029 T2 review screen rows | claude-sonnet-5-5 | 1 | 16,045 | 0 | 208 | 0 | $0.04 |
-| **Total** | claude-opus-5-5 | 33 | 56,282 | 16,616,037 | 45,408 |  | $4.51 |
-| **Total** | claude-sonnet-5-5 | 1 | 16,045 | 0 | 208 |  | $0.04 |
+| **Total** | claude-opus-5-5 | 41 | 62,209 | 20,922,611 | 50,397 |  | $5.50 |
+| **Total** | claude-sonnet-5-5 | 14 | 90,895 | 597,167 | 20,466 |  | $0.49 |
 
-**Costo estimado total:** $4.55 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/029-review-new-and-deactivation","carril":null,"version":"0.4.0","desde":"2026-12-12T21:23:58.422Z","respuestas":34,"entrada":72,"escrituraCache":72255,"lecturaCache":16616037,"salida":45616,"minutos":11,"costo":4.5548989,"porModelo":{"claude-opus-5-5":{"respuestas":33,"entrada":70,"escrituraCache":56212,"lecturaCache":16616037,"salida":45408},"claude-sonnet-5-5":{"respuestas":1,"entrada":2,"escrituraCache":16043,"lecturaCache":0,"salida":208}}} -->
+**Costo estimado total:** $6.00 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/029-review-new-and-deactivation","carril":null,"version":"0.4.0","desde":"2026-12-12T21:23:58.422Z","respuestas":55,"entrada":114,"escrituraCache":152990,"lecturaCache":21519778,"salida":70863,"minutos":18,"costo":5.9950214,"porModelo":{"claude-opus-5-5":{"respuestas":41,"entrada":86,"escrituraCache":62123,"lecturaCache":20922611,"salida":50397},"claude-sonnet-5-5":{"respuestas":14,"entrada":28,"escrituraCache":90867,"lecturaCache":597167,"salida":20466}}} -->
 <!-- /odd-consumo:rama:spec/029-review-new-and-deactivation -->

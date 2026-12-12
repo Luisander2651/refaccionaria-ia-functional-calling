@@ -1,6 +1,6 @@
 # Spec 028 — Visible "Buscar" label and capitalized Claude text in the panel
 
-- **Status:** In progress
+- **Status:** Done (PR #59, 2026-12-12; released in 0.9.0)
 - **Size:** M
 - **Branch:** `spec/028-panel-text-polish`
 - **Approved by:** Mario Gutierrez, 2026-12-12 (in chat, after seeing 0.8.0 in production; decision 052)
