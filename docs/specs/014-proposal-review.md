@@ -156,11 +156,11 @@ Rama `spec/014-proposal-review` en este equipo (plugin odd 0.4.0). Lo actualizan
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 36 | 56,600 | 12,279,213 | 47,589 | 11 | $3.69 |
-| odd:implementador: Spec 014 T3 proposals screen | claude-sonnet-5-5 | 2 | 24,169 | 16,227 | 465 | 0 | $0.07 |
-| **Total** | claude-opus-5-5 | 36 | 56,600 | 12,279,213 | 47,589 |  | $3.69 |
-| **Total** | claude-sonnet-5-5 | 2 | 24,169 | 16,227 | 465 |  | $0.07 |
+| Sesión principal | claude-opus-5-5 | 59 | 79,673 | 21,074,866 | 60,089 | 19 | $5.81 |
+| odd:implementador: Spec 014 T3 proposals screen | claude-sonnet-5-5 | 18 | 77,890 | 881,036 | 26,992 | 4 | $0.55 |
+| **Total** | claude-opus-5-5 | 59 | 79,673 | 21,074,866 | 60,089 |  | $5.81 |
+| **Total** | claude-sonnet-5-5 | 18 | 77,890 | 881,036 | 26,992 |  | $0.55 |
 
-**Costo estimado total:** $3.76 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/014-proposal-review","carril":null,"version":"0.4.0","desde":"2026-12-12T20:15:05.341Z","respuestas":38,"entrada":78,"escrituraCache":80691,"lecturaCache":12295440,"salida":48054,"minutos":11,"costo":3.7572418,"porModelo":{"claude-opus-5-5":{"respuestas":36,"entrada":74,"escrituraCache":56526,"lecturaCache":12279213,"salida":47589},"claude-sonnet-5-5":{"respuestas":2,"entrada":4,"escrituraCache":24165,"lecturaCache":16227,"salida":465}}} -->
+**Costo estimado total:** $6.37 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/014-proposal-review","carril":null,"version":"0.4.0","desde":"2026-12-12T20:15:05.341Z","respuestas":77,"entrada":160,"escrituraCache":157403,"lecturaCache":21955902,"salida":87081,"minutos":19,"costo":6.3677248,"porModelo":{"claude-opus-5-5":{"respuestas":59,"entrada":124,"escrituraCache":79549,"lecturaCache":21074866,"salida":60089},"claude-sonnet-5-5":{"respuestas":18,"entrada":36,"escrituraCache":77854,"lecturaCache":881036,"salida":26992}}} -->
 <!-- /odd-consumo:rama:spec/014-proposal-review -->
