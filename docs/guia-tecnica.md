@@ -59,7 +59,7 @@ src/
     fonts               Baloo 2 and Nunito Sans, self-hosted through @fontsource (decision 015)
 ```
 
-Planned by decision 017 (created by spec 017): `src/worker/mcp/` (MCP endpoint and one file per tool, each calling a service) and `src/worker/oauth/` (OAuth endpoints). `src/worker/agent/` is no longer planned.
+Planned by decision 017 (created by spec 017): `src/worker/mcp/` (MCP endpoint `handler.ts` and the tools: `tools.ts` holds the read tools of spec 018, each calling a service) and `src/worker/oauth/` (OAuth endpoints). `src/worker/agent/` is no longer planned.
 
 `scripts/` holds repo-wide checks that are not tied to one module (`check-bundle.test.ts`: no secret in the built frontend, `_headers`, no third-party URLs; `min-versions.test.ts`: S-14 minimum versions) and tools (`create-admin.ts`: creates an admin or resets its password, locally or in production — spec 002; a reset also records `password_changed_at`, which ends that admin's MCP connections — spec 025; `health-check.ts`: the release check — spec 016).
 

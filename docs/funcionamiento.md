@@ -75,6 +75,8 @@ The AI never touches the database: it only calls these tools, and each one calls
 | `proponer_alta` | Proposal | A possible new product (6.5). |
 | `proponer_baja` | Proposal | Deactivating a part (6.6). |
 
+- **How `buscar_refaccion` matches** (decision 047; spec 018): capitals, accents and punctuation don't matter. Each typed word is compared with the words of the name: same word, abbreviation (a name word starts with it), contained, or one letter off (two for words of 7+ letters). A part is a result when at least half of the typed words match; results go by match score, then name. A brand, if given, must match word by word. Up to 20 results by default, 50 at most.
+- Until spec 019, `obtener_detalle` has no pending proposals (the proposals tables don't exist yet).
 - Read tools may return buy price and margin: they go only to the authenticated admin's Claude, never to a public route (S-13 covers public routes).
 - Every tool argument is validated with zod on the server: ids must exist, prices > 0 in integer cents, percentages bounded, every string and array length bounded. An invalid call creates nothing and returns an error Claude can read.
 - Tool results are data (JSON), never HTML, and text in them is shown as plain text in the panel.

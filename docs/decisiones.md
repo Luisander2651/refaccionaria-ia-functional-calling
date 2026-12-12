@@ -626,3 +626,13 @@ Decided by: Mario Gutierrez, after seeing the placeholder at `/admin` in the bro
 - **Discarded alternatives:** a panel home with a summary (not in the design; can come after spec 014).
 - **What changes:** spec 026; `src/web` (App, Login, AdminHome).
 - **For non-programmers:** after logging in you go straight to the parts list.
+
+## 047 — How the MCP search tool matches parts (2026-12-12)
+
+Decided by: Mario Gutierrez, approving spec 018.
+
+- **What was decided:** `buscar_refaccion` (MCP, admin only) ignores capitals, accents and punctuation, and scores each typed word against the words of a part's name: same word 1.0; abbreviation (a name word starts with it, 2+ letters) 0.9; contained in a name word 0.8; spelling (one letter off for words of 4–6 letters, two for 7+) 0.7. A part's score is the average; it is a result when **at least half** of the typed words match (rounded up). Results go by score, then name. A brand, if given, must match word by word with the same rules. Inactive parts are included, marked. Prices go in cents and as text in pesos; the margin in basis points and as a percentage.
+- **Why:** the admin searches from supplier notes and price lists, with abbreviations, misspellings and extra words ("pza", sizes); requiring every word would miss parts the note names. Showing the score lets Claude tell a sure match from a guess before proposing a change.
+- **Discarded alternatives:** every word must match, as the public search (decision 037; too strict for notes); a full-text index (not needed for ≤ 1,000 parts); prices in cents only (the model may misread them).
+- **What changes:** `funcionamiento.md` §6.2; spec 018. The public search (decision 037) doesn't change.
+- **For non-programmers:** Claude finds a part even if the note says "rod. sup." or "rodiyo", and tells you how sure the match is.

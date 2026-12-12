@@ -64,6 +64,20 @@ export async function countPartRows(binding: D1Database, f: PartFilter): Promise
   return row?.n ?? 0;
 }
 
+/**
+ * Every part, active or not, with its brand and search key: the MCP search reads them all
+ * (spec 018, ≤ 1,000 rows).
+ */
+export async function allPartRows(
+  binding: D1Database,
+): Promise<(PartRow & { search_key: string })[]> {
+  return db(binding)
+    .select({ ...columns, search_key: parts.search_key })
+    .from(parts)
+    .innerJoin(brands, eq(brands.id, parts.brand_id))
+    .orderBy(asc(parts.id));
+}
+
 export async function findPartRow(binding: D1Database, id: string) {
   return (
     (await db(binding)

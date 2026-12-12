@@ -109,7 +109,7 @@ test('CA-2 / R-1: a token whose admin was deleted answers 401 naming the resourc
 
 // CA-3 / CA-8
 
-test('CA-3: with a valid token, initialize answers our server and tools/list is empty (CA-8)', async () => {
+test('CA-3: with a valid token, initialize answers our server and tools/list has the read tools (spec 018)', async () => {
   const { access_token } = await connectClient(provider, env);
 
   const init = await rpc('initialize', access_token, env, INITIALIZE);
@@ -123,7 +123,10 @@ test('CA-3: with a valid token, initialize answers our server and tools/list is 
   expect(list.status).toBe(200);
   const listMsg = await message(list);
   expect(listMsg.error).toBeUndefined();
-  expect(listMsg.result?.tools).toEqual([]);
+  expect(((listMsg.result?.tools ?? []) as { name: string }[]).map((t) => t.name).sort()).toEqual([
+    'buscar_refaccion',
+    'obtener_detalle',
+  ]);
 });
 
 // Spec 025 CA-4 (decision 045): a password reset ends the connections made before it.

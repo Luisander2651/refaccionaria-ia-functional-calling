@@ -16,6 +16,17 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 018: MCP read tools (branch `spec/018-mcp-read-tools`)
+
+- **Done:** Mario approved spec 018 (decision 047: tool search tolerant to abbreviations and spelling, at least half of the typed words). `buscar_refaccion` and `obtener_detalle` on `/mcp`, read service `partLookup`, contracts in `shared/mcp.ts`; docs (`funcionamiento.md` §6.2, `mcp-instalacion.md`, `arquitectura.md`, `guia-tecnica.md`). PR opened.
+- **Also:** Mario checked the "Conexiones MCP" screen at 390 px: all good (spec 025 has nothing left by hand).
+- **Tests:** 515 pass. Types, Biome and build pass. Search CPU measured locally with 1,000 parts: 2–5 ms warm, 5–7 ms first call (P-07).
+- **Security:** `/odd:seguridad`: no critical, high or medium; one low in Pending (each search reads the whole `parts` table).
+
+**Untested:** CA-12 by hand after the release (search from Claude Desktop; CPU time of a call in production).
+
+**Next:** merge, release 0.6.0, CA-12; then spec 019 (needs P-15 answered).
+
 ## 2026-12-12 — Version 0.5.0 released (branch `docs/release-0.5.0`)
 
 - **Done:** tag `v0.5.0` on the merge of PR #49; release run 48885408378 green after Mario approved the `production` environment. Restore point: D1 bookmark `00000043-00000000-0000513f-e22ff7606154640671027106ada2e96f` (taken 2026-12-12 18:17 UTC, kept 7 days). Migration applied: `20261211195145_admins_password_changed_at.sql`. Health check passed.
