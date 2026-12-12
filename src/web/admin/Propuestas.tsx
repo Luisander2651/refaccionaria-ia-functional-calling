@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { SessionInfo } from '../../../shared/auth';
-import { formatPercent, formatPesos, parsePesos } from '../../../shared/money';
-import { priceFromInput } from '../../../shared/pricing';
-import type { ReviewBatch, ReviewList, ReviewRow } from '../../../shared/proposals';
+import type { BrandWithCount } from '../../../shared/brands';
+import { formatPercent, formatPesos, parsePercent, parsePesos } from '../../../shared/money';
+import { marginFromSell, priceFromInput } from '../../../shared/pricing';
+import type {
+  ApproveBody,
+  DeactivationReviewRow,
+  NewProductReviewRow,
+  ReviewBatch,
+  ReviewList,
+  ReviewRow,
+} from '../../../shared/proposals';
 import { logout, me } from '../api/auth';
+import { fetchBrands } from '../api/brands';
 import {
   approve,
   approveBatch,
@@ -19,7 +28,7 @@ import { formatDateTime } from './Bitacora';
 import { navigate } from './navigate';
 import { PRICE_REASONS } from './PriceFields';
 
-/** "Propuestas por revisar" screen (spec 014; decisions 011, 017, 018, 051). */
+/** "Propuestas por revisar" screen (spec 014; decisions 011, 017, 018, 051; spec 029, 054). */
 
 export const MSG_LOAD_ERROR = 'No se pudieron cargar las propuestas. Intenta de nuevo.';
 export const MSG_ACTION_ERROR = 'No se pudo completar la acción. Intenta de nuevo.';
@@ -30,13 +39,26 @@ export const MSG_REJECTED = 'Propuesta rechazada.';
 export const MSG_STALE = 'La refacción cambió; revisa la propuesta de nuevo.';
 export const MSG_INACTIVE = 'La refacción está inactiva.';
 export const MSG_ALREADY = 'Esta propuesta ya fue decidida.';
+export const MSG_PRODUCT_CREATED = 'Producto creado.';
+export const MSG_DEACTIVATED = 'Refacción desactivada.';
+export const MSG_NEEDS_MARGIN = 'Escribe el margen o el precio de venta.';
+export const MSG_INVALID_BRAND = 'Elige una marca válida.';
+export const MSG_BRAND_NOT_FOUND = 'Esa marca ya no existe; elige otra.';
+export const MSG_BAD_MARGIN = 'Escribe un margen válido, por ejemplo 40.';
 export const MSG_BAD_NUMBER = 'Escribe un precio válido, por ejemplo 1,670.00.';
 
-export const confirmQuestion = (n: number) => `¿Confirmar los ${n} precios de este lote?`;
+export const confirmQuestion = (n: number) => `¿Confirmar los ${n} cambios de este lote?`;
 export const rejectQuestion = (n: number) => `¿Rechazar las ${n} propuestas de este lote?`;
 
-export const batchApprovedMessage = (approved: number, left: number) =>
-  `Lote confirmado: ${approved} precios actualizados.${left > 0 ? ` ${left} se quedaron pendientes.` : ''}`;
+/** `needsMargin` is the part of `left` that are new products still without a margin. */
+export function batchApprovedMessage(approved: number, left: number, needsMargin = 0): string {
+  const others = left - needsMargin;
+  return (
+    `Lote confirmado: ${approved} cambios aplicados.` +
+    (needsMargin > 0 ? ` ${needsMargin} productos nuevos necesitan margen.` : '') +
+    (others > 0 ? ` ${others} se quedaron pendientes.` : '')
+  );
+}
 export const batchRejectedMessage = (n: number) => `Lote rechazado: ${n} propuestas.`;
 
 /** Message for a refused decision; invalid_price falls back to a generic line for unknown codes. */
@@ -52,6 +74,12 @@ export function failureMessage(f: DecideFailure): string {
       const known = f.reason ? (PRICE_REASONS as Record<string, string>)[f.reason] : undefined;
       return known ?? 'El precio de venta no es válido.';
     }
+    case 'needs_margin':
+      return MSG_NEEDS_MARGIN;
+    case 'invalid_brand':
+      return MSG_INVALID_BRAND;
+    case 'brand_not_found':
+      return MSG_BRAND_NOT_FOUND;
     default:
       return MSG_ACTION_ERROR;
   }
@@ -106,6 +134,115 @@ export function sellEdit(row: ReviewRow, text: string | undefined): SellEdit {
 /** A pending row the admin can still approve. */
 export const canApprove = (r: ReviewRow) => r.state === 'pending' && r.partActive && !!r.proposed;
 
+/** The "Marca" option that creates the brand Claude named (spec 029). */
+export const NEW_BRAND = '__new';
+
+/** What the admin typed in a new-product row: the field typed last, and the brand picked. */
+export type NewEdit = { field?: 'margin' | 'sell'; text?: string; brand?: string };
+
+export type NewDecision = {
+  /** What each field shows: the typed one as typed, the other as a preview. */
+  marginText: string;
+  sellText: string;
+  /** Message under the typed field (it is not a usable value); null when fine or empty. */
+  error: string | null;
+  priceOk: boolean;
+  /** The select value: an existing brand id or NEW_BRAND. */
+  brand: string;
+  brandOk: boolean;
+  /** The body to send, only when both the price and the brand are usable. */
+  body: ApproveBody | null;
+};
+
+const marginField = (bp: number) => formatPercent(bp).replace(/ %$/, '');
+
+/**
+ * The state of a new-product row's fields. The server recalculates everything (S-08); the
+ * preview only helps the admin. Only the field typed last is sent (decision 054).
+ */
+export function newProductDecision(row: NewProductReviewRow, edit?: NewEdit): NewDecision {
+  const brand = edit?.brand ?? row.brandId ?? NEW_BRAND;
+  const brandOk = brand !== NEW_BRAND || row.brandText.trim() !== '';
+  const text = edit?.text ?? '';
+  let marginText = '';
+  let sell = '';
+  let error: string | null = null;
+  let priceBody: { marginBp: number } | { sellCents: number } | null = null;
+  if (edit?.field && text.trim() !== '') {
+    if (edit.field === 'margin') {
+      marginText = text;
+      const bp = parsePercent(text);
+      if (bp === null) error = MSG_BAD_MARGIN;
+      else {
+        const r = priceFromInput({ buyCents: row.buyCents, marginBp: bp });
+        if (r.ok) {
+          sell = sellText(r.price.sellCents);
+          priceBody = { marginBp: bp };
+        } else error = PRICE_REASONS[r.reason];
+      }
+    } else {
+      sell = text;
+      const cents = parsePesos(text);
+      if (cents === null) error = MSG_BAD_NUMBER;
+      else {
+        const r = priceFromInput({ buyCents: row.buyCents, sellCents: cents });
+        if (r.ok) {
+          marginText = marginField(marginFromSell(row.buyCents, cents));
+          priceBody = { sellCents: cents };
+        } else error = PRICE_REASONS[r.reason];
+      }
+    }
+  } else if (edit?.field) {
+    // Cleared: show the typed field empty.
+    if (edit.field === 'margin') marginText = text;
+    else sell = text;
+  }
+  const idOrName = brand === NEW_BRAND ? { newBrand: row.brandText } : { brandId: brand };
+  return {
+    marginText,
+    sellText: sell,
+    error,
+    priceOk: priceBody !== null,
+    brand,
+    brandOk,
+    body: priceBody && brandOk ? { ...priceBody, ...idOrName } : null,
+  };
+}
+
+/** A pending deactivation the admin can still apply. */
+export const canDeactivate = (r: DeactivationReviewRow) => r.state === 'pending' && r.partActive;
+
+/** The decisions of the new-product rows that are ready, by proposal id. */
+export function readyNewProducts(
+  batch: ReviewBatch,
+  newEdits: Record<string, NewEdit> | undefined,
+): Record<string, ApproveBody> {
+  const out: Record<string, ApproveBody> = {};
+  for (const r of batch.newProducts) {
+    if (r.state !== 'pending') continue;
+    const body = newProductDecision(r, newEdits?.[r.id]).body;
+    if (body) out[r.id] = body;
+  }
+  return out;
+}
+
+/** Rows "Confirmar lote" would apply: price rows, deactivations of active parts, ready products. */
+export function approvableCount(
+  batch: ReviewBatch,
+  newEdits: Record<string, NewEdit> | undefined,
+): number {
+  return (
+    batch.rows.filter(canApprove).length +
+    batch.deactivations.filter(canDeactivate).length +
+    Object.keys(readyNewProducts(batch, newEdits)).length
+  );
+}
+
+/** Every pending row of every kind (what "Rechazar lote" rejects). */
+export const pendingCount = (batch: ReviewBatch) =>
+  [...batch.rows, ...batch.newProducts, ...batch.deactivations].filter((r) => r.state === 'pending')
+    .length;
+
 export type Confirm = { batchId: string; kind: 'approve' | 'reject' } | null;
 
 export type PropuestasViewProps = {
@@ -113,6 +250,9 @@ export type PropuestasViewProps = {
   loadError?: boolean;
   /** Typed sell prices by proposal id (only rows the admin touched). */
   edits?: Record<string, string>;
+  /** Brands for the "Marca" select of new products (spec 029). */
+  brands?: Pick<BrandWithCount, 'id' | 'name'>[];
+  newEdits?: Record<string, NewEdit>;
   confirm?: Confirm;
   notice?: string | null;
   error?: string | null;
@@ -120,6 +260,11 @@ export type PropuestasViewProps = {
   onEdit?: (id: string, text: string) => void;
   onApproveRow?: (row: ReviewRow) => void;
   onRejectRow?: (row: ReviewRow) => void;
+  onNewEdit?: (id: string, patch: NewEdit) => void;
+  onApproveNew?: (row: NewProductReviewRow) => void;
+  onApproveDeactivation?: (row: DeactivationReviewRow) => void;
+  /** Rejects a new-product or deactivation proposal. */
+  onRejectOther?: (id: string) => void;
   onAskBatch?: (batch: ReviewBatch, kind: 'approve' | 'reject') => void;
   onConfirmBatch?: (batch: ReviewBatch) => void;
   onCancel?: () => void;
@@ -253,10 +398,169 @@ function Row({ row, p }: { row: ReviewRow; p: PropuestasViewProps }) {
   );
 }
 
+function NewProductRow({ row, p }: { row: NewProductReviewRow; p: PropuestasViewProps }) {
+  const pending = row.state === 'pending';
+  const edit = p.newEdits?.[row.id];
+  const d = newProductDecision(row, edit);
+  const decided = STATE_BADGE[row.state];
+  const busy = p.busy ?? false;
+  const key = `prop-new-${row.id}`;
+  const brands = p.brands ?? [];
+  // The matched brand must be an option even before the list loads.
+  const extra = row.brandId && !brands.some((b) => b.id === row.brandId);
+  const dup = row.duplicate;
+  return (
+    <li className="panel-row prop-row">
+      <div className="panel-row-main">
+        <span className="panel-row-title">{row.name}</span>
+        <span className="prop-badges">
+          {pending && !d.priceOk ? (
+            <span className="badge badge-warning">Necesita margen</span>
+          ) : null}
+          {pending && dup ? (
+            <a href={`/admin/refacciones/${dup.id}`} className="badge badge-warning">
+              Posible duplicado: {dup.name}
+              {dup.active ? '' : ' (inactiva)'}
+            </a>
+          ) : null}
+          {decided ? <span className={decided.cls}>{decided.text}</span> : null}
+        </span>
+        <span className="panel-row-sub">{capitalizeFirst(row.reason)}</span>
+      </div>
+      <dl className="prop-prices">
+        <div>
+          <dt>Compra</dt>
+          <dd className="prop-num">{formatPesos(row.buyCents)}</dd>
+        </div>
+      </dl>
+      {pending ? (
+        <>
+          <div className="panel-field prop-field prop-brand">
+            <label htmlFor={`${key}-brand`}>Marca</label>
+            <select
+              id={`${key}-brand`}
+              value={d.brand}
+              onChange={(e) => p.onNewEdit?.(row.id, { brand: e.target.value })}
+            >
+              {row.brandId === null ? (
+                <option value={NEW_BRAND}>{`Crear marca «${row.brandText}»`}</option>
+              ) : null}
+              {extra ? <option value={row.brandId ?? ''}>{row.brandName}</option> : null}
+              {brands.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="panel-field prop-field">
+            <label htmlFor={`${key}-margin`}>Margen %</label>
+            <input
+              id={`${key}-margin`}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              className="prop-num"
+              value={d.marginText}
+              aria-invalid={d.error && edit?.field === 'margin' ? true : undefined}
+              aria-describedby={d.error ? `${key}-err` : undefined}
+              onChange={(e) => p.onNewEdit?.(row.id, { field: 'margin', text: e.target.value })}
+            />
+          </div>
+          <div className="panel-field prop-field">
+            <label htmlFor={`${key}-sell`}>Precio de venta</label>
+            <input
+              id={`${key}-sell`}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              className="prop-num"
+              value={d.sellText}
+              aria-invalid={d.error && edit?.field === 'sell' ? true : undefined}
+              aria-describedby={d.error ? `${key}-err` : undefined}
+              onChange={(e) => p.onNewEdit?.(row.id, { field: 'sell', text: e.target.value })}
+            />
+          </div>
+          {d.error ? (
+            <p id={`${key}-err`} role="alert" className="panel-error prop-new-error">
+              {d.error}
+            </p>
+          ) : null}
+          <div className="panel-row-actions">
+            <button
+              type="button"
+              className="btn btn-ok btn-sm"
+              aria-label={`Crear producto ${row.name}`}
+              disabled={busy || d.body === null}
+              onClick={() => p.onApproveNew?.(row)}
+            >
+              Crear producto
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              aria-label={`Rechazar ${row.name}`}
+              disabled={busy}
+              onClick={() => p.onRejectOther?.(row.id)}
+            >
+              Rechazar
+            </button>
+          </div>
+        </>
+      ) : null}
+    </li>
+  );
+}
+
+function DeactivationRow({ row, p }: { row: DeactivationReviewRow; p: PropuestasViewProps }) {
+  const pending = row.state === 'pending';
+  const decided = STATE_BADGE[row.state];
+  const busy = p.busy ?? false;
+  return (
+    <li className="panel-row prop-row">
+      <div className="panel-row-main">
+        <span className="panel-row-title">{row.partName}</span>
+        <span className="prop-badges">
+          <span className="badge">{row.brandName}</span>
+          {pending && !row.partActive ? <span className="badge">Ya está inactiva</span> : null}
+          {decided ? <span className={decided.cls}>{decided.text}</span> : null}
+        </span>
+        <span className="panel-row-sub">{capitalizeFirst(row.reason)}</span>
+      </div>
+      {pending ? (
+        <div className="panel-row-actions">
+          {canDeactivate(row) ? (
+            <button
+              type="button"
+              className="btn btn-ok btn-sm"
+              aria-label={`Desactivar ${row.partName}`}
+              disabled={busy}
+              onClick={() => p.onApproveDeactivation?.(row)}
+            >
+              Desactivar
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            aria-label={`Rechazar ${row.partName}`}
+            disabled={busy}
+            onClick={() => p.onRejectOther?.(row.id)}
+          >
+            Rechazar
+          </button>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
 function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps }) {
-  const pendingRows = batch.rows.filter((r) => r.state === 'pending');
-  const approvable = batch.rows.filter(canApprove);
-  const anyInvalid = approvable.some((r) => sellEdit(r, p.edits?.[r.id]).error !== null);
+  const pendingTotal = pendingCount(batch);
+  const approvableTotal = approvableCount(batch, p.newEdits);
+  const anyInvalid = batch.rows
+    .filter(canApprove)
+    .some((r) => sellEdit(r, p.edits?.[r.id]).error !== null);
   const asking = p.confirm?.batchId === batch.id ? p.confirm.kind : null;
   const busy = p.busy ?? false;
   const titleId = `prop-batch-${batch.id}`;
@@ -272,12 +576,12 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
             Claude · {batch.adminEmail} · {formatDateTime(batch.createdAt)}
           </span>
         </div>
-        {pendingRows.length > 0 && asking === null ? (
+        {pendingTotal > 0 && asking === null ? (
           <div className="panel-row-actions">
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              disabled={busy || anyInvalid || approvable.length === 0}
+              disabled={busy || anyInvalid || approvableTotal === 0}
               onClick={() => p.onAskBatch?.(batch, 'approve')}
             >
               Confirmar lote
@@ -296,8 +600,8 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
           <div className="panel-row-actions">
             <span className="panel-note">
               {asking === 'approve'
-                ? confirmQuestion(approvable.length)
-                : rejectQuestion(pendingRows.length)}
+                ? confirmQuestion(approvableTotal)
+                : rejectQuestion(pendingTotal)}
             </span>
             <button
               type="button"
@@ -313,11 +617,33 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
           </div>
         ) : null}
       </div>
-      <ul className="panel-rows">
-        {batch.rows.map((r) => (
-          <Row key={r.id} row={r} p={p} />
-        ))}
-      </ul>
+      {batch.rows.length > 0 ? (
+        <ul className="panel-rows">
+          {batch.rows.map((r) => (
+            <Row key={r.id} row={r} p={p} />
+          ))}
+        </ul>
+      ) : null}
+      {batch.newProducts.length > 0 ? (
+        <>
+          <h3 className="prop-kind">Productos nuevos</h3>
+          <ul className="panel-rows">
+            {batch.newProducts.map((r) => (
+              <NewProductRow key={r.id} row={r} p={p} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {batch.deactivations.length > 0 ? (
+        <>
+          <h3 className="prop-kind">Bajas</h3>
+          <ul className="panel-rows">
+            {batch.deactivations.map((r) => (
+              <DeactivationRow key={r.id} row={r} p={p} />
+            ))}
+          </ul>
+        </>
+      ) : null}
     </section>
   );
 }
@@ -330,7 +656,9 @@ export function PropuestasView(props: PropuestasViewProps) {
       <div className="panel-head">
         <div className="panel-head-text">
           <h1>Propuestas por revisar</h1>
-          <p className="panel-lead">Solo al confirmar cambia el precio.</p>
+          <p className="panel-lead">
+            Solo al confirmar cambia el precio, se crea el producto o se desactiva la pieza.
+          </p>
         </div>
       </div>
       {loadError ? (
@@ -365,6 +693,8 @@ export function Propuestas() {
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [list, setList] = useState<ReviewList | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [brands, setBrands] = useState<Pick<BrandWithCount, 'id' | 'name'>[]>([]);
+  const [newEdits, setNewEdits] = useState<Record<string, NewEdit>>({});
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -395,6 +725,15 @@ export function Propuestas() {
     if (session) load();
   }, [session]);
 
+  // Brands load once for the "Marca" select; without them the matched brand still shows.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load once the session is known
+  useEffect(() => {
+    if (!session) return;
+    fetchBrands().then((r) => {
+      if (r.kind === 'ok') setBrands(r.brands);
+    });
+  }, [session]);
+
   /** Runs a decision, then reloads from the server and shows the outcome. */
   async function run<T extends { kind: string }>(
     call: () => Promise<T | DecideFailure>,
@@ -414,7 +753,10 @@ export function Propuestas() {
     }
     setConfirm(null);
     if (r.kind === 'ok') {
-      setEdits((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !clear.includes(k))));
+      const keep = <V,>(e: Record<string, V>) =>
+        Object.fromEntries(Object.entries(e).filter(([k]) => !clear.includes(k)));
+      setEdits(keep);
+      setNewEdits(keep);
     }
     await load();
     setBusy(false);
@@ -438,6 +780,8 @@ export function Propuestas() {
         list={list}
         loadError={loadError}
         edits={edits}
+        brands={brands}
+        newEdits={newEdits}
         confirm={confirm}
         notice={notice}
         error={error}
@@ -448,6 +792,36 @@ export function Propuestas() {
             () => approve(row.id, editedCents(row)),
             (r) => (r.changed ? MSG_PRICE_UPDATED : MSG_UNCHANGED),
             [row.id],
+          )
+        }
+        onNewEdit={(id, patch) =>
+          setNewEdits((e) => {
+            const prev = e[id] ?? {};
+            // Typing in the other field starts over; picking a brand keeps what was typed.
+            return { ...e, [id]: { ...prev, ...patch } };
+          })
+        }
+        onApproveNew={(row) => {
+          const body = newProductDecision(row, newEdits[row.id]).body;
+          if (!body) return;
+          return run(
+            () => approve(row.id, body),
+            () => MSG_PRODUCT_CREATED,
+            [row.id],
+          );
+        }}
+        onApproveDeactivation={(row) =>
+          run(
+            () => approve(row.id),
+            () => MSG_DEACTIVATED,
+            [row.id],
+          )
+        }
+        onRejectOther={(id) =>
+          run(
+            () => reject(id),
+            () => MSG_REJECTED,
+            [id],
           )
         }
         onRejectRow={(row) =>
@@ -464,7 +838,9 @@ export function Propuestas() {
         }}
         onConfirmBatch={(batch) => {
           const kind = confirm?.kind;
-          const ids = batch.rows.map((r) => r.id);
+          const ids = [...batch.rows, ...batch.newProducts, ...batch.deactivations].map(
+            (r) => r.id,
+          );
           if (kind === 'reject') {
             return run(
               () => rejectBatch(batch.id),
@@ -478,8 +854,8 @@ export function Propuestas() {
             if (cents !== undefined) sell[r.id] = cents;
           }
           return run(
-            () => approveBatch(batch.id, sell),
-            (r) => batchApprovedMessage(r.approved, r.left),
+            () => approveBatch(batch.id, sell, readyNewProducts(batch, newEdits)),
+            (r) => batchApprovedMessage(r.approved, r.left, r.needsMargin),
             ids,
           );
         }}

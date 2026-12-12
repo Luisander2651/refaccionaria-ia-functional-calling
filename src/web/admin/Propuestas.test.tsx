@@ -1,16 +1,27 @@
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { ReviewBatch, ReviewList, ReviewRow } from '../../../shared/proposals';
+import type {
+  DeactivationReviewRow,
+  NewProductReviewRow,
+  ReviewBatch,
+  ReviewList,
+  ReviewRow,
+} from '../../../shared/proposals';
 import { AdminShell } from './AdminHome';
 import {
+  approvableCount,
   batchApprovedMessage,
   batchRejectedMessage,
   canApprove,
   changeText,
   confirmQuestion,
   failureMessage,
+  NEW_BRAND,
+  newProductDecision,
   PropuestasView,
   type PropuestasViewProps,
+  pendingCount,
+  readyNewProducts,
   rejectQuestion,
   sellEdit,
   sellText,
@@ -63,7 +74,7 @@ describe('CA-10: screen', () => {
     const html = render();
     for (const t of [
       '<h1>Propuestas por revisar</h1>',
-      'Solo al confirmar cambia el precio.',
+      'Solo al confirmar cambia el precio, se crea el producto o se desactiva la pieza.',
       'Lista de precios de noviembre',
       'Claude · mario@example.com · 28 nov 2026, 12:41',
       'Rodillo 1',
@@ -161,14 +172,14 @@ describe('CA-10: screen', () => {
   test('inline confirm of the batch', () => {
     const b = batch(1, [row(1), row(2)]);
     const approve = render({ list: list([b]), confirm: { batchId: b.id, kind: 'approve' } });
-    expect(approve).toContain('¿Confirmar los 2 precios de este lote?');
+    expect(approve).toContain('¿Confirmar los 2 cambios de este lote?');
     expect(approve).toContain('Sí, confirmar');
     expect(approve).toContain('Cancelar');
     expect(approve).not.toContain('Rechazar lote');
     const rej = render({ list: list([b]), confirm: { batchId: b.id, kind: 'reject' } });
     expect(rej).toContain('¿Rechazar las 2 propuestas de este lote?');
     expect(rej).toContain('Sí, rechazar');
-    expect(confirmQuestion(12)).toBe('¿Confirmar los 12 precios de este lote?');
+    expect(confirmQuestion(12)).toBe('¿Confirmar los 12 cambios de este lote?');
     expect(rejectQuestion(1)).toBe('¿Rechazar las 1 propuestas de este lote?');
   });
   test('an invalid sell price shows the error and disables Confirmar (row and batch)', () => {
@@ -236,9 +247,9 @@ describe('helpers', () => {
     expect(changeText(10000, 10000)).toBe('0 %');
   });
   test('messages', () => {
-    expect(batchApprovedMessage(3, 0)).toBe('Lote confirmado: 3 precios actualizados.');
+    expect(batchApprovedMessage(3, 0)).toBe('Lote confirmado: 3 cambios aplicados.');
     expect(batchApprovedMessage(3, 2)).toBe(
-      'Lote confirmado: 3 precios actualizados. 2 se quedaron pendientes.',
+      'Lote confirmado: 3 cambios aplicados. 2 se quedaron pendientes.',
     );
     expect(batchRejectedMessage(4)).toBe('Lote rechazado: 4 propuestas.');
     expect(failureMessage({ kind: 'inactive' })).toBe('La refacción está inactiva.');
@@ -295,5 +306,205 @@ describe('navigation and banner', () => {
     expect(many).toContain('href="/admin/propuestas"');
     expect(many).toContain('Revisar');
     expect(proposalsBanner(1)).toBe('Tienes 1 propuesta por revisar.');
+  });
+});
+
+// Spec 029 CA-9 and CA-10: new-product and deactivation rows.
+const newRow = (n: number, over: Partial<NewProductReviewRow> = {}): NewProductReviewRow => ({
+  id: id(300 + n),
+  name: `Resorte ${n}`,
+  buyCents: 1250,
+  brandText: 'Lenin',
+  brandId: id(500),
+  brandName: 'Lenin',
+  duplicate: null,
+  reason: 'no está en el catálogo',
+  state: 'pending',
+  createdPartId: null,
+  ...over,
+});
+const deact = (n: number, over: Partial<DeactivationReviewRow> = {}): DeactivationReviewRow => ({
+  id: id(400 + n),
+  partId: id(600 + n),
+  partName: `Engrane ${n}`,
+  brandName: 'Celorio',
+  partActive: true,
+  reason: 'ya no se vende',
+  state: 'pending',
+  ...over,
+});
+const withKinds = (
+  np: NewProductReviewRow[],
+  de: DeactivationReviewRow[],
+  rows: ReviewRow[] = [],
+) => batch(1, rows, { newProducts: np, deactivations: de });
+const brands = [
+  { id: id(500), name: 'Lenin' },
+  { id: id(501), name: 'Verdugo' },
+];
+
+describe('CA-9: new-product rows', () => {
+  test('headings, plain name, capitalized reason and matched brand selected', () => {
+    const html = render({ list: list([withKinds([newRow(1)], [deact(1)])]), brands });
+    for (const t of [
+      'Productos nuevos',
+      'Bajas',
+      'Resorte 1',
+      'No está en el catálogo',
+      '$12.50',
+    ]) {
+      expect(html).toContain(t);
+    }
+    expect(html).toContain(`<option value="${id(500)}" selected="">Lenin</option>`);
+    expect(html).not.toContain('Crear marca');
+    expect(html).toContain('Margen %');
+    expect(html).toContain('Crear producto');
+    expect(html).toContain('aria-label="Rechazar Resorte 1"');
+  });
+  test('without a matched brand the select offers to create it, selected', () => {
+    const html = render({
+      list: list([
+        withKinds([newRow(1, { brandId: null, brandName: null, brandText: 'Nueva' })], []),
+      ]),
+      brands,
+    });
+    expect(html).toContain(`<option value="${NEW_BRAND}" selected="">Crear marca «Nueva»</option>`);
+    expect(
+      newProductDecision(newRow(1, { brandId: null, brandText: 'Nueva' }), {
+        field: 'margin',
+        text: '40',
+      }).body,
+    ).toEqual({ marginBp: 4000, newBrand: 'Nueva' });
+  });
+  test('"Necesita margen" and a disabled Crear producto until the price is valid', () => {
+    const html = render({ list: list([withKinds([newRow(1)], [])]), brands });
+    expect(html).toContain('Necesita margen');
+    expect(html).toMatch(/<button[^>]*aria-label="Crear producto Resorte 1"[^>]*disabled=""/);
+    const ok = render({
+      list: list([withKinds([newRow(1)], [])]),
+      brands,
+      newEdits: { [id(301)]: { field: 'margin', text: '40' } },
+    });
+    expect(ok).not.toContain('Necesita margen');
+    expect(ok).not.toMatch(/<button[^>]*aria-label="Crear producto Resorte 1"[^>]*disabled=""/);
+    const bad = render({
+      list: list([withKinds([newRow(1)], [])]),
+      brands,
+      newEdits: { [id(301)]: { field: 'sell', text: '10.00' } },
+    });
+    expect(bad).toContain('role="alert"');
+    expect(bad).toMatch(/<button[^>]*aria-label="Crear producto Resorte 1"[^>]*disabled=""/);
+  });
+  test('margin and sell price fill each other and only the typed one is sent', () => {
+    const r = newRow(1);
+    const m = newProductDecision(r, { field: 'margin', text: '40' });
+    expect(m.sellText).toBe('20.00');
+    expect(m.body).toEqual({ marginBp: 4000, brandId: id(500) });
+    const sl = newProductDecision(r, { field: 'sell', text: '22.00' });
+    expect(sl.marginText).toBe('76');
+    expect(sl.body).toEqual({ sellCents: 2200, brandId: id(500) });
+    expect(newProductDecision(r, { field: 'sell', text: 'abc' }).error).not.toBeNull();
+    expect(newProductDecision(r, { field: 'margin', text: '4x' }).body).toBeNull();
+    expect(newProductDecision(r, { field: 'margin', text: '' }).error).toBeNull();
+    expect(newProductDecision(r, { brand: id(501) }).brand).toBe(id(501));
+  });
+  test('a possible duplicate links to the part; inactive says so', () => {
+    const dup = (active: boolean) =>
+      render({
+        list: list([
+          withKinds([newRow(1, { duplicate: { id: id(700), name: 'Resorte viejo', active } })], []),
+        ]),
+        brands,
+      });
+    const a = dup(true);
+    expect(a).toContain(`href="/admin/refacciones/${id(700)}"`);
+    expect(a).toContain('Posible duplicado: Resorte viejo');
+    expect(a).not.toContain('(inactiva)');
+    expect(dup(false)).toContain('Posible duplicado: Resorte viejo (inactiva)');
+  });
+  test('decided rows show their state and no actions', () => {
+    const html = render({
+      list: list([
+        withKinds([newRow(1, { state: 'approved' })], [deact(1, { state: 'rejected' })]),
+      ]),
+      brands,
+    });
+    expect(html).toContain('Confirmada');
+    expect(html).toContain('Rechazada');
+    expect(html).not.toContain('Crear producto');
+    expect(html).not.toContain('aria-label="Rechazar');
+  });
+  test("Claude's text is escaped", () => {
+    const evil = '<img src=x onerror=alert(1)>';
+    const html = render({
+      list: list([
+        withKinds(
+          [newRow(1, { name: evil, reason: evil, brandId: null, brandText: evil })],
+          [deact(1, { partName: evil, reason: evil })],
+        ),
+      ]),
+    });
+    expect(html).not.toContain('<img');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+});
+
+describe('CA-9: deactivation rows', () => {
+  test('active part: Desactivar and Rechazar', () => {
+    const html = render({ list: list([withKinds([], [deact(1)])]) });
+    expect(html).toContain('Engrane 1');
+    expect(html).toContain('Celorio');
+    expect(html).toContain('Ya no se vende');
+    expect(html).toContain('aria-label="Desactivar Engrane 1"');
+    expect(html).toContain('aria-label="Rechazar Engrane 1"');
+    expect(html).not.toContain('Ya está inactiva');
+  });
+  test('inactive part: "Ya está inactiva" and only Rechazar', () => {
+    const html = render({ list: list([withKinds([], [deact(1, { partActive: false })])]) });
+    expect(html).toContain('Ya está inactiva');
+    expect(html).not.toContain('aria-label="Desactivar');
+    expect(html).toContain('aria-label="Rechazar Engrane 1"');
+  });
+  test('a batch with no price rows renders', () => {
+    const html = render({ list: list([withKinds([], [deact(1)])]) });
+    expect(html).toContain('Confirmar lote');
+    expect(html).not.toContain('Cambios de precio');
+  });
+});
+
+describe('batch counts and messages across kinds', () => {
+  const b = withKinds(
+    [newRow(1), newRow(2), newRow(3, { state: 'approved' })],
+    [deact(1), deact(2, { partActive: false })],
+    [row(1), row(2, { partActive: false })],
+  );
+  test('confirm counts price rows, active deactivations and ready products', () => {
+    const edits = { [id(301)]: { field: 'margin' as const, text: '40' } };
+    expect(approvableCount(b, undefined)).toBe(2); // 1 price + 1 deactivation
+    expect(approvableCount(b, edits)).toBe(3);
+    expect(Object.keys(readyNewProducts(b, edits))).toEqual([id(301)]);
+    expect(pendingCount(b)).toBe(6); // 2 price + 2 products + 2 deactivations (approved one excluded)
+    const html = render({
+      list: list([b]),
+      newEdits: edits,
+      confirm: { batchId: b.id, kind: 'approve' },
+    });
+    expect(html).toContain('¿Confirmar los 3 cambios de este lote?');
+    const rej = render({ list: list([b]), confirm: { batchId: b.id, kind: 'reject' } });
+    expect(rej).toContain('¿Rechazar las 6 propuestas de este lote?');
+  });
+  test('messages and failures', () => {
+    expect(batchApprovedMessage(2, 1, 1)).toBe(
+      'Lote confirmado: 2 cambios aplicados. 1 productos nuevos necesitan margen.',
+    );
+    expect(batchApprovedMessage(2, 3, 1)).toBe(
+      'Lote confirmado: 2 cambios aplicados. 1 productos nuevos necesitan margen. 2 se quedaron pendientes.',
+    );
+    expect(failureMessage({ kind: 'needs_margin' })).toBe(
+      'Escribe el margen o el precio de venta.',
+    );
+    expect(failureMessage({ kind: 'invalid_brand' })).toBe('Elige una marca válida.');
+    expect(failureMessage({ kind: 'brand_not_found' })).toBe('Esa marca ya no existe; elige otra.');
+    expect(failureMessage({ kind: 'inactive' })).toBe('La refacción está inactiva.');
   });
 });

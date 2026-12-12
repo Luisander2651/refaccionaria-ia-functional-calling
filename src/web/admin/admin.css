@@ -879,6 +879,19 @@ a.panel-row-title:hover {
 .prop-field {
   flex: 0 1 160px;
 }
+.prop-kind {
+  margin: 16px 0 8px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: var(--text-h3);
+}
+.prop-brand {
+  flex: 1 1 220px;
+}
+.prop-new-error {
+  flex: 1 1 100%;
+  margin: 0;
+}
 .parts-proposals {
   align-items: center;
 }

@@ -1,8 +1,8 @@
 import {
   ApproveAnswer,
   type ApproveBody,
-  type BatchApproveBody,
   BatchApproveAnswer,
+  type BatchApproveBody,
   BatchRejectAnswer,
   PendingCount,
   ProposalError,
