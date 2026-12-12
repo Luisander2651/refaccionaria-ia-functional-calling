@@ -47,6 +47,8 @@ const batch = (n: number, rows: ReviewRow[], over: Partial<ReviewBatch> = {}): R
   adminEmail: 'mario@example.com',
   createdAt: new Date(2026, 10, 28, 12, 41).toISOString(),
   rows,
+  newProducts: [],
+  deactivations: [],
   ...over,
 });
 const list = (batches: ReviewBatch[]): ReviewList => ({

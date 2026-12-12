@@ -25,6 +25,10 @@ export type DecideFailure =
   | { kind: 'stale' }
   | { kind: 'inactive' }
   | { kind: 'invalid_price'; reason?: string }
+  // Spec 029: new products.
+  | { kind: 'needs_margin' }
+  | { kind: 'invalid_brand' }
+  | { kind: 'brand_not_found' }
   | { kind: 'error' };
 
 export type ApproveResult = { kind: 'ok'; changed: boolean } | DecideFailure;

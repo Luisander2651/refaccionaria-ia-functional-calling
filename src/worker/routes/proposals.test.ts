@@ -3,7 +3,7 @@ import { ReviewList } from '../../../shared/proposals';
 import { createApp } from '../app';
 import type { Env } from '../env';
 import { createBrand } from '../services/brands';
-import { proposePriceChanges } from '../services/proposals';
+import { proposeNewProducts, proposePriceChanges } from '../services/proposals';
 import { createLocalEnv } from '../testing/localEnv';
 import { adminSession, insertTestPart } from '../testing/session';
 
@@ -119,4 +119,26 @@ test('CA-3 / CA-7: invalid typed price is 400 with its reason; approving twice i
   expect(await again.json()).toEqual({ error: 'already', state: 'approved' });
   const batch = await call('POST', `/proposal-batches/${batchId}/approve`, {});
   expect(await batch.json()).toEqual({ approved: 0, unchanged: 0, left: [] });
+});
+
+test('spec 029 CA-8: new-product approvals refuse fields the client must not set', async () => {
+  const out = await proposeNewProducts(env, adminId, {
+    origen: 'x',
+    productos: [{ nombre: 'Resorte 029', compra: 10, marca: 'Toledo', motivo: 'm' }],
+  });
+  if (out.kind !== 'ok') throw new Error('setup');
+  const id = out.value.creadas[0]?.propuesta as string;
+  for (const body of [
+    { marginBp: 3000, name: 'Otro' },
+    { marginBp: 3000, buyCents: 1 },
+    { marginBp: 3000, partId: crypto.randomUUID() },
+    { marginBp: 3000, sellCents: 2000 },
+  ]) {
+    expect((await call('POST', `/proposals/${id}/approve`, body)).status).toBe(400);
+  }
+  expect((await call('POST', `/proposals/${id}/approve`, {})).status).toBe(400);
+  const ok = await call('POST', `/proposals/${id}/approve`, { marginBp: 3000 });
+  expect(ok.status).toBe(200);
+  const body = (await ok.json()) as { partId?: string };
+  expect(body.partId).toMatch(/^[0-9a-f-]{36}$/);
 });

@@ -706,3 +706,17 @@ Decided by: Mario Gutierrez, approving spec 027.
 - **Discarded alternatives:** refusing the line when the name exists.
 - **What changes:** `funcionamiento.md` §6.5; specs 027 and 029.
 - **For non-programmers:** if Claude proposes a product that looks like one you already have, it tells you, and you decide.
+
+## 054 — Approving new products and deactivations in the panel (2026-12-12)
+
+Decided by: Mario Gutierrez, approving spec 029.
+
+- **What was decided:**
+  - A new product is created with the name and buy price **of the proposal**; the admin chooses the brand (an existing one, or creates the one Claude sent; an existing name key is reused) and types the margin or the sell price (decisions 006, 012).
+  - A deactivation is applied if the part is still active, even if its prices or name changed after the proposal.
+  - Approving a batch applies its price changes and deactivations; a new product is created only when its margin (or sell price) and brand come with the request; otherwise it stays pending as "needs margin".
+  - Every approval writes its audit entry (`create` or `deactivate`, origin "proposal") in the same D1 batch.
+- **Why:** the margin can't have a default (decision 006); a deactivation doesn't depend on the price; a batch must not stall on the rows that need a decision.
+- **Discarded alternatives:** editing name or buy price before creating; refusing a deactivation when the part changed; failing the whole batch.
+- **What changes:** `funcionamiento.md` §6.7–6.8; spec 029.
+- **For non-programmers:** to create a product Claude proposed you pick the brand and the margin; deactivations apply with one click; a batch confirms everything that is ready.

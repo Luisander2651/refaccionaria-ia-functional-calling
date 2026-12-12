@@ -251,12 +251,111 @@ function reviewQuery(binding: D1Database, where: SQL) {
 }
 export type ReviewRow = Awaited<ReturnType<typeof reviewQuery>>[number];
 
-/** Every row of the batches that still have a pending row, newest batch first. */
+/** The batches with a pending proposal of any kind (specs 014, 029). */
+const PENDING_BATCHES = sql`(SELECT ${price_proposals.batch_id} FROM ${price_proposals} WHERE ${price_proposals.state} = 'pending'
+  UNION SELECT ${new_product_proposals.batch_id} FROM ${new_product_proposals} WHERE ${new_product_proposals.state} = 'pending'
+  UNION SELECT ${deactivation_proposals.batch_id} FROM ${deactivation_proposals} WHERE ${deactivation_proposals.state} = 'pending')`;
+
+/** Every price row of the batches that still have a pending proposal, newest batch first. */
 export async function pendingBatchRows(binding: D1Database): Promise<ReviewRow[]> {
-  return reviewQuery(
-    binding,
-    sql`${price_proposals.batch_id} IN (SELECT ${price_proposals.batch_id} FROM ${price_proposals} WHERE ${price_proposals.state} = 'pending')`,
-  );
+  return reviewQuery(binding, sql`${price_proposals.batch_id} IN ${PENDING_BATCHES}`);
+}
+
+/** The batches with a pending proposal of any kind, with their admin, newest first (spec 029). */
+export async function pendingBatches(binding: D1Database) {
+  return batchesWhere(binding, sql`${proposal_batches.id} IN ${PENDING_BATCHES}`);
+}
+
+export async function batchById(binding: D1Database, id: string) {
+  return (await batchesWhere(binding, eq(proposal_batches.id, id)))[0] ?? null;
+}
+
+function batchesWhere(binding: D1Database, where: SQL) {
+  return db(binding)
+    .select({
+      id: proposal_batches.id,
+      origin: proposal_batches.origin,
+      channel: proposal_batches.channel,
+      created_at: proposal_batches.created_at,
+      admin_email: admins.email,
+    })
+    .from(proposal_batches)
+    .innerJoin(admins, eq(admins.id, proposal_batches.admin_id))
+    .where(where)
+    .orderBy(desc(proposal_batches.created_at), asc(proposal_batches.id));
+}
+
+/** New-product proposals with their matched brand and a possible duplicate (spec 029). */
+function newProductQuery(binding: D1Database, where: SQL) {
+  // A part with the proposal's name key now (decision 053): one, active ones first.
+  const dupWhere = sql`FROM parts p WHERE p.search_key = ${new_product_proposals.name_key} ORDER BY p.active DESC, p.id LIMIT 1`;
+  return db(binding)
+    .select({
+      id: new_product_proposals.id,
+      batch_id: new_product_proposals.batch_id,
+      name: new_product_proposals.name,
+      buy_cents: new_product_proposals.buy_cents,
+      brand_text: new_product_proposals.brand_text,
+      brand_id: new_product_proposals.brand_id,
+      brand_name: brands.name,
+      dup_id: sql<string | null>`(SELECT p.id ${dupWhere})`,
+      dup_name: sql<string | null>`(SELECT p.name ${dupWhere})`,
+      dup_active: sql<number | null>`(SELECT p.active ${dupWhere})`,
+      reason: new_product_proposals.reason,
+      state: new_product_proposals.state,
+      created_part_id: new_product_proposals.created_part_id,
+      batch_origin: proposal_batches.origin,
+    })
+    .from(new_product_proposals)
+    .innerJoin(proposal_batches, eq(proposal_batches.id, new_product_proposals.batch_id))
+    .leftJoin(brands, eq(brands.id, new_product_proposals.brand_id))
+    .where(where)
+    .orderBy(asc(new_product_proposals.created_at), asc(new_product_proposals.id));
+}
+export type NewProductReviewDbRow = Awaited<ReturnType<typeof newProductQuery>>[number];
+
+export function newProductRowsOfBatches(binding: D1Database, batchIds: string[]) {
+  return newProductQuery(binding, inJson(new_product_proposals.batch_id, batchIds));
+}
+
+export async function newProductRow(binding: D1Database, id: string) {
+  return (await newProductQuery(binding, eq(new_product_proposals.id, id)))[0] ?? null;
+}
+
+/** Deactivation proposals with their part's current state (spec 029). */
+function deactivationQuery(binding: D1Database, where: SQL) {
+  return db(binding)
+    .select({
+      id: deactivation_proposals.id,
+      batch_id: deactivation_proposals.batch_id,
+      part_id: deactivation_proposals.part_id,
+      part_name: parts.name,
+      brand_name: brands.name,
+      part_active: parts.active,
+      part_updated_at: parts.updated_at,
+      reason: deactivation_proposals.reason,
+      state: deactivation_proposals.state,
+      batch_origin: proposal_batches.origin,
+    })
+    .from(deactivation_proposals)
+    .innerJoin(proposal_batches, eq(proposal_batches.id, deactivation_proposals.batch_id))
+    .innerJoin(parts, eq(parts.id, deactivation_proposals.part_id))
+    .innerJoin(brands, eq(brands.id, parts.brand_id))
+    .where(where)
+    .orderBy(asc(deactivation_proposals.created_at), asc(deactivation_proposals.id));
+}
+export type DeactivationReviewDbRow = Awaited<ReturnType<typeof deactivationQuery>>[number];
+
+export function deactivationRowsOfBatches(binding: D1Database, batchIds: string[]) {
+  return deactivationQuery(binding, inJson(deactivation_proposals.batch_id, batchIds));
+}
+
+export async function deactivationRow(binding: D1Database, id: string) {
+  return (await deactivationQuery(binding, eq(deactivation_proposals.id, id)))[0] ?? null;
+}
+
+export function priceRowsOfBatches(binding: D1Database, batchIds: string[]) {
+  return reviewQuery(binding, inJson(price_proposals.batch_id, batchIds));
 }
 
 export async function reviewRowsOfBatch(binding: D1Database, batchId: string) {
@@ -267,13 +366,17 @@ export async function reviewRow(binding: D1Database, id: string): Promise<Review
   return (await reviewQuery(binding, eq(price_proposals.id, id)))[0] ?? null;
 }
 
+/** Pending proposals of every kind (specs 014, 029). */
 export async function countPending(binding: D1Database): Promise<number> {
   const row = await db(binding)
-    .select({ n: count() })
-    .from(price_proposals)
-    .where(eq(price_proposals.state, 'pending'))
+    .select({
+      n: sql<number>`(SELECT count(*) FROM ${price_proposals} WHERE ${price_proposals.state} = 'pending')
+        + (SELECT count(*) FROM ${new_product_proposals} WHERE ${new_product_proposals.state} = 'pending')
+        + (SELECT count(*) FROM ${deactivation_proposals} WHERE ${deactivation_proposals.state} = 'pending')`,
+    })
+    .from(sql`(SELECT 1)`)
     .get();
-  return row?.n ?? 0;
+  return Number(row?.n ?? 0);
 }
 
 export async function proposalStates(binding: D1Database, ids: string[]) {
@@ -495,4 +598,12 @@ export async function listDeactivationRows(binding: D1Database, f: ProposalFilte
     db(binding).select({ n: count() }).from(deactivation_proposals).where(where).get(),
   ]);
   return { rows, total: total?.n ?? 0 };
+}
+
+/** Brands by id (spec 029: the brand the admin picked for new products). */
+export async function findBrandsByIds(binding: D1Database, ids: string[]) {
+  return db(binding)
+    .select({ id: brands.id, name: brands.name, name_key: brands.name_key })
+    .from(brands)
+    .where(inJson(brands.id, ids));
 }
