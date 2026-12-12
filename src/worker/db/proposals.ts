@@ -6,7 +6,7 @@
  * 200-line call never goes row by row: the lines travel as ONE bound JSON value and SQLite
  * unpacks them with `json_each` (Drizzle's `sql` tag; the JSON paths are constants).
  */
-import { and, asc, type Column, count, desc, eq, gt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, type Column, count, desc, eq, type SQL, sql } from 'drizzle-orm';
 import { db } from './client';
 import {
   admins,

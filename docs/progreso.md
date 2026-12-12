@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 029: review new products and deactivations in the panel (branch `spec/029-review-new-and-deactivation`)
+
+- **Done:** Mario approved spec 029 (decision 054). API: approve a new product (brand picked or created, margin or sell price; part + `create` audit + proposal in one batch), approve a deactivation (`deactivate` audit), reject either, mixed batches; the pending count covers every kind. Screen: "Productos nuevos" and "Bajas" in "Propuestas por revisar" (T2 by `odd:implementador`; the first run was cut by the usage limit and redone). Docs. PR opened.
+- **Tests:** 615 pass. Types, Biome and build pass.
+- **Security:** `/odd:seguridad`: no critical, high or medium.
+
+**Untested:** the screen in a browser; CA-12 of 027 and 029 by hand after 0.9.0.
+
+**Next:** merge; release 0.9.0 (specs 027, 028, 029; migration `new_and_deactivation_proposals`); CA-12 of 027 and 029.
+
 ## 2026-12-12 — Spec 027: new-product and deactivation proposals from Claude (branch `spec/027-mcp-new-and-deactivation-proposals`)
 
 - **Done:** Mario decided 0.8.1 isn't released alone: spec 028 ships with 0.9.0. Spec 027 split (Claude side here, panel review in 029) and approved (decision 053: possible duplicates warned, not blocked). Migration `new_and_deactivation_proposals`; `proponer_alta`, `proponer_baja`, `listar_propuestas` by kind, `bajaPendiente` in `obtener_detalle`; 24-hour limit across kinds. Docs. PR opened.

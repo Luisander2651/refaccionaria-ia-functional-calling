@@ -726,7 +726,6 @@ export function Propuestas() {
   }, [session]);
 
   // Brands load once for the "Marca" select; without them the matched brand still shows.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: load once the session is known
   useEffect(() => {
     if (!session) return;
     fetchBrands().then((r) => {

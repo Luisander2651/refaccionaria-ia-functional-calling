@@ -126,8 +126,8 @@ describe('CA-10: screen', () => {
     expect(html).not.toContain('aria-label="Confirmar Rodillo 2"');
     expect(html).toContain('aria-label="Rechazar Rodillo 2"');
     expect(html).not.toContain('aria-label="Rechazar Rodillo 3"');
-    expect(html).not.toContain('id="prop-sell-' + id(3));
-    expect(html).not.toContain('id="prop-sell-' + id(2));
+    expect(html).not.toContain(`id="prop-sell-${id(3)}`);
+    expect(html).not.toContain(`id="prop-sell-${id(2)}`);
   });
   test('a row without a valid price offers only Rechazar', () => {
     const html = render({ list: list([batch(1, [row(1, { proposed: null })])]) });

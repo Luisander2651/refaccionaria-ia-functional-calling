@@ -116,7 +116,11 @@ As in Scope, inside spec 014's screen; the brand list from `GET /api/admin/brand
 
 ## Task plan
 
-Filled when implementation starts.
+| Task | Files | Criteria | Risk | Done by | Depends on |
+| ---- | ----- | -------- | ---- | ------- | ---------- |
+| T1 | `shared/proposals.ts`, `db/proposals.ts` (review reads), `db/approvals.ts` (writes), `services/approval.ts`, `routes/proposals.ts`, tests | CA-1 to CA-8 | High (S-08, S-12) | Main session | — |
+| T2 | `src/web/api/proposals.ts`, `src/web/admin/Propuestas.tsx`, `admin.css`, tests | CA-9 to CA-11 | Medium | `odd:implementador` (worktree) | T1 |
+| T3 | Docs, `/odd:seguridad` | — | Low | Main session | T2 |
 
 ## Open questions that affect it
 
@@ -124,7 +128,18 @@ Filled when implementation starts.
 
 ## Implementation notes
 
-—
+- **As planned**, with these details:
+  - `ReviewBatch` keeps `rows` (price, spec 014) and gains `newProducts` and `deactivations`, so the spec 014 screen kept working while T2 was built.
+  - One approval path for every kind: `writeApprovals` takes price changes, new brands, new products and deactivations as JSON values and writes them in one D1 batch with a fixed number of statements (brands, parts, `create` audits, proposals; deactivation audits, parts, proposals). A batch of any size costs 6 D1 calls (the CA-6 bound of spec 014 moved from 4 to 6: the batch and its three kinds are read first).
+  - The possible duplicate is recomputed when listing (a part with the name key now, active first).
+  - A new product with no brand chosen uses the brand matched when proposing; with none matched it is `invalid_brand`.
+  - The tests found a bug in the first version: rejecting a decided proposal answered "ok"; fixed (the pending check comes first again).
+  - **T2 (by `odd:implementador`, reviewed):** the first agent was stopped by the usage limit before saving anything; a second run built the screen. Departures: "Confirmar lote" skips new-product rows without valid decisions instead of blocking; "Rechazar lote" counts every pending row; the design's older "Productos nuevos" layout (checkboxes, note lines) is not followed (decision 054). Review: two unused `biome-ignore` comments and an unused import removed.
+- **Tests:** 615 pass. Types, Biome and build pass.
+- **Architecture:** respects A-1 to A-7 (`services/approval.ts` + `db/approvals.ts` stay the only proposal code that writes the catalog; the A-3 checks still forbid them from `mcp/`).
+- **Design:** system v1 (tokens and shared classes); departures in decision 054 and `diseno/LEEME.md`.
+- **Security (`/odd:seguridad`):** no critical, high or medium. S-08 (name and buy price from the proposal, client sends only margin or sell price and brand, pending check, idempotent), S-12 (audit in the same batch), S-01 (session, Origin, strict bodies) and S-07 (Claude's text as text) reviewed with their tests. `bun audit`: only the known esbuild dev advisory.
+- **Untested:** the screen in a browser; CA-12 by hand after 0.9.0.
 
 ### Consumo
 
@@ -133,9 +148,11 @@ Rama `spec/029-review-new-and-deactivation` en este equipo (plugin odd 0.4.0). L
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 7,099 | 1,425,818 | 6,005 | 0 | $0.44 |
-| **Total** | claude-opus-5-5 | 3 | 7,099 | 1,425,818 | 6,005 |  | $0.44 |
+| Sesión principal | claude-opus-5-5 | 33 | 56,282 | 16,616,037 | 45,408 | 11 | $4.51 |
+| odd:implementador: Spec 029 T2 review screen rows | claude-sonnet-5-5 | 1 | 16,045 | 0 | 208 | 0 | $0.04 |
+| **Total** | claude-opus-5-5 | 33 | 56,282 | 16,616,037 | 45,408 |  | $4.51 |
+| **Total** | claude-sonnet-5-5 | 1 | 16,045 | 0 | 208 |  | $0.04 |
 
-**Costo estimado total:** $0.44 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/029-review-new-and-deactivation","carril":null,"version":"0.4.0","desde":"2026-12-12T21:23:58.422Z","respuestas":3,"entrada":6,"escrituraCache":7093,"lecturaCache":1425818,"salida":6005,"minutos":0,"costo":0.4407526,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":7093,"lecturaCache":1425818,"salida":6005}}} -->
+**Costo estimado total:** $4.55 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/029-review-new-and-deactivation","carril":null,"version":"0.4.0","desde":"2026-12-12T21:23:58.422Z","respuestas":34,"entrada":72,"escrituraCache":72255,"lecturaCache":16616037,"salida":45616,"minutos":11,"costo":4.5548989,"porModelo":{"claude-opus-5-5":{"respuestas":33,"entrada":70,"escrituraCache":56212,"lecturaCache":16616037,"salida":45408},"claude-sonnet-5-5":{"respuestas":1,"entrada":2,"escrituraCache":16043,"lecturaCache":0,"salida":208}}} -->
 <!-- /odd-consumo:rama:spec/029-review-new-and-deactivation -->
