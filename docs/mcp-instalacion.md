@@ -2,7 +2,7 @@
 
 ## What it is
 
-Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. It has the read tools `buscar_refaccion` and `obtener_detalle` (spec 018) the price proposal tools `proponer_cambio_precio` and `listar_propuestas` (spec 019), and `proponer_alta` and `proponer_baja` (spec 027); see "Tools" below. Reviewing new products and deactivations in the panel arrives in spec 029.
+Claude Desktop connects to the admin panel through a **custom connector**. The connector points to our MCP server at `/mcp`, and Claude uses it to look up spare parts and to propose price changes, new products and removals. It has the read tools `buscar_refaccion` and `obtener_detalle` (spec 018) the price proposal tools `proponer_cambio_precio` and `listar_propuestas` (spec 019), and `proponer_alta` and `proponer_baja` (spec 027); see "Tools" below. You review every proposal in the panel, "Propuestas" (specs 014 and 029).
 
 Nothing Claude proposes is applied on its own. Every proposal waits in the panel until you approve or reject it (decision 017).
 
