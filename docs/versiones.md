@@ -14,6 +14,11 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.9.2 — 2026-12-12
+
+### Fixed
+- Panel on the computer: the black top bar stays at the top while scrolling, so the side menu always reaches the bottom of the screen; on phones nothing changes (fix 004, decision 055).
+
 ## 0.9.1 — 2026-12-12
 
 ### Fixed
