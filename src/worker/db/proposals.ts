@@ -8,7 +8,15 @@
  */
 import { and, asc, type Column, count, desc, eq, gt, type SQL, sql } from 'drizzle-orm';
 import { db } from './client';
-import { admins, brands, parts, price_proposals, proposal_batches } from './schema';
+import {
+  admins,
+  brands,
+  deactivation_proposals,
+  new_product_proposals,
+  parts,
+  price_proposals,
+  proposal_batches,
+} from './schema';
 
 /** `<column> IN (the values of a JSON array)`, one bound value whatever the length. */
 function inJson(column: Column, ids: string[]): SQL {
@@ -43,18 +51,25 @@ export async function findPendingPriceProposals(binding: D1Database, partIds: st
 }
 
 /** How many proposals an admin created after `since` (the 24-hour limit, decision 050). */
+/**
+ * How many proposals of every kind an admin created after `since` (the 24-hour limit, decisions
+ * 050 and 053): one query, three counts through the admin's batches.
+ */
 export async function countProposalsSince(
   binding: D1Database,
   adminId: string,
   since: string,
 ): Promise<number> {
+  const batches = sql`(SELECT ${proposal_batches.id} FROM ${proposal_batches} WHERE ${proposal_batches.admin_id} = ${adminId} AND ${proposal_batches.created_at} > ${since})`;
   const row = await db(binding)
-    .select({ n: count() })
-    .from(price_proposals)
-    .innerJoin(proposal_batches, eq(proposal_batches.id, price_proposals.batch_id))
-    .where(and(eq(proposal_batches.admin_id, adminId), gt(price_proposals.created_at, since)))
+    .select({
+      n: sql<number>`(SELECT count(*) FROM ${price_proposals} WHERE ${price_proposals.batch_id} IN ${batches} AND ${price_proposals.created_at} > ${since})
+        + (SELECT count(*) FROM ${new_product_proposals} WHERE ${new_product_proposals.batch_id} IN ${batches})
+        + (SELECT count(*) FROM ${deactivation_proposals} WHERE ${deactivation_proposals.batch_id} IN ${batches})`,
+    })
+    .from(sql`(SELECT 1)`)
     .get();
-  return row?.n ?? 0;
+  return Number(row?.n ?? 0);
 }
 
 export type NewBatch = { id: string; admin_id: string; origin: string; created_at: string };
@@ -266,4 +281,218 @@ export async function proposalStates(binding: D1Database, ids: string[]) {
     .select({ id: price_proposals.id, state: price_proposals.state })
     .from(price_proposals)
     .where(inJson(price_proposals.id, ids));
+}
+
+// ---- Spec 027: new-product and deactivation proposals ----
+
+/** Brands whose key (decision 030) is one of these. */
+export async function findBrandsByKeys(binding: D1Database, keys: string[]) {
+  return db(binding)
+    .select({ id: brands.id, name: brands.name, name_key: brands.name_key })
+    .from(brands)
+    .where(inJson(brands.name_key, keys));
+}
+
+/** Parts, active or not, whose search key is one of these (possible duplicates, decision 053). */
+export async function findPartsBySearchKeys(binding: D1Database, keys: string[]) {
+  return db(binding)
+    .select({ id: parts.id, name: parts.name, active: parts.active, search_key: parts.search_key })
+    .from(parts)
+    .where(inJson(parts.search_key, keys))
+    .orderBy(desc(parts.active), asc(parts.id));
+}
+
+export async function findPendingNewProducts(binding: D1Database, keys: string[]) {
+  return db(binding)
+    .select({ id: new_product_proposals.id, name_key: new_product_proposals.name_key })
+    .from(new_product_proposals)
+    .where(
+      and(eq(new_product_proposals.state, 'pending'), inJson(new_product_proposals.name_key, keys)),
+    );
+}
+
+export async function findPendingDeactivations(binding: D1Database, partIds: string[]) {
+  return db(binding)
+    .select({ id: deactivation_proposals.id, part_id: deactivation_proposals.part_id })
+    .from(deactivation_proposals)
+    .where(
+      and(
+        eq(deactivation_proposals.state, 'pending'),
+        inJson(deactivation_proposals.part_id, partIds),
+      ),
+    );
+}
+
+export type NewProductEntry = {
+  id: string;
+  name: string;
+  nameKey: string;
+  buyCents: number;
+  brandText: string;
+  brandId: string | null;
+  duplicatePartId: string | null;
+  reason: string;
+};
+
+/** One call of `proponer_alta` in ONE D1 batch: batch row, superseding, inserts (3 statements). */
+export async function writeNewProductProposals(
+  binding: D1Database,
+  batch: NewBatch,
+  rows: NewProductEntry[],
+): Promise<void> {
+  const d = db(binding);
+  const json = JSON.stringify(rows);
+  const field = (path: keyof NewProductEntry, alias: string) =>
+    sql`json_extract(value, ${`$.${path}`})`.as(alias);
+  await d.batch([
+    d.insert(proposal_batches).values({ ...batch, channel: 'mcp' }),
+    d
+      .update(new_product_proposals)
+      .set({ state: 'superseded' })
+      .where(
+        and(
+          eq(new_product_proposals.state, 'pending'),
+          inJson(
+            new_product_proposals.name_key,
+            rows.map((r) => r.nameKey),
+          ),
+        ),
+      ),
+    d.insert(new_product_proposals).select(
+      d
+        .select({
+          id: field('id', 'id'),
+          batch_id: sql`${batch.id}`.as('batch_id'),
+          name: field('name', 'name'),
+          name_key: field('nameKey', 'name_key'),
+          buy_cents: field('buyCents', 'buy_cents'),
+          brand_text: field('brandText', 'brand_text'),
+          brand_id: field('brandId', 'brand_id'),
+          duplicate_part_id: field('duplicatePartId', 'duplicate_part_id'),
+          reason: field('reason', 'reason'),
+          state: sql`'pending'`.as('state'),
+          decided_by: sql`NULL`.as('decided_by'),
+          decided_at: sql`NULL`.as('decided_at'),
+          created_part_id: sql`NULL`.as('created_part_id'),
+          created_at: sql`${batch.created_at}`.as('created_at'),
+        })
+        .from(sql`json_each(${json})`),
+    ),
+  ]);
+}
+
+export type DeactivationEntry = { id: string; partId: string; stamp: string; reason: string };
+
+/** One call of `proponer_baja` in ONE D1 batch: batch row, superseding, inserts. */
+export async function writeDeactivationProposals(
+  binding: D1Database,
+  batch: NewBatch,
+  rows: DeactivationEntry[],
+): Promise<void> {
+  const d = db(binding);
+  const json = JSON.stringify(rows);
+  const field = (path: keyof DeactivationEntry, alias: string) =>
+    sql`json_extract(value, ${`$.${path}`})`.as(alias);
+  await d.batch([
+    d.insert(proposal_batches).values({ ...batch, channel: 'mcp' }),
+    d
+      .update(deactivation_proposals)
+      .set({ state: 'superseded' })
+      .where(
+        and(
+          eq(deactivation_proposals.state, 'pending'),
+          inJson(
+            deactivation_proposals.part_id,
+            rows.map((r) => r.partId),
+          ),
+        ),
+      ),
+    d.insert(deactivation_proposals).select(
+      d
+        .select({
+          id: field('id', 'id'),
+          batch_id: sql`${batch.id}`.as('batch_id'),
+          part_id: field('partId', 'part_id'),
+          current_part_updated_at: field('stamp', 'current_part_updated_at'),
+          reason: field('reason', 'reason'),
+          state: sql`'pending'`.as('state'),
+          decided_by: sql`NULL`.as('decided_by'),
+          decided_at: sql`NULL`.as('decided_at'),
+          created_at: sql`${batch.created_at}`.as('created_at'),
+        })
+        .from(sql`json_each(${json})`),
+    ),
+  ]);
+}
+
+/** New-product proposals with their batch, brand name if matched, newest first. */
+export async function listNewProductRows(
+  binding: D1Database,
+  f: { state?: ProposalFilter['state']; batchId?: string },
+  limit: number,
+) {
+  const where = and(
+    f.state ? eq(new_product_proposals.state, f.state) : undefined,
+    f.batchId ? eq(new_product_proposals.batch_id, f.batchId) : undefined,
+  );
+  const [rows, total] = await Promise.all([
+    db(binding)
+      .select({
+        id: new_product_proposals.id,
+        batch_id: new_product_proposals.batch_id,
+        name: new_product_proposals.name,
+        buy_cents: new_product_proposals.buy_cents,
+        brand_text: new_product_proposals.brand_text,
+        brand_name: brands.name,
+        duplicate_part_id: new_product_proposals.duplicate_part_id,
+        reason: new_product_proposals.reason,
+        origin: proposal_batches.origin,
+        channel: proposal_batches.channel,
+        state: new_product_proposals.state,
+        created_at: new_product_proposals.created_at,
+        decided_at: new_product_proposals.decided_at,
+      })
+      .from(new_product_proposals)
+      .innerJoin(proposal_batches, eq(proposal_batches.id, new_product_proposals.batch_id))
+      .leftJoin(brands, eq(brands.id, new_product_proposals.brand_id))
+      .where(where)
+      .orderBy(desc(new_product_proposals.created_at), desc(new_product_proposals.id))
+      .limit(limit),
+    db(binding).select({ n: count() }).from(new_product_proposals).where(where).get(),
+  ]);
+  return { rows, total: total?.n ?? 0 };
+}
+
+/** Deactivation proposals with their part, brand and batch, newest first. */
+export async function listDeactivationRows(binding: D1Database, f: ProposalFilter, limit: number) {
+  const where = and(
+    f.state ? eq(deactivation_proposals.state, f.state) : undefined,
+    f.batchId ? eq(deactivation_proposals.batch_id, f.batchId) : undefined,
+    f.partId ? eq(deactivation_proposals.part_id, f.partId) : undefined,
+  );
+  const [rows, total] = await Promise.all([
+    db(binding)
+      .select({
+        id: deactivation_proposals.id,
+        batch_id: deactivation_proposals.batch_id,
+        part_id: deactivation_proposals.part_id,
+        part_name: parts.name,
+        brand_name: brands.name,
+        reason: deactivation_proposals.reason,
+        origin: proposal_batches.origin,
+        channel: proposal_batches.channel,
+        state: deactivation_proposals.state,
+        created_at: deactivation_proposals.created_at,
+        decided_at: deactivation_proposals.decided_at,
+      })
+      .from(deactivation_proposals)
+      .innerJoin(proposal_batches, eq(proposal_batches.id, deactivation_proposals.batch_id))
+      .innerJoin(parts, eq(parts.id, deactivation_proposals.part_id))
+      .innerJoin(brands, eq(brands.id, parts.brand_id))
+      .where(where)
+      .orderBy(desc(deactivation_proposals.created_at), desc(deactivation_proposals.id))
+      .limit(limit),
+    db(binding).select({ n: count() }).from(deactivation_proposals).where(where).get(),
+  ]);
+  return { rows, total: total?.n ?? 0 };
 }

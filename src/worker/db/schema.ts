@@ -203,6 +203,72 @@ export const price_proposals = sqliteTable(
   ],
 );
 
+/**
+ * Spec 027 (decisions 006, 049, 053): a possible new product. No margin and no sell price: the
+ * admin types one when approving (spec 029). The brand is an existing brand's id or, if none
+ * matched, the text Claude sent.
+ */
+export const new_product_proposals = sqliteTable(
+  'new_product_proposals',
+  {
+    id: text('id').primaryKey(),
+    batch_id: text('batch_id')
+      .notNull()
+      .references(() => proposal_batches.id),
+    name: text('name').notNull(),
+    name_key: text('name_key').notNull(),
+    buy_cents: integer('buy_cents').notNull(),
+    brand_text: text('brand_text').notNull(),
+    brand_id: text('brand_id').references(() => brands.id),
+    duplicate_part_id: text('duplicate_part_id').references(() => parts.id),
+    reason: text('reason').notNull(),
+    state: text('state').notNull().default('pending'),
+    decided_by: text('decided_by').references(() => admins.id),
+    decided_at: text('decided_at'),
+    created_part_id: text('created_part_id').references(() => parts.id),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [
+    index('new_product_proposals_name_state').on(t.name_key, t.state),
+    index('new_product_proposals_batch').on(t.batch_id),
+    index('new_product_proposals_state_created').on(t.state, t.created_at),
+    check('new_product_proposals_buy_positive', sql`${t.buy_cents} > 0`),
+    check(
+      'new_product_proposals_state',
+      sql`${t.state} IN ('pending', 'approved', 'rejected', 'superseded')`,
+    ),
+  ],
+);
+
+/** Spec 027 (decision 019): deactivating a part, proposed by Claude. */
+export const deactivation_proposals = sqliteTable(
+  'deactivation_proposals',
+  {
+    id: text('id').primaryKey(),
+    batch_id: text('batch_id')
+      .notNull()
+      .references(() => proposal_batches.id),
+    part_id: text('part_id')
+      .notNull()
+      .references(() => parts.id),
+    current_part_updated_at: text('current_part_updated_at').notNull(),
+    reason: text('reason').notNull(),
+    state: text('state').notNull().default('pending'),
+    decided_by: text('decided_by').references(() => admins.id),
+    decided_at: text('decided_at'),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [
+    index('deactivation_proposals_part_state').on(t.part_id, t.state),
+    index('deactivation_proposals_batch').on(t.batch_id),
+    index('deactivation_proposals_state_created').on(t.state, t.created_at),
+    check(
+      'deactivation_proposals_state',
+      sql`${t.state} IN ('pending', 'approved', 'rejected', 'superseded')`,
+    ),
+  ],
+);
+
 export const schema = {
   admins,
   sessions,
@@ -212,4 +278,6 @@ export const schema = {
   parts,
   proposal_batches,
   price_proposals,
+  new_product_proposals,
+  deactivation_proposals,
 };

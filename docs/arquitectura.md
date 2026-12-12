@@ -137,7 +137,7 @@ sequenceDiagram
 
 ### 4.3 Order or note → MCP tools → proposals (`funcionamiento.md` §6.2–6.6; S-07)
 
-Price changes as built in spec 019 (decision 050); new products and deactivations follow the same path in spec 027. A call costs at most 4 D1 calls whatever its size (D1 free: 50 queries per request, 100 bound values per statement).
+Price changes as built in spec 019 (decision 050); new products and deactivations (`proponer_alta`, `proponer_baja`) follow the same path since spec 027 (tables `new_product_proposals`, `deactivation_proposals`; decision 053). A call costs at most 4 D1 calls whatever its size (D1 free: 50 queries per request, 100 bound values per statement).
 
 ```mermaid
 sequenceDiagram

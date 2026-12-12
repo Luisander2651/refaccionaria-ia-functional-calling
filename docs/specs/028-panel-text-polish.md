@@ -50,9 +50,9 @@ Rama `spec/028-panel-text-polish` en este equipo (plugin odd 0.4.0). Lo actualiz
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 12 | 10,479 | 5,013,064 | 7,995 | 4 | $1.21 |
-| **Total** | claude-opus-5-5 | 12 | 10,479 | 5,013,064 | 7,995 |  | $1.21 |
+| Sesión principal | claude-opus-5-5 | 14 | 12,337 | 5,859,893 | 9,485 | 6 | $1.42 |
+| **Total** | claude-opus-5-5 | 14 | 12,337 | 5,859,893 | 9,485 |  | $1.42 |
 
-**Costo estimado total:** $1.21 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/028-panel-text-polish","carril":null,"version":"0.4.0","desde":"2026-12-12T20:52:11.666Z","respuestas":12,"entrada":28,"escrituraCache":10451,"lecturaCache":5013064,"salida":7995,"minutos":4,"costo":1.2148798,"porModelo":{"claude-opus-5-5":{"respuestas":12,"entrada":28,"escrituraCache":10451,"lecturaCache":5013064,"salida":7995}}} -->
+**Costo estimado total:** $1.42 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/028-panel-text-polish","carril":null,"version":"0.4.0","desde":"2026-12-12T20:52:11.666Z","respuestas":14,"entrada":34,"escrituraCache":12303,"lecturaCache":5859893,"salida":9485,"minutos":6,"costo":1.4233296,"porModelo":{"claude-opus-5-5":{"respuestas":14,"entrada":34,"escrituraCache":12303,"lecturaCache":5859893,"salida":9485}}} -->
 <!-- /odd-consumo:rama:spec/028-panel-text-polish -->

@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 027: new-product and deactivation proposals from Claude (branch `spec/027-mcp-new-and-deactivation-proposals`)
+
+- **Done:** Mario decided 0.8.1 isn't released alone: spec 028 ships with 0.9.0. Spec 027 split (Claude side here, panel review in 029) and approved (decision 053: possible duplicates warned, not blocked). Migration `new_and_deactivation_proposals`; `proponer_alta`, `proponer_baja`, `listar_propuestas` by kind, `bajaPendiente` in `obtener_detalle`; 24-hour limit across kinds. Docs. PR opened.
+- **Tests:** 592 pass. Types, Biome and build pass. Migration applied locally.
+- **Security:** `/odd:seguridad`: no critical, high or medium.
+
+**Untested:** CA-12 by hand after 0.9.0.
+
+**Next:** merge; spec 029 (review new products and deactivations in the panel); then release 0.9.0 with 027, 028 and 029.
+
 ## 2026-12-12 — Version 0.8.0 released; CA-12 of spec 014
 
 - **Release:** tag `v0.8.0` on the merge of PR #58; release run 49023924872 green after Mario's approval. Restore point: D1 bookmark `00000057-00000000-0000513f-427599c37b5fd196fc5a77fc02aba052` (2026-12-12, kept 7 days). No migrations. Health check passed. Verified: catalog 200, `/admin/propuestas` 200, `/api/admin/proposals` without a session 401, `/mcp` without a token 401, HSTS present.

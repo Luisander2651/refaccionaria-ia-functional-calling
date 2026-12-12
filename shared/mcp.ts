@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { BRAND_NAME_MAX } from './brands';
 import { searchKey } from './catalog';
+import { PART_NAME_MAX } from './parts';
 
 /**
  * MCP tool contracts (spec 018; decisions 017, 047; A-6, S-07). Arguments are strict: an unknown
@@ -170,8 +172,14 @@ export type PriceProposalOutput = z.infer<typeof PriceProposalOutput>;
 export const ToolProposalState = z.enum(['pendiente', 'aprobada', 'rechazada', 'reemplazada']);
 export type ToolProposalState = z.infer<typeof ToolProposalState>;
 
+export const ToolProposalKind = z.enum(['precio', 'alta', 'baja']);
+export type ToolProposalKind = z.infer<typeof ToolProposalKind>;
+
 export const ListProposalsInput = z
   .object({
+    tipo: ToolProposalKind.optional().describe(
+      'Tipo: precio (cambio de precio), alta (producto nuevo) o baja (desactivar).',
+    ),
     estado: ToolProposalState.optional(),
     lote: z.uuid().optional().describe('El id del lote (de proponer_cambio_precio).'),
     id: z.uuid().optional().describe('El id de una refacción.'),
@@ -186,8 +194,9 @@ export const ListProposalsInput = z
   .strict();
 export type ListProposalsInput = z.infer<typeof ListProposalsInput>;
 
-export const ToolProposal = z
+export const ToolPriceProposal = z
   .object({
+    tipo: z.literal('precio'),
     propuesta: z.uuid(),
     lote: z.uuid(),
     id: z.uuid(),
@@ -204,6 +213,52 @@ export const ToolProposal = z
     decidida: z.iso.datetime().nullable(),
   })
   .strip();
+export type ToolPriceProposal = z.infer<typeof ToolPriceProposal>;
+
+/** Spec 027: a possible new product, as listed. */
+export const ToolNewProductProposal = z
+  .object({
+    tipo: z.literal('alta'),
+    propuesta: z.uuid(),
+    lote: z.uuid(),
+    nombre: z.string(),
+    compra: z.string(),
+    compraCents: z.number().int(),
+    marca: z.string(),
+    marcaExiste: z.boolean(),
+    posibleDuplicado: z.uuid().nullable(),
+    motivo: z.string(),
+    origen: z.string(),
+    canal: z.string(),
+    creada: z.iso.datetime(),
+    estado: ToolProposalState,
+    decidida: z.iso.datetime().nullable(),
+  })
+  .strip();
+
+/** Spec 027: a proposed deactivation, as listed. */
+export const ToolDeactivationProposal = z
+  .object({
+    tipo: z.literal('baja'),
+    propuesta: z.uuid(),
+    lote: z.uuid(),
+    id: z.uuid(),
+    nombre: z.string(),
+    marca: z.string(),
+    motivo: z.string(),
+    origen: z.string(),
+    canal: z.string(),
+    creada: z.iso.datetime(),
+    estado: ToolProposalState,
+    decidida: z.iso.datetime().nullable(),
+  })
+  .strip();
+
+export const ToolProposal = z.discriminatedUnion('tipo', [
+  ToolPriceProposal,
+  ToolNewProductProposal,
+  ToolDeactivationProposal,
+]);
 export type ToolProposal = z.infer<typeof ToolProposal>;
 
 export const ListProposalsOutput = z
@@ -229,7 +284,102 @@ export const PartDetailOutput = z
     refaccion: ToolPart.extend({
       actualizada: z.iso.datetime(),
       propuestasPendientes: z.array(PendingInDetail).max(PENDING_IN_DETAIL_MAX),
+      // Spec 027: the part's pending deactivation, if any.
+      bajaPendiente: z
+        .object({ propuesta: z.uuid(), motivo: z.string(), creada: z.iso.datetime() })
+        .strip()
+        .nullable(),
     }).strip(),
   })
   .strip();
 export type PartDetailOutput = z.infer<typeof PartDetailOutput>;
+
+// ---- Spec 027: new-product and deactivation proposals (decisions 006, 019, 049, 053) ----
+
+const Origin = z
+  .string()
+  .trim()
+  .min(1)
+  .max(ORIGIN_MAX)
+  .describe('De dónde viene: "Nota Proveedor X 2026-12-01", "orden del admin en el chat".');
+const Reason = z.string().trim().min(1).max(REASON_MAX);
+
+export const NewProductLine = z
+  .object({
+    nombre: z
+      .string()
+      .max(PART_NAME_MAX)
+      .describe('Nombre de la refacción como irá en el catálogo.'),
+    compra: ToolNumber.describe(
+      'Precio de compra en pesos, por ejemplo 350.50 (hasta dos decimales).',
+    ),
+    marca: z
+      .string()
+      .max(BRAND_NAME_MAX)
+      .describe(
+        'Marca. Si no existe en el catálogo se guarda como texto y el admin la elige al aprobar.',
+      ),
+    motivo: Reason.describe('Por qué, por ejemplo "viene en la nota y no está en el catálogo".'),
+  })
+  .strict();
+
+export const NewProductInput = z
+  .object({ origen: Origin, productos: z.array(NewProductLine).min(1).max(PROPOSAL_LINES_MAX) })
+  .strict();
+export type NewProductInput = z.infer<typeof NewProductInput>;
+
+export const NewProductOutput = z
+  .object({
+    lote: z.uuid(),
+    creadas: z.array(
+      z
+        .object({
+          linea: z.number().int(),
+          propuesta: z.uuid(),
+          nombre: z.string(),
+          compra: z.string(),
+          compraCents: z.number().int(),
+          marca: z.string(),
+          marcaExiste: z.boolean(),
+          posibleDuplicado: z
+            .object({ id: z.uuid(), nombre: z.string(), activa: z.boolean() })
+            .strip()
+            .nullable(),
+          reemplazo: z.array(z.uuid()),
+        })
+        .strip(),
+    ),
+  })
+  .strip();
+export type NewProductOutput = z.infer<typeof NewProductOutput>;
+
+export const DeactivationLine = z
+  .object({
+    id: z.uuid().describe('El id de la refacción (de buscar_refaccion).'),
+    motivo: Reason.describe('Por qué se da de baja, por ejemplo "el proveedor ya no la surte".'),
+  })
+  .strict();
+
+export const DeactivationInput = z
+  .object({ origen: Origin, refacciones: z.array(DeactivationLine).min(1).max(PROPOSAL_LINES_MAX) })
+  .strict();
+export type DeactivationInput = z.infer<typeof DeactivationInput>;
+
+export const DeactivationOutput = z
+  .object({
+    lote: z.uuid(),
+    creadas: z.array(
+      z
+        .object({
+          linea: z.number().int(),
+          propuesta: z.uuid(),
+          id: z.uuid(),
+          nombre: z.string(),
+          marca: z.string(),
+          reemplazo: z.array(z.uuid()),
+        })
+        .strip(),
+    ),
+  })
+  .strip();
+export type DeactivationOutput = z.infer<typeof DeactivationOutput>;

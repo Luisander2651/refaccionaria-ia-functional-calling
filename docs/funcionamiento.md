@@ -110,11 +110,13 @@ The AI never touches the database: it only calls these tools, and each one calls
 - **No margin**: the tool doesn't accept one and there is no default (decision 006).
 - If the suggested brand doesn't exist, it is kept as text and the admin chooses or creates the brand when approving (decision 049).
 - A pending new-product proposal with the same name (case and spaces ignored) is superseded by the new one.
+- **As built in spec 027:** a brand that matches an existing one (ignoring capitals, accents and spaces, decision 030) is linked to it; otherwise its text is kept (decision 049). If a part (active or inactive) already has the same name, the proposal is still created and marked as a **possible duplicate** with that part's id (decision 053). All or nothing per call, 200 lines, and the 1,000-in-24-hours limit counts every kind of proposal (decision 050). Reviewing them in the panel is spec 029.
 
 ### 6.6 Deactivation (`proponer_baja`)
 
 - Stores the part, reason and origin. Approving it marks the part inactive (decision 019); it can be reactivated from the panel.
 - A proposal for an already inactive part is rejected by the tool with an error.
+- **As built in spec 027:** the part's `updated_at` is stored with the proposal (for the outdated check when approving, spec 029); a new deactivation of the same part supersedes the pending one; all or nothing per call.
 
 ### 6.7 Review in the admin app
 

@@ -160,6 +160,7 @@ test('CA-10: malicious arguments are refused or kept as plain text; the catalog 
       'origen',
       'precio',
       'propuesta',
+      'tipo',
     ].sort(),
   );
   expect(await catalog()).toBe(before);
@@ -169,4 +170,76 @@ test('CA-9: listar_propuestas refuses a bad filter; limite 1-100', async () => {
   expect((await call('listar_propuestas', { estado: 'borrada' })).isError).toBe(true);
   expect((await call('listar_propuestas', { limite: 101 })).isError).toBe(true);
   expect((await call('listar_propuestas', { limite: 1 })).isError).toBeFalsy();
+});
+
+// Spec 027 CA-9: new products and deactivations through /mcp.
+test('spec 027 CA-9: malicious arguments are refused or kept as text; allow-listed answers; catalog unchanged', async () => {
+  const before = await catalog();
+  const good = { nombre: 'Resorte', compra: 12.5, marca: 'Celorio', motivo: 'nota' };
+  for (const args of [
+    { origen: 'x', productos: [{ ...good, margen: 35 }] },
+    { origen: 'x', productos: [{ ...good, venta: 20 }] },
+    { origen: 'x', adminId, productos: [good] },
+    { origen: 'x', productos: [{ ...good, nombre: 'n'.repeat(201) }] },
+    { origen: 'x', productos: [{ ...good, marca: 'm'.repeat(61) }] },
+    { origen: 'x', productos: [] },
+  ]) {
+    expect((await call('proponer_alta', args)).isError).toBe(true);
+  }
+  for (const args of [
+    { origen: 'x', refacciones: [{ id: partId, motivo: 'm', activa: false }] },
+    { origen: 'x', refacciones: [{ id: 'not-a-uuid', motivo: 'm' }] },
+    { origen: 'x', refacciones: [{ id: partId, motivo: '' }] },
+  ]) {
+    expect((await call('proponer_baja', args)).isError).toBe(true);
+  }
+  const html = '<img src=x onerror=alert(1)>';
+  const alta = await call('proponer_alta', {
+    origen: html,
+    productos: [{ nombre: `${html} Polea`, compra: 10, marca: html, motivo: html }],
+  });
+  expect(alta.isError).toBeFalsy();
+  const created = ((alta.structuredContent?.creadas ?? []) as Record<string, unknown>[])[0] ?? {};
+  expect(Object.keys(created).sort()).toEqual(
+    [
+      'compra',
+      'compraCents',
+      'linea',
+      'marca',
+      'marcaExiste',
+      'nombre',
+      'posibleDuplicado',
+      'propuesta',
+      'reemplazo',
+    ].sort(),
+  );
+  expect(created.nombre).toBe(`${html} Polea`);
+  const baja = await call('proponer_baja', {
+    origen: 'x',
+    refacciones: [{ id: partId, motivo: html }],
+  });
+  expect(baja.isError).toBeFalsy();
+  const listed = await call('listar_propuestas', { tipo: 'alta', estado: 'pendiente' });
+  const row = ((listed.structuredContent?.propuestas ?? []) as Record<string, unknown>[])[0] ?? {};
+  expect(Object.keys(row).sort()).toEqual(
+    [
+      'canal',
+      'compra',
+      'compraCents',
+      'creada',
+      'decidida',
+      'estado',
+      'lote',
+      'marca',
+      'marcaExiste',
+      'motivo',
+      'nombre',
+      'origen',
+      'posibleDuplicado',
+      'propuesta',
+      'tipo',
+    ].sort(),
+  );
+  expect(row.motivo).toBe(html);
+  expect(await catalog()).toBe(before);
 });

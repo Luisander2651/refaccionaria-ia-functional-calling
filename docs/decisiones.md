@@ -696,3 +696,13 @@ Decided by: Mario Gutierrez, after seeing 0.8.0 in production.
 - **Discarded alternatives:** keeping the hidden label; capitalizing when storing (it would change the data Claude sent and the audit text).
 - **What changes:** `diseno/LEEME.md` (departures); spec 028; `Refacciones.tsx`, `Propuestas.tsx`, `Bitacora.tsx`.
 - **For non-programmers:** the search box in Refacciones now says "Buscar" above it, and texts from Claude start with a capital letter.
+
+## 053 — New-product proposals warn about possible duplicates without blocking (2026-12-12)
+
+Decided by: Mario Gutierrez, approving spec 027.
+
+- **What was decided:** when `proponer_alta` proposes a name whose search key (no capitals or accents) matches an existing part, active or inactive, the proposal is still created, and the answer (and later the panel, spec 029) marks it as a possible duplicate with that part's id. The admin decides when reviewing. Spec 027 also splits the panel review of new products and deactivations into spec 029; the 24-hour limit of decision 050 counts every kind of proposal.
+- **Why:** a note may name an existing part slightly differently, or a genuinely new variant; refusing would lose a real product, while a warning lets Claude suggest a price change instead.
+- **Discarded alternatives:** refusing the line when the name exists.
+- **What changes:** `funcionamiento.md` §6.5; specs 027 and 029.
+- **For non-programmers:** if Claude proposes a product that looks like one you already have, it tells you, and you decide.
