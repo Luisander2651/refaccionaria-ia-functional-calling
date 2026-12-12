@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 014: review and approve price proposals (branch `spec/014-proposal-review`)
+
+- **Done:** Mario chose 014 before 027 and approved it (decision 051). API `GET /api/admin/proposals`, `/count`, approve/reject per proposal and per batch (`services/approval.ts`, `db/approvals.ts`: one D1 batch, guarded by the part's stamp, audited); screen "Propuestas por revisar" with editable sell price, navigation count and banner in Refacciones (T3 by `odd:implementador`). Docs. PR opened.
+- **Tests:** 574 pass. Types, Biome and build pass. Checked against the local Worker over HTTP (approve with a typed price, approve twice, reject, Bitácora, public price).
+- **Security:** `/odd:seguridad`: no critical, high or medium.
+
+**Untested:** CA-12 by hand after the release (screen in the browser, 390 px).
+
+**Next:** merge; release 0.8.0 (no migration); CA-12 with the Toledo proposals. Then spec 027.
+
 ## 2026-12-12 — Spec 019: MCP price proposals (branch `spec/019-mcp-price-proposals`)
 
 - **Done:** Mario answered P-15 (decision 049: an unknown brand is kept as text) and split 019: price proposals here, new products and deactivations in the new spec 027. Spec 019 approved (decision 050: all or nothing per call, inactive parts refused, 24-hour limit). Migration `proposals` (`proposal_batches`, `price_proposals`), `proponer_cambio_precio`, `listar_propuestas`, pending proposals in `obtener_detalle`; docs. PR opened.
