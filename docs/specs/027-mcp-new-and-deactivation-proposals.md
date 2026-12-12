@@ -1,6 +1,6 @@
 # Spec 027 — MCP new-product and deactivation proposals: `proponer_alta` and `proponer_baja`
 
-- **Status:** Done (PR #60, 2026-12-12; CA-12 pending by hand after 0.9.0)
+- **Status:** Done (PR #60, 2026-12-12; released in 0.9.0; CA-12 checked by Mario, 2026-12-12)
 - **Size:** L
 - **Branch:** `spec/027-mcp-new-and-deactivation-proposals`
 - **Depends on:** specs 019, 014
@@ -111,7 +111,7 @@ None (spec 029).
 | CA-8, CA-9 | `services/proposals.test.ts`, `mcp/proposals.test.ts` |
 | CA-9 (A-3) | `architecture.test.ts` |
 | CA-11 | the whole suite over the migrated local D1 |
-| CA-12 | By hand, production |
+| CA-12 | By hand, production: passed 2026-12-12 (v0.9.x) |
 
 ## Task plan
 
@@ -141,7 +141,7 @@ Not delegated: every code task covers S-07 or S-10 (high risk).
 - **Architecture:** respects A-1 to A-7; the static checks of spec 019 still cover `services/proposals.ts` and `db/proposals.ts` (no writes to `parts`, `brands` or `audit_log`).
 - **Design:** no screens.
 - **Security (`/odd:seguridad`):** no critical, high or medium. S-07 (strict bounded arguments, no margin or price accepted, no catalog writes, allow-listed results, "deactivate everything" capped at 200 pending proposals per call and 1,000 a day, all waiting for approval) and S-10 reviewed with their tests. The daily-limit race of spec 019 (Pending, low) applies to the new kinds too. `bun audit`: only the known esbuild dev advisory.
-- **Untested:** CA-12 by hand after the release (with spec 029).
+- **CA-12 (production, 2026-12-12, Mario):** Claude proposed a new product ("Resorte tensor 3/8", Toledo, $12.50) and a deactivation ("Balero 7210B"); both were listed and reviewed in the panel.
 
 ### Consumo
 
