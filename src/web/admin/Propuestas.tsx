@@ -14,6 +14,7 @@ import {
 } from '../api/proposals';
 import { AdminShell } from './AdminHome';
 import './admin.css';
+import { capitalizeFirst } from '../format';
 import { formatDateTime } from './Bitacora';
 import { navigate } from './navigate';
 import { PRICE_REASONS } from './PriceFields';
@@ -164,7 +165,7 @@ function Row({ row, p }: { row: ReviewRow; p: PropuestasViewProps }) {
           {decided ? <span className={decided.cls}>{decided.text}</span> : null}
         </span>
         {/* Written by Claude: always text, never HTML. */}
-        <span className="panel-row-sub">{row.reason}</span>
+        <span className="panel-row-sub">{capitalizeFirst(row.reason)}</span>
       </div>
       <dl className="prop-prices">
         <div>
@@ -265,7 +266,7 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
         <div className="panel-row-main">
           {/* Origin is what Claude said the proposals come from: text only. */}
           <h2 id={titleId} className="prop-origin">
-            {batch.origin}
+            {capitalizeFirst(batch.origin)}
           </h2>
           <span className="panel-row-sub">
             Claude · {batch.adminEmail} · {formatDateTime(batch.createdAt)}

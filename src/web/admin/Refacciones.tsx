@@ -372,9 +372,8 @@ export function RefaccionesView({
       <section className="panel-card" aria-label="Filtros">
         <div className="panel-fields">
           <div className="panel-field panel-field-wide">
-            <label htmlFor="parts-q" className="sr-only">
-              Buscar
-            </label>
+            {/* Spec 028 (decision 052): visible, like the other filters. */}
+            <label htmlFor="parts-q">Buscar</label>
             <input
               id="parts-q"
               type="search"

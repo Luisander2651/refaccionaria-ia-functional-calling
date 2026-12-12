@@ -220,6 +220,14 @@ describe('BitacoraView', () => {
     expect(html).toContain('Nota del 3 de mayo');
   });
 
+  test('spec 028 CA-4: the origin text starts with a capital letter', () => {
+    const html = render({
+      entries: [{ ...base, origin: 'proposal', proposalId: 'x', originText: 'orden del admin' }],
+    });
+    expect(html).toContain('Orden del admin');
+    expect(html).not.toContain('>orden del admin');
+  });
+
   test('CA-8: part name and origin text are escaped', () => {
     const html = render({
       entries: [

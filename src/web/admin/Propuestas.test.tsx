@@ -128,6 +128,19 @@ describe('CA-10: screen', () => {
     expect(render({ list: null })).toContain('Cargando…');
     expect(render({ list: null, loadError: true })).toContain('No se pudieron cargar');
   });
+  test('spec 028 CA-3: origin and reason start with a capital letter', () => {
+    const html = render({
+      list: list([
+        batch(1, [row(1, { reason: 'aumento de 10 % por orden del admin' })], {
+          origin: 'orden del admin en el chat',
+        }),
+      ]),
+    });
+    expect(html).toContain('Orden del admin en el chat');
+    expect(html).toContain('Aumento de 10 % por orden del admin');
+    expect(html).not.toContain('orden del admin en el chat<');
+  });
+
   test('Claude text is escaped, never HTML', () => {
     const html = render({
       list: list([

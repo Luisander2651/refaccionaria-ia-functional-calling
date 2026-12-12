@@ -239,10 +239,11 @@ describe('spec 022 CA-7: table from 1024 px, cards below', () => {
       html.match(/<section class="panel-list" aria-label="Lista de refacciones">/g),
     ).toHaveLength(1);
   });
-  test('filters in one card; the search label is hidden but present', () => {
+  test('filters in one card; spec 028 CA-1: the search label "Buscar" is visible', () => {
     const html = render();
     expect(html).toContain('<section class="panel-card" aria-label="Filtros">');
-    expect(html).toContain('<label for="parts-q" class="sr-only">Buscar</label>');
+    expect(html).toContain('<label for="parts-q">Buscar</label>');
+    expect(html).not.toContain('<label for="parts-q" class="sr-only">');
     expect(html).toContain('placeholder="Buscar por nombre"');
   });
   test('icon buttons in both layouts', () => {

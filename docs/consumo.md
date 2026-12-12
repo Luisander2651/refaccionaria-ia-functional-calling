@@ -190,11 +190,11 @@ Sesión `8a95399c`, desde 2026-12-12T19:00:01.761Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 212 | 293,697 | 56,416,436 | 195,487 | 100 | $16.66 |
+| Sesión principal | claude-opus-5-5 | 234 | 315,187 | 65,423,656 | 206,808 | 115 | $18.80 |
 | odd:implementador: Spec 014 T3 proposals screen | claude-sonnet-5-5 | 18 | 77,890 | 881,036 | 26,992 | 4 | $0.55 |
-| **Total** | claude-opus-5-5 | 212 | 293,697 | 56,416,436 | 195,487 |  | $16.66 |
+| **Total** | claude-opus-5-5 | 234 | 315,187 | 65,423,656 | 206,808 |  | $18.80 |
 | **Total** | claude-sonnet-5-5 | 18 | 77,890 | 881,036 | 26,992 |  | $0.55 |
 
-**Costo estimado total:** $17.21 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":230,"entrada":500,"escrituraCache":371087,"lecturaCache":57297472,"salida":222479,"minutos":100,"costo":17.213778800000004,"porModelo":{"claude-opus-5-5":{"respuestas":212,"entrada":464,"escrituraCache":293233,"lecturaCache":56416436,"salida":195487},"claude-sonnet-5-5":{"respuestas":18,"entrada":36,"escrituraCache":77854,"lecturaCache":881036,"salida":26992}}} -->
+**Costo estimado total:** $19.35 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":252,"entrada":556,"escrituraCache":392521,"lecturaCache":66304692,"salida":233800,"minutos":115,"costo":19.349036800000004,"porModelo":{"claude-opus-5-5":{"respuestas":234,"entrada":520,"escrituraCache":314667,"lecturaCache":65423656,"salida":206808},"claude-sonnet-5-5":{"respuestas":18,"entrada":36,"escrituraCache":77854,"lecturaCache":881036,"salida":26992}}} -->
 <!-- /odd-consumo:spec-018:2026-12-12T19:00:01.761Z -->

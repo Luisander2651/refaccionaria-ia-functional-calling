@@ -686,3 +686,13 @@ Decided by: Mario Gutierrez, approving spec 014.
 - **Discarded alternatives:** applying the stored proposed price as is; failing a whole batch when one row can't be applied; selection checkboxes.
 - **What changes:** `funcionamiento.md` §6.7–6.8; `diseno/LEEME.md` (departures); spec 014.
 - **For non-programmers:** you confirm or reject Claude's price changes in the panel, one by one or by batch, and you can adjust the sell price first; nothing changes until you confirm.
+
+## 052 — Visible "Buscar" label in Refacciones; Claude's text starts with a capital (2026-12-12)
+
+Decided by: Mario Gutierrez, after seeing 0.8.0 in production.
+
+- **What was decided:** design change: the search field of "Refacciones" shows its label "Buscar" above it, like the other filters (the design has it hidden). Text written by Claude (batch origin, proposal reason, Bitácora origin text) is displayed with its first letter in capitals; it is stored as sent.
+- **Why:** the filters row looked uneven, and the placeholder disappears once the admin types; Claude may start a sentence in lowercase ("orden del admin en el chat").
+- **Discarded alternatives:** keeping the hidden label; capitalizing when storing (it would change the data Claude sent and the audit text).
+- **What changes:** `diseno/LEEME.md` (departures); spec 028; `Refacciones.tsx`, `Propuestas.tsx`, `Bitacora.tsx`.
+- **For non-programmers:** the search box in Refacciones now says "Buscar" above it, and texts from Claude start with a capital letter.

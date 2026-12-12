@@ -9,6 +9,7 @@ import type {
 import type { SessionInfo } from '../../../shared/auth';
 import { fetchAudit } from '../api/audit';
 import { logout, me } from '../api/auth';
+import { capitalizeFirst } from '../format';
 import './bitacora.css';
 import { AdminShell } from './AdminHome';
 import { navigate } from './navigate';
@@ -246,7 +247,9 @@ export function Entry({ entry, timeOnly = false }: { entry: AuditEntry; timeOnly
         <p className="bitacora-by">
           {entry.adminEmail} · {ORIGIN_LABELS[entry.origin]}
         </p>
-        {entry.originText ? <p className="bitacora-origin-text">{entry.originText}</p> : null}
+        {entry.originText ? (
+          <p className="bitacora-origin-text">{capitalizeFirst(entry.originText)}</p>
+        ) : null}
       </div>
     </li>
   );
