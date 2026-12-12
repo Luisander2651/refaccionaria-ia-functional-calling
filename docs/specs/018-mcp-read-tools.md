@@ -1,6 +1,6 @@
 # Spec 018 — MCP read tools: `buscar_refaccion` and `obtener_detalle`
 
-- **Status:** In progress
+- **Status:** Done (PR #51, 2026-12-12; CA-12 pending by hand after the release)
 - **Size:** L
 - **Branch:** `spec/018-mcp-read-tools`
 - **Depends on:** specs 006, 017, 025
@@ -137,3 +137,17 @@ Not delegated: every code task covers S-07 (high risk) and the docs are a few li
 - **Design:** no screens.
 - **Security (`/odd:seguridad`):** no critical, high or medium. One low in Pending: each search reads the whole `parts` table, so a looping Claude at 60 calls a minute could spend the daily D1 reads in ~80 minutes (needs a valid admin token). `bun audit`: only the known esbuild dev advisory. S-07 reviewed: two tools only, strict arguments, allow-listed results, no writes, static A-3 check passes; S-15/A-7 unchanged (CA-11).
 - **Untested:** CA-12 (production, by hand: real search from Claude Desktop and CPU time).
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/018-mcp-read-tools -->
+Rama `spec/018-mcp-read-tools` en este equipo (plugin odd 0.4.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 43 | 62,952 | 6,941,236 | 39,808 | 19 | $2.50 |
+| **Total** | claude-opus-5-5 | 43 | 62,952 | 6,941,236 | 39,808 |  | $2.50 |
+
+**Costo estimado total:** $2.50 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/018-mcp-read-tools","carril":null,"version":"0.4.0","desde":"2026-12-12T19:01:37.123Z","respuestas":43,"entrada":88,"escrituraCache":62864,"lecturaCache":6941236,"salida":39808,"minutos":19,"costo":2.4990792,"porModelo":{"claude-opus-5-5":{"respuestas":43,"entrada":88,"escrituraCache":62864,"lecturaCache":6941236,"salida":39808}}} -->
+<!-- /odd-consumo:rama:spec/018-mcp-read-tools -->

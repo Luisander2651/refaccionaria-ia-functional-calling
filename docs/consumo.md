@@ -182,3 +182,17 @@ Sesión `0c7420b0`, de 2026-12-11T18:39:48.583Z a 2026-12-12T18:16:55.519Z (UTC)
 **Costo estimado total:** $12.76 (precios del 2026-12-02 de `.claude/odd-precios.json`).
 <!-- odd-datos:{"tipo":"comando","comando":"spec 025","version":"0.3.0","desde":"2026-12-11T18:39:48.583Z","hasta":"2026-12-12T18:16:55.519Z","respuestas":184,"entrada":430,"escrituraCache":789112,"lecturaCache":34747635,"salida":105609,"minutos":70,"costo":12.755890099999998,"porModelo":{"claude-opus-5-5":{"respuestas":174,"entrada":410,"escrituraCache":751062,"lecturaCache":34436216,"salida":92930},"claude-sonnet-5-5":{"respuestas":10,"entrada":20,"escrituraCache":38050,"lecturaCache":311419,"salida":12679}}} -->
 <!-- /odd-consumo:spec-025:2026-12-11T18:39:48.583Z -->
+
+## spec 018 — 2026-12-12
+
+<!-- odd-consumo:spec-018:2026-12-12T19:00:01.761Z -->
+Sesión `8a95399c`, desde 2026-12-12T19:00:01.761Z (UTC), en curso. Plugin odd 0.4.0.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 52 | 95,971 | 8,186,136 | 51,274 | 21 | $3.14 |
+| **Total** | claude-opus-5-5 | 52 | 95,971 | 8,186,136 | 51,274 |  | $3.14 |
+
+**Costo estimado total:** $3.14 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":52,"entrada":108,"escrituraCache":95863,"lecturaCache":8186136,"salida":51274,"minutos":21,"costo":3.1424542,"porModelo":{"claude-opus-5-5":{"respuestas":52,"entrada":108,"escrituraCache":95863,"lecturaCache":8186136,"salida":51274}}} -->
+<!-- /odd-consumo:spec-018:2026-12-12T19:00:01.761Z -->
