@@ -16,6 +16,17 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.5.0 released (branch `docs/release-0.5.0`)
+
+- **Done:** tag `v0.5.0` on the merge of PR #49; release run 48885408378 green after Mario approved the `production` environment. Restore point: D1 bookmark `00000043-00000000-0000513f-e22ff7606154640671027106ada2e96f` (taken 2026-12-12 18:17 UTC, kept 7 days). Migration applied: `20261211195145_admins_password_changed_at.sql`. Health check passed.
+- **Verified in production:** catalog home 200; `/api/oauth/connections` without a session 401; OAuth metadata names `/oauth/authorize`, `/token` and `/register`; `POST /mcp` without a token 401 with `WWW-Authenticate`; `Strict-Transport-Security` present.
+
+- **CA-7 of spec 025 passed** (Mario, by hand): the panel listed the Claude Desktop connection; "Desconectar" made Claude ask to sign in again; reconnecting worked and the new connection showed after reloading the screen (the list loads once when the screen opens). Claude finds no tools yet: expected, the first one comes with spec 018.
+
+**Untested:** the panel at 390 px.
+
+**Next:** spec 018 (then 019, which needs P-15, then 014).
+
 ## 2026-12-11 — Specs 025 and 026 merged (branch `docs/close-025-026`)
 
 - PR #46 (spec 025) and PR #47 (spec 026) merged; both marked Done. Next: release (migration `admins.password_changed_at` runs in the workflow), then CA-7 of spec 025 by hand, then spec 018.
