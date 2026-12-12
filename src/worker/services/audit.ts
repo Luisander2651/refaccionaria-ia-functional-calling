@@ -47,6 +47,14 @@ function toRow(input: NewAuditEntry): NewAuditRow {
  * Validates an entry and returns its insert, to go in the same `db.batch([...])` as the change.
  * Throws on an invalid entry (a bug in the calling spec), before anything is built.
  */
+/**
+ * The validated row of an entry, for data access that writes entries in bulk (spec 014's
+ * approvals). Throws on an invalid entry, like `auditStatement`.
+ */
+export function auditRow(input: NewAuditEntry): NewAuditRow {
+  return toRow(input);
+}
+
 export function auditStatement(d: Db, input: NewAuditEntry) {
   return insertAuditEntry(d, toRow(input));
 }
