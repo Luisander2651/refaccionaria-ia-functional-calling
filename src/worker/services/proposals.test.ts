@@ -321,7 +321,7 @@ test('CA-8: a new price proposal supersedes the pending ones of that part; decid
   const first = await created({ origen: ORIGIN, lineas: [line(id, 'compra', { porcentaje: 5 })] });
   const decided = await created({ origen: ORIGIN, lineas: [line(id, 'venta', { porcentaje: 5 })] });
   const decidedId = decided.creadas[0]?.propuesta as string;
-  expect(decided.creadas[0]?.reemplazo).toEqual([first.creadas[0]?.propuesta]);
+  expect(decided.creadas[0]?.reemplazo).toEqual([first.creadas[0]?.propuesta as string]);
   await env.DB.prepare("UPDATE price_proposals SET state = 'approved' WHERE id = ?")
     .bind(decidedId)
     .run();
@@ -353,8 +353,8 @@ test('CA-9: listar_propuestas filters and orders; obtener_detalle shows pending 
 
   const ofPart = await listProposals(env, { id });
   expect(ofPart.propuestas.map((p) => p.propuesta)).toEqual([
-    b.creadas[0]?.propuesta,
-    a.creadas[0]?.propuesta,
+    b.creadas[0]?.propuesta as string,
+    a.creadas[0]?.propuesta as string,
   ]);
   expect(ofPart.propuestas.map((p) => p.estado)).toEqual(['pendiente', 'reemplazada']);
   expect(ofPart.propuestas[0]).toMatchObject({
@@ -374,6 +374,6 @@ test('CA-9: listar_propuestas filters and orders; obtener_detalle shows pending 
 
   const detail = await partDetailForAdmin(env, id);
   expect(detail?.refaccion.propuestasPendientes.map((p) => p.propuesta)).toEqual([
-    b.creadas[0]?.propuesta,
+    b.creadas[0]?.propuesta as string,
   ]);
 });

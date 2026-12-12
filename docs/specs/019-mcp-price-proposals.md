@@ -142,8 +142,22 @@ Not delegated: every code task covers S-07 or S-10 (high risk), and the migratio
   - `/mcp` passes the token's admin into the tools (`buildMcpServer(env, adminId)`); no tool argument carries an admin (A-7).
   - `obtener_detalle` gains `propuestasPendientes`; spec 018's allow-list test was updated.
   - The static A-3 check got a second test: `partLookup`, `proposals` and `db/proposals.ts` never import the catalog-writing services or write `parts`, `brands` or `audit_log`.
-- **Tests:** 538 pass. Types, Biome and build pass. Migration applied locally.
+- **Tests:** 538 pass. Types (`bun run typecheck`, which includes the tests; the first push failed CI because only `tsc -p .` had been run), Biome and build pass. Migration applied locally.
 - **Architecture:** respects A-1 to A-7; `arquitectura.md` Services row and flow 4.3 updated.
 - **Design:** no screens.
 - **Security (`/odd:seguridad`):** no critical, high or medium. One low in Pending: two simultaneous calls can both pass the 1,000-a-day count and go over it by up to 199. `bun audit`: only the known esbuild dev advisory. S-07 and S-10 reviewed against CA-2 to CA-11.
 - **Untested:** CA-12 (production, by hand: "raise brand X 10%" from Claude Desktop; CPU time of the call).
+
+### Consumo
+
+<!-- odd-consumo:rama:spec/019-mcp-price-proposals -->
+Rama `spec/019-mcp-price-proposals` en este equipo (plugin odd 0.4.0). Lo actualizan solos los hooks de odd al terminar cada respuesta.
+
+| Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
+| ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
+| Sesión principal | claude-opus-5-5 | 2 | 1,298 | 553,872 | 1,956 | 0 | $0.16 |
+| **Total** | claude-opus-5-5 | 2 | 1,298 | 553,872 | 1,956 |  | $0.16 |
+
+**Costo estimado total:** $0.16 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/019-mcp-price-proposals","carril":null,"version":"0.4.0","desde":"2026-12-12T19:50:50.824Z","respuestas":2,"entrada":4,"escrituraCache":1294,"lecturaCache":553872,"salida":1956,"minutos":0,"costo":0.15638040000000003,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":1294,"lecturaCache":553872,"salida":1956}}} -->
+<!-- /odd-consumo:rama:spec/019-mcp-price-proposals -->
