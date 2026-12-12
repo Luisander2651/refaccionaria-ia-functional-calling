@@ -16,6 +16,14 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.9.0 released; fix 003 (branch `fix/003-proposals-headings`)
+
+- **Release:** tag `v0.9.0` on the merge of PR #62; release run 49036406848 green after Mario's approval. Restore point: D1 bookmark `0000005e-00000000-0000513f-4a7ba4475c0d6af34f3f7ebef5ff8246` (2026-12-12, kept 7 days). Migration applied: `20261212210537_new_and_deactivation_proposals.sql`. Health check passed. Verified: catalog and `/admin/propuestas` 200; `/api/admin/proposals` without a session 401; `/mcp` without a token 401; HSTS present.
+- **CA-12 of 027 and 029** (Mario, in progress): Claude created a new-product and a deactivation proposal; both show in the panel.
+- **Fix 003 (card, S):** Mario saw the kind headings stuck to the left edge and price batches without a heading. Headings padded like the rows; "Cambios de precio" heading added; counts on every heading. PR opened.
+
+**Next:** merge fix 003 and release it as 0.9.1; finish CA-12 of 027 and 029.
+
 ## 2026-12-12 — Spec 029: review new products and deactivations in the panel (branch `spec/029-review-new-and-deactivation`)
 
 - **Done:** Mario approved spec 029 (decision 054). API: approve a new product (brand picked or created, margin or sell price; part + `create` audit + proposal in one batch), approve a deactivation (`deactivate` audit), reject either, mixed batches; the pending count covers every kind. Screen: "Productos nuevos" and "Bajas" in "Propuestas por revisar" (T2 by `odd:implementador`; the first run was cut by the usage limit and redone). Docs. PR opened.

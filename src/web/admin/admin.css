@@ -880,7 +880,12 @@ a.panel-row-title:hover {
   flex: 0 1 160px;
 }
 .prop-kind {
-  margin: 16px 0 8px;
+  /* Fix 003: the same inner margin as the rows and the batch head. */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 12px 8px;
   font-family: var(--font-title);
   font-weight: 700;
   font-size: var(--text-h3);
