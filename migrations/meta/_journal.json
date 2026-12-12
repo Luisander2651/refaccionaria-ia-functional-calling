@@ -64,6 +64,13 @@
       "when": 1797104660858,
       "tag": "20261212194420_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797109537085,
+      "tag": "20261212210537_new_and_deactivation_proposals",
+      "breakpoints": true
     }
   ]
 }

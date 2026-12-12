@@ -1,7 +1,11 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import {
+  DeactivationInput,
+  DeactivationOutput,
   ListProposalsInput,
   ListProposalsOutput,
+  NewProductInput,
+  NewProductOutput,
   PartDetailInput,
   PartDetailOutput,
   PROPOSAL_LINES_MAX,
@@ -14,7 +18,12 @@ import {
 } from '../../../shared/mcp';
 import type { Env } from '../env';
 import { partDetailForAdmin, searchPartsForAdmin } from '../services/partLookup';
-import { listProposals, proposePriceChanges } from '../services/proposals';
+import {
+  listProposals,
+  proposeDeactivations,
+  proposeNewProducts,
+  proposePriceChanges,
+} from '../services/proposals';
 
 /**
  * The read tools (spec 018; `funcionamiento.md` §6.2; decision 047). Each one parses its
@@ -23,7 +32,12 @@ import { listProposals, proposePriceChanges } from '../services/proposals';
  */
 
 export const READ_TOOLS = ['buscar_refaccion', 'obtener_detalle'] as const;
-export const PROPOSAL_TOOLS = ['proponer_cambio_precio', 'listar_propuestas'] as const;
+export const PROPOSAL_TOOLS = [
+  'proponer_cambio_precio',
+  'proponer_alta',
+  'proponer_baja',
+  'listar_propuestas',
+] as const;
 
 type Result = {
   content: { type: 'text'; text: string }[];
@@ -120,13 +134,67 @@ export function registerTools(server: McpServer, env: Env, adminId: string): voi
     {
       title: 'Listar propuestas',
       description:
-        'Lista las propuestas de cambio de precio, las más nuevas primero. Filtra por estado ' +
-        '(pendiente, aprobada, rechazada, reemplazada), por lote o por refacción (id). Cada una ' +
-        'trae precios actual y nuevo, motivo, origen y estado. Solo lee.',
+        'Lista las propuestas, las más nuevas primero. Filtra por tipo (precio, alta, baja), por ' +
+        'estado (pendiente, aprobada, rechazada, reemplazada), por lote o por refacción (id; las ' +
+        'altas no tienen refacción todavía). Cada una trae su tipo, motivo, origen y estado; las de ' +
+        'precio, los precios actual y nuevo. Solo lee.',
       inputSchema: ListProposalsInput,
       outputSchema: ListProposalsOutput,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => ok(await listProposals(env, args)),
+  );
+
+  // ---- Spec 027: new products and deactivations (decisions 006, 019, 049, 053) ----
+
+  const refused = (out: { kind: 'lines'; errors: unknown } | { kind: 'limit'; left: number }) =>
+    out.kind === 'limit'
+      ? fail(
+          `Límite de ${PROPOSALS_PER_DAY} propuestas en 24 horas: quedan ${out.left}. No se creó nada.`,
+        )
+      : fail(`No se creó nada. Corrige estas líneas: ${JSON.stringify({ lineas: out.errors })}`);
+
+  server.registerTool(
+    'proponer_alta',
+    {
+      title: 'Proponer producto nuevo',
+      description:
+        'Propone productos nuevos para el catálogo (por ejemplo, líneas de una nota que no ' +
+        'encontraste con buscar_refaccion). NO crea nada: el admin aprueba o rechaza en el panel. ' +
+        'Cada producto lleva nombre, precio de compra en pesos, marca y motivo. NO lleva margen ni ' +
+        'precio de venta: el admin los pone al aprobar. Si la marca no existe se guarda como texto ' +
+        '("marcaExiste": false). Si ya hay una refacción con ese nombre, la respuesta trae ' +
+        '"posibleDuplicado": dile al admin, quizá conviene proponer un cambio de precio. Una ' +
+        `propuesta nueva con el mismo nombre reemplaza a la pendiente. Máximo ${PROPOSAL_LINES_MAX} ` +
+        `productos por llamada y ${PROPOSALS_PER_DAY} propuestas en 24 horas; si una línea tiene ` +
+        'error no se crea nada.',
+      inputSchema: NewProductInput,
+      outputSchema: NewProductOutput,
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async (args) => {
+      const out = await proposeNewProducts(env, adminId, args);
+      return out.kind === 'ok' ? ok(out.value) : refused(out);
+    },
+  );
+
+  server.registerTool(
+    'proponer_baja',
+    {
+      title: 'Proponer baja',
+      description:
+        'Propone desactivar refacciones del catálogo (ya no se venden). NO desactiva nada: el admin ' +
+        'aprueba o rechaza en el panel, y una refacción desactivada se puede reactivar. Cada línea ' +
+        'lleva el id (de buscar_refaccion) y el motivo. La refacción debe estar activa. Una baja ' +
+        `nueva de la misma pieza reemplaza a la pendiente. Máximo ${PROPOSAL_LINES_MAX} por llamada ` +
+        `y ${PROPOSALS_PER_DAY} propuestas en 24 horas; si una línea tiene error no se crea nada.`,
+      inputSchema: DeactivationInput,
+      outputSchema: DeactivationOutput,
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async (args) => {
+      const out = await proposeDeactivations(env, adminId, args);
+      return out.kind === 'ok' ? ok(out.value) : refused(out);
+    },
   );
 }
