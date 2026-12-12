@@ -1,6 +1,6 @@
 # Spec 014 — Review and approve price proposals in the panel
 
-- **Status:** Done (PR #57, 2026-12-12; CA-12 pending by hand after the release)
+- **Status:** Done (PR #57, 2026-12-12; released in 0.8.0; CA-12 checked by Mario, 2026-12-12)
 - **Size:** L
 - **Branch:** `spec/014-proposal-review`
 - **Depends on:** specs 004, 008, 019
@@ -117,7 +117,7 @@ All under `requireAdmin` (session); POSTs also `requireSameOrigin`. Bodies stric
 | CA-1, CA-9 | `routes/proposals.test.ts`; `middleware/requireAdmin.test.ts` (all routes) |
 | CA-2 to CA-8 | `services/approval.test.ts` and `routes/proposals.test.ts` |
 | CA-10, CA-11 | `web/admin/Propuestas.test.tsx`, `AdminHome.test.tsx`, `Refacciones.test.tsx` |
-| CA-12 | By hand, production |
+| CA-12 | By hand, production: passed 2026-12-12 (v0.8.0) |
 
 ## Task plan
 
@@ -147,7 +147,8 @@ All under `requireAdmin` (session); POSTs also `requireSameOrigin`. Bodies stric
 - **Architecture:** respects A-1 to A-7; `arquitectura.md` flow 4.4 and Services row updated.
 - **Design:** respects the system v1 (tokens and shared classes; badges with text); departures recorded in decision 051 and `diseno/LEEME.md`.
 - **Security (`/odd:seguridad`):** no critical, high or medium. S-08 (re-read, pending check, recalculation, typed price validated, idempotent, tampered stored price ignored), S-12 (audit in the same batch, guarded), S-01 (all-routes 401, Origin), S-07 (Claude's text as data; no MCP path to approval) reviewed with their tests. `bun audit`: only the known esbuild dev advisory.
-- **Untested:** CA-12 by hand in production (the screen in a browser, at 390 px); the stateful part of the screen (fetch, reload, messages) has no automated test.
+- **CA-12 (production, 2026-12-12, Mario):** of the two Toledo proposals, one was rejected and the other applied; asking Claude for a new price by value instead of a percentage also worked. Found while checking: the search label of Refacciones and lowercase text from Claude (spec 028).
+- **Untested:** the stateful part of the screen (fetch, reload, messages) has no automated test; it worked in CA-12.
 
 ### Consumo
 

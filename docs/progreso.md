@@ -16,6 +16,21 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Version 0.8.0 released; CA-12 of spec 014
+
+- **Release:** tag `v0.8.0` on the merge of PR #58; release run 49023924872 green after Mario's approval. Restore point: D1 bookmark `00000057-00000000-0000513f-427599c37b5fd196fc5a77fc02aba052` (2026-12-12, kept 7 days). No migrations. Health check passed. Verified: catalog 200, `/admin/propuestas` 200, `/api/admin/proposals` without a session 401, `/mcp` without a token 401, HSTS present.
+- **CA-12 of spec 014** (Mario, by hand): one Toledo proposal rejected, the other applied; a price by value from Claude also worked.
+
+## 2026-12-12 — Spec 028: visible "Buscar" label, capitalized Claude text (branch `spec/028-panel-text-polish`)
+
+- **Done:** Mario asked, after seeing 0.8.0: "Buscar" visible above the search field of Refacciones (design change, decision 052) and Claude's origin, reason and Bitácora origin text shown with a capital first letter. Mini-spec M approved in chat. PR opened.
+- **Tests:** 577 pass. Types, Biome and build pass.
+- **Security:** not run (display only).
+
+**Untested:** alignment in a real browser.
+
+**Next:** merge; release 0.8.1 with this; spec 027.
+
 ## 2026-12-12 — Spec 014: review and approve price proposals (branch `spec/014-proposal-review`)
 
 - **Done:** Mario chose 014 before 027 and approved it (decision 051). API `GET /api/admin/proposals`, `/count`, approve/reject per proposal and per batch (`services/approval.ts`, `db/approvals.ts`: one D1 batch, guarded by the part's stamp, audited); screen "Propuestas por revisar" with editable sell price, navigation count and banner in Refacciones (T3 by `odd:implementador`). Docs. PR opened.
