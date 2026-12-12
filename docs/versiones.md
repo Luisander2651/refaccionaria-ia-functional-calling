@@ -14,6 +14,11 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.9.1 — 2026-12-12
+
+### Fixed
+- "Propuestas por revisar": the headings "Productos nuevos" and "Bajas" no longer sit against the card's left edge, and price changes now have their own heading, "Cambios de precio"; every heading shows how many rows it has (fix 003).
+
 ## 0.9.0 — 2026-12-12
 
 Claude can now propose new products and removals, and you review them in the panel next to the price changes.
