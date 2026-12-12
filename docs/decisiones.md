@@ -636,3 +636,13 @@ Decided by: Mario Gutierrez, approving spec 018.
 - **Discarded alternatives:** every word must match, as the public search (decision 037; too strict for notes); a full-text index (not needed for ≤ 1,000 parts); prices in cents only (the model may misread them).
 - **What changes:** `funcionamiento.md` §6.2; spec 018. The public search (decision 037) doesn't change.
 - **For non-programmers:** Claude finds a part even if the note says "rod. sup." or "rodiyo", and tells you how sure the match is.
+
+## 048 — The MCP tools may use more CPU than the free plan's 10 ms, for now (2026-12-12)
+
+Decided by: Mario Gutierrez, after CA-12 of spec 018 in production.
+
+- **What was decided:** keep the MCP read tools as released in 0.6.0, although one `buscar_refaccion` call measured **87 ms CPU** (Worker log: `cpuTimeMs: 87`, outcome `ok`) against the free plan's 10 ms per request (P-07). No change now. If calls start failing for CPU (`exceededCpu`) or the tools stop being useful, revisit; one option Mario names is moving this part to something local, for example together with a point-of-sale system that may be installed.
+- **Why:** the tools work and answer; the admin is the only user, at a few calls at a time; Cloudflare let the call finish. Optimizing (profiling the MCP setup per request, an in-memory copy like spec 024) costs work that may not be needed if the setup changes.
+- **Discarded alternatives:** optimizing now; the Workers paid plan (zero-cost rule).
+- **What changes:** spec 018 (CA-12); P-07 (note; still open).
+- **For non-programmers:** Claude's catalog search uses more computing time per request than the free plan promises; it works today, and we'll look again if it starts failing.
