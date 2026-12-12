@@ -7,7 +7,7 @@ import { allowed, RETRY_AFTER_SECONDS } from '../middleware/rateLimit';
 import type { FetchHandler } from '../oauth/provider';
 import { OAUTH_PATHS } from '../oauth/provider';
 import { mcpConnectionValid } from '../services/auth';
-import { registerReadTools } from './tools';
+import { registerTools } from './tools';
 
 /**
  * `/mcp` (spec 017 T3, decisions 017 and 042): a stateless MCP server over Streamable HTTP,
@@ -15,7 +15,8 @@ import { registerReadTools } from './tools';
  * the bearer token (A-7); here the token's admin must still exist (R-1) and each token gets
  * 60 requests a minute (R-5).
  *
- * Tools: the read tools of spec 018 (`tools.ts`); proposal tools come in 019. Tools may only
+ * Tools (`tools.ts`): read tools (spec 018) and price proposals (spec 019); the token's admin
+ * signs every proposal (A-7). Tools may only
  * call read and proposal services, never `db/` or a service that writes the catalog (A-3,
  * checked by `architecture.test.ts`).
  */
@@ -24,18 +25,23 @@ export const MCP_SERVER_NAME = 'refacciones-tortilleras';
 export const MCP_SERVER_VERSION = '0.6.0';
 
 /** A fresh server per request (stateless), with the tools bound to this request's env. */
-export function buildMcpServer(env: Env): McpServer {
+export function buildMcpServer(env: Env, adminId: string): McpServer {
   const server = new McpServer(
     { name: MCP_SERVER_NAME, version: MCP_SERVER_VERSION },
     { capabilities: { tools: {} } },
   );
-  registerReadTools(server, env);
+  registerTools(server, env, adminId);
   return server;
 }
 
 /** The MCP transport for one request: a handler per request so the tools see its env. */
-function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  return createMcpHandler(() => buildMcpServer(env), {
+function handle(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  adminId: string,
+): Promise<Response> {
+  return createMcpHandler(() => buildMcpServer(env, adminId), {
     route: OAUTH_PATHS.mcp,
     // Requests come from Anthropic's cloud, not from a browser page: no CORS (spec 017).
     corsOptions: false,
@@ -81,6 +87,6 @@ export const mcpHandler: FetchHandler = {
     const { adminId, connectedAt } = parsed.data;
     if (!(await mcpConnectionValid(env as Env, adminId, connectedAt))) return unauthorized(request);
 
-    return handle(request, env as Env, ctx);
+    return handle(request, env as Env, ctx, adminId);
   },
 };

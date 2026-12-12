@@ -14,6 +14,7 @@ import {
 import { formatPercent, formatPesos } from '../../../shared/money';
 import { allPartRows, findPartRow, type PartRow } from '../db/parts';
 import type { Env } from '../env';
+import { pendingProposalsOfPart } from './proposals';
 
 // ---- Matching (decision 047) ----
 
@@ -171,9 +172,13 @@ export async function searchPartsForAdmin(
   });
 }
 
-/** `obtener_detalle`: one part, active or not; null for an unknown id. */
+/** `obtener_detalle`: one part, active or not, with its pending proposals; null for an unknown id. */
 export async function partDetailForAdmin(env: Env, id: string): Promise<PartDetailOutput | null> {
   const row = await findPartRow(env.DB, id);
   if (!row) return null;
-  return PartDetailOutput.parse({ refaccion: { ...toTool(row), actualizada: row.updated_at } });
+  // Spec 019: with the part's pending price proposals.
+  const propuestasPendientes = await pendingProposalsOfPart(env, id);
+  return PartDetailOutput.parse({
+    refaccion: { ...toTool(row), actualizada: row.updated_at, propuestasPendientes },
+  });
 }

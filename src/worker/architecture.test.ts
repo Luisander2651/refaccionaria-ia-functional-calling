@@ -88,3 +88,20 @@ test('spec 017 CA-8: the static check catches the imports it forbids', () => {
   }
   expect(forbidden.test("import { mcpConnectionValid } from '../services/auth';")).toBe(false);
 });
+
+// Spec 019 CA-10 / A-3 (S-07): the services the MCP tools call, and the proposals data access,
+// never write the catalog or the audit log.
+test('spec 019 CA-10 / A-3: MCP services and proposals data access never write parts, brands or audit_log', () => {
+  const services = ['src/worker/services/partLookup.ts', 'src/worker/services/proposals.ts'];
+  for (const f of services) {
+    const code = readFileSync(resolve(root, f), 'utf8');
+    expect(code).not.toMatch(/from '\.\/(?:parts|brands|audit)'/);
+    expect(code).not.toMatch(/from '\.\.\/db\/audit'/);
+    expect(code).not.toMatch(/insertPartStatement|updatePartStatement/);
+  }
+  const data = readFileSync(resolve(root, 'src/worker/db/proposals.ts'), 'utf8');
+  expect(data).not.toMatch(/\b(?:insert|update|delete)\(\s*(?:parts|brands|audit_log)\b/);
+  expect(data).not.toMatch(
+    /\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:parts|brands|audit_log)\b/i,
+  );
+});

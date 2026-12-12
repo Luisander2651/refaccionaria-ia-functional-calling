@@ -131,4 +131,85 @@ export const parts = sqliteTable(
   ],
 );
 
-export const schema = { admins, sessions, login_attempts, audit_log, brands, parts };
+/**
+ * Spec 019 (decisions 018, 020, 050): proposals live apart from the catalog. A batch is one tool
+ * call: Claude's origin text plus the server stamp (channel, admin from the token, time).
+ */
+export const proposal_batches = sqliteTable(
+  'proposal_batches',
+  {
+    id: text('id').primaryKey(),
+    admin_id: text('admin_id')
+      .notNull()
+      .references(() => admins.id),
+    channel: text('channel').notNull(),
+    origin: text('origin').notNull(),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [
+    index('proposal_batches_admin_created').on(t.admin_id, t.created_at),
+    check('proposal_batches_channel', sql`${t.channel} IN ('mcp')`),
+  ],
+);
+
+/**
+ * Spec 019: one price change proposed for one part. The current prices are read by the server
+ * when it is created; the proposed ones come from `shared/pricing.ts` `changePrice`.
+ */
+export const price_proposals = sqliteTable(
+  'price_proposals',
+  {
+    id: text('id').primaryKey(),
+    batch_id: text('batch_id')
+      .notNull()
+      .references(() => proposal_batches.id),
+    part_id: text('part_id')
+      .notNull()
+      .references(() => parts.id),
+    field: text('field').notNull(),
+    change_percent_bp: integer('change_percent_bp'),
+    change_value_cents: integer('change_value_cents'),
+    current_buy_cents: integer('current_buy_cents').notNull(),
+    current_margin_bp: integer('current_margin_bp').notNull(),
+    current_sell_cents: integer('current_sell_cents').notNull(),
+    current_part_updated_at: text('current_part_updated_at').notNull(),
+    proposed_buy_cents: integer('proposed_buy_cents').notNull(),
+    proposed_margin_bp: integer('proposed_margin_bp').notNull(),
+    proposed_sell_cents: integer('proposed_sell_cents').notNull(),
+    reason: text('reason').notNull(),
+    state: text('state').notNull().default('pending'),
+    decided_by: text('decided_by').references(() => admins.id),
+    decided_at: text('decided_at'),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [
+    index('price_proposals_part_state').on(t.part_id, t.state),
+    index('price_proposals_batch').on(t.batch_id),
+    index('price_proposals_state_created').on(t.state, t.created_at),
+    check('price_proposals_field', sql`${t.field} IN ('buy', 'sell')`),
+    check(
+      'price_proposals_state',
+      sql`${t.state} IN ('pending', 'approved', 'rejected', 'superseded')`,
+    ),
+    check(
+      'price_proposals_one_change',
+      sql`(${t.change_percent_bp} IS NULL) <> (${t.change_value_cents} IS NULL)`,
+    ),
+    check('price_proposals_buy_positive', sql`${t.proposed_buy_cents} > 0`),
+    check(
+      'price_proposals_sell_not_below_buy',
+      sql`${t.proposed_sell_cents} >= ${t.proposed_buy_cents}`,
+    ),
+  ],
+);
+
+export const schema = {
+  admins,
+  sessions,
+  login_attempts,
+  audit_log,
+  brands,
+  parts,
+  proposal_batches,
+  price_proposals,
+};

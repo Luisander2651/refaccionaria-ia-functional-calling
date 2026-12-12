@@ -190,9 +190,9 @@ Sesión `8a95399c`, desde 2026-12-12T19:00:01.761Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 62 | 99,256 | 10,144,421 | 54,179 | 29 | $3.61 |
-| **Total** | claude-opus-5-5 | 62 | 99,256 | 10,144,421 | 54,179 |  | $3.61 |
+| Sesión principal | claude-opus-5-5 | 65 | 105,473 | 10,747,561 | 57,466 | 37 | $3.83 |
+| **Total** | claude-opus-5-5 | 65 | 105,473 | 10,747,561 | 57,466 |  | $3.83 |
 
-**Costo estimado total:** $3.61 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":62,"entrada":134,"escrituraCache":99122,"lecturaCache":10144421,"salida":54179,"minutos":29,"costo":3.6086102,"porModelo":{"claude-opus-5-5":{"respuestas":62,"entrada":134,"escrituraCache":99122,"lecturaCache":10144421,"salida":54179}}} -->
+**Costo estimado total:** $3.83 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":65,"entrada":142,"escrituraCache":105331,"lecturaCache":10747561,"salida":57466,"minutos":37,"costo":3.8260552000000003,"porModelo":{"claude-opus-5-5":{"respuestas":65,"entrada":142,"escrituraCache":105331,"lecturaCache":10747561,"salida":57466}}} -->
 <!-- /odd-consumo:spec-018:2026-12-12T19:00:01.761Z -->

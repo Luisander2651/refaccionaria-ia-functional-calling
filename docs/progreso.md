@@ -16,6 +16,16 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Spec 019: MCP price proposals (branch `spec/019-mcp-price-proposals`)
+
+- **Done:** Mario answered P-15 (decision 049: an unknown brand is kept as text) and split 019: price proposals here, new products and deactivations in the new spec 027. Spec 019 approved (decision 050: all or nothing per call, inactive parts refused, 24-hour limit). Migration `proposals` (`proposal_batches`, `price_proposals`), `proponer_cambio_precio`, `listar_propuestas`, pending proposals in `obtener_detalle`; docs. PR opened.
+- **Tests:** 538 pass. Types, Biome and build pass. Migration applied locally.
+- **Security:** `/odd:seguridad`: no critical, high or medium; one low in Pending (simultaneous calls can pass the daily count).
+
+**Untested:** CA-12 by hand after the release.
+
+**Next:** merge; release 0.7.0 (runs the `proposals` migration); CA-12. Then spec 027, then 014.
+
 ## 2026-12-12 — Version 0.6.0 released (branch `docs/release-0.6.0`)
 
 - **Done:** tag `v0.6.0` on the merge of PR #52; release run 49015861750 green after Mario's approval. Restore point: D1 bookmark `0000004e-00000000-0000513f-1c3da6cd5f6b6177344d1189ab9ac2ab` (2026-12-12, kept 7 days). No migrations. Health check passed.
