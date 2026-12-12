@@ -121,7 +121,12 @@ All under `requireAdmin` (session); POSTs also `requireSameOrigin`. Bodies stric
 
 ## Task plan
 
-Filled when implementation starts.
+| Task | Files | Criteria | Risk | Done by | Depends on |
+| ---- | ----- | -------- | ---- | ------- | ---------- |
+| T1 | `shared/proposals.ts` (contracts), `db/proposals.ts` (review reads), `db/approvals.ts` (guarded writes) | CA-1 to CA-8 | High (S-08, S-12) | Main session | — |
+| T2 | `services/approval.ts`, `routes/proposals.ts`, tests, all-routes and A-3 checks | CA-1 to CA-9 | High | Main session | T1 |
+| T3 | `src/web/api/proposals.ts`, `src/web/admin/Propuestas.tsx`, navigation, banner, tests | CA-10, CA-11 | Medium | `odd:implementador` (worktree) | T2 |
+| T4 | Docs, `/odd:seguridad`, local check against the running Worker | — | Low | Main session | T3 |
 
 ## Open questions that affect it
 
@@ -130,7 +135,19 @@ Filled when implementation starts.
 
 ## Implementation notes
 
-—
+- **As planned**, with these details:
+  - The approval writes live in a new `db/approvals.ts`, not in `db/proposals.ts`: spec 019's static check keeps `db/proposals.ts` (used by the MCP tools) from writing `parts` or `audit_log`. The A-3 checks now also forbid `mcp/`, `partLookup` and `proposals` from importing `services/approval` or `db/approvals`.
+  - One write path for one row and for a batch: `writeApprovals` takes any number of rows as one JSON value and runs 3 statements (audit insert-select, parts update, proposals update) in one D1 batch, plus one for "no change" rows. A single approval costs 3 D1 calls (read, batch, read back); a 200-row batch 3 (counted in the test).
+  - Drizzle's `db.run(sql)` can't go in a D1 batch; the audit insert uses `insert().select()` like spec 004.
+  - `services/audit.ts` exports `auditRow` (the validated row) so bulk inserts keep the same validation as `auditStatement`.
+  - The all-routes 401 test now spreads its requests over addresses: with the new routes it passed the 120/min limit of one IP (429s).
+  - **T3 (by `odd:implementador`, reviewed):** on phones "Propuestas" lives under "Más" (the tab bar keeps 4 slots; `SECTIONS`/`MORE_SECTIONS` became one list with a `tab` flag); the count badge shows in the side bar and in the "Más" list; `AdminShell` fetches the pending count itself when a page doesn't pass it. "Confirmar lote" counts rows that can be approved; "Rechazar lote" all pending rows. Reused `IconInbox`. No correction needed in review.
+- **Checked against the running Worker (local, HTTP):** login, list (origin with HTML returned as data), approve with a typed sell price ($1,500.00, margin derived 36.36 %), approve again → 409 `already`, reject, pending count 0, Bitácora entry with origin `proposal` and the proposal id, public catalog shows the new price. The screen itself was not opened in a browser (the Chrome extension was not connected).
+- **Tests:** 574 pass. Types, Biome and build pass.
+- **Architecture:** respects A-1 to A-7; `arquitectura.md` flow 4.4 and Services row updated.
+- **Design:** respects the system v1 (tokens and shared classes; badges with text); departures recorded in decision 051 and `diseno/LEEME.md`.
+- **Security (`/odd:seguridad`):** no critical, high or medium. S-08 (re-read, pending check, recalculation, typed price validated, idempotent, tampered stored price ignored), S-12 (audit in the same batch, guarded), S-01 (all-routes 401, Origin), S-07 (Claude's text as data; no MCP path to approval) reviewed with their tests. `bun audit`: only the known esbuild dev advisory.
+- **Untested:** CA-12 by hand in production (the screen in a browser, at 390 px); the stateful part of the screen (fetch, reload, messages) has no automated test.
 
 ### Consumo
 
