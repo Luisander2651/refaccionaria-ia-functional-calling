@@ -190,9 +190,11 @@ Sesión `8a95399c`, desde 2026-12-12T19:00:01.761Z (UTC), en curso. Plugin odd 0
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 148 | 218,268 | 32,960,340 | 141,032 | 76 | $10.50 |
-| **Total** | claude-opus-5-5 | 148 | 218,268 | 32,960,340 | 141,032 |  | $10.50 |
+| Sesión principal | claude-opus-5-5 | 179 | 266,073 | 43,659,000 | 179,440 | 86 | $13.65 |
+| odd:implementador: Spec 014 T3 proposals screen | claude-sonnet-5-5 | 2 | 24,169 | 16,227 | 465 | 0 | $0.07 |
+| **Total** | claude-opus-5-5 | 179 | 266,073 | 43,659,000 | 179,440 |  | $13.65 |
+| **Total** | claude-sonnet-5-5 | 2 | 24,169 | 16,227 | 465 |  | $0.07 |
 
-**Costo estimado total:** $10.50 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":148,"entrada":326,"escrituraCache":217942,"lecturaCache":32960340,"salida":141032,"minutos":76,"costo":10.503722,"porModelo":{"claude-opus-5-5":{"respuestas":148,"entrada":326,"escrituraCache":217942,"lecturaCache":32960340,"salida":141032}}} -->
+**Costo estimado total:** $13.72 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"comando","comando":"spec 018","version":"0.4.0","desde":"2026-12-12T19:00:01.761Z","hasta":null,"respuestas":181,"entrada":394,"escrituraCache":289848,"lecturaCache":43675227,"salida":179905,"minutos":86,"costo":13.7172682,"porModelo":{"claude-opus-5-5":{"respuestas":179,"entrada":390,"escrituraCache":265683,"lecturaCache":43659000,"salida":179440},"claude-sonnet-5-5":{"respuestas":2,"entrada":4,"escrituraCache":24165,"lecturaCache":16227,"salida":465}}} -->
 <!-- /odd-consumo:spec-018:2026-12-12T19:00:01.761Z -->
