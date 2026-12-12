@@ -22,7 +22,7 @@ import { registerTools } from './tools';
  */
 
 export const MCP_SERVER_NAME = 'refacciones-tortilleras';
-export const MCP_SERVER_VERSION = '0.9.0';
+export const MCP_SERVER_VERSION = '0.9.1';
 
 /** A fresh server per request (stateless), with the tools bound to this request's env. */
 export function buildMcpServer(env: Env, adminId: string): McpServer {
