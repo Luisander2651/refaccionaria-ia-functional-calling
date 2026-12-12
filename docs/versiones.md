@@ -14,6 +14,14 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.8.0 — 2026-12-12
+
+Claude's price proposals can now be confirmed or rejected in the panel.
+
+### New
+- **Propuestas por revisar** (panel, "Propuestas"): Claude's price proposals grouped by batch, with the origin, the reason, and buy price, margin and sell price before and after. Confirm or reject each row or the whole batch; before confirming you can type another sell price and the margin is recalculated. If the part changed since the proposal, it is marked "Desactualizada" and its prices are recalculated from the current ones. Proposals of inactive parts can only be rejected. Every confirmed change is in the Bitácora as "Propuesta de Claude" (spec 014, decision 051).
+- The side navigation shows how many proposals are waiting, and "Refacciones" says "Tienes N propuestas por revisar." On phones, "Propuestas" is under "Más".
+
 ## 0.7.0 — 2026-12-12
 
 Claude Desktop can now propose price changes. Nothing changes in the catalog until you approve it; approving in the panel comes in a next version.
