@@ -14,6 +14,14 @@ Format:
 - … (fix NNN)
 ```
 
+## 0.7.0 — 2026-12-12
+
+Claude Desktop can now propose price changes. Nothing changes in the catalog until you approve it; approving in the panel comes in a next version.
+
+### New
+- **Propose price changes from Claude** (`proponer_cambio_precio`): for one part or a batch of up to 200, from an order ("raise brand X rollers 10%") or a supplier's note. Each line says which price changes (buy or sell) and by what percentage or to what value; the server does the arithmetic (sell price rounded up to $5). If one line is wrong, nothing is saved and Claude says which line to fix. Inactive parts are refused. A new proposal replaces the pending one of the same part. At most 1,000 proposals in 24 hours (spec 019, decision 050).
+- **List proposals from Claude** (`listar_propuestas`), by state, batch or part; the part detail now shows its pending proposals (spec 019).
+
 ## 0.6.0 — 2026-12-12
 
 Claude Desktop can now look up parts in the catalog: ask it in a new chat, for example "busca el rodillo superior".

@@ -1,6 +1,6 @@
 # Spec 019 — MCP price proposals: `proponer_cambio_precio` and `listar_propuestas`
 
-- **Status:** In progress
+- **Status:** Done (PR #54, 2026-12-12; CA-12 pending by hand after the release)
 - **Size:** L
 - **Branch:** `spec/019-mcp-price-proposals`
 - **Depends on:** specs 004, 006, 018
@@ -155,9 +155,9 @@ Rama `spec/019-mcp-price-proposals` en este equipo (plugin odd 0.4.0). Lo actual
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 2 | 1,298 | 553,872 | 1,956 | 0 | $0.16 |
-| **Total** | claude-opus-5-5 | 2 | 1,298 | 553,872 | 1,956 |  | $0.16 |
+| Sesión principal | claude-opus-5-5 | 13 | 6,287 | 3,648,880 | 5,466 | 6 | $0.87 |
+| **Total** | claude-opus-5-5 | 13 | 6,287 | 3,648,880 | 5,466 |  | $0.87 |
 
-**Costo estimado total:** $0.16 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/019-mcp-price-proposals","carril":null,"version":"0.4.0","desde":"2026-12-12T19:50:50.824Z","respuestas":2,"entrada":4,"escrituraCache":1294,"lecturaCache":553872,"salida":1956,"minutos":0,"costo":0.15638040000000003,"porModelo":{"claude-opus-5-5":{"respuestas":2,"entrada":4,"escrituraCache":1294,"lecturaCache":553872,"salida":1956}}} -->
+**Costo estimado total:** $0.87 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/019-mcp-price-proposals","carril":null,"version":"0.4.0","desde":"2026-12-12T19:50:50.824Z","respuestas":13,"entrada":30,"escrituraCache":6257,"lecturaCache":3648880,"salida":5466,"minutos":6,"costo":0.870501,"porModelo":{"claude-opus-5-5":{"respuestas":13,"entrada":30,"escrituraCache":6257,"lecturaCache":3648880,"salida":5466}}} -->
 <!-- /odd-consumo:rama:spec/019-mcp-price-proposals -->
