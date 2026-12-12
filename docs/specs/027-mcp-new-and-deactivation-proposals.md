@@ -1,6 +1,6 @@
 # Spec 027 — MCP new-product and deactivation proposals: `proponer_alta` and `proponer_baja`
 
-- **Status:** In progress
+- **Status:** Done (PR #60, 2026-12-12; CA-12 pending by hand after 0.9.0)
 - **Size:** L
 - **Branch:** `spec/027-mcp-new-and-deactivation-proposals`
 - **Depends on:** specs 019, 014
@@ -150,9 +150,9 @@ Rama `spec/027-mcp-new-and-deactivation-proposals` en este equipo (plugin odd 0.
 
 | Quién | Modelo | Respuestas | Entrada (sin caché + escritura) | Lectura de caché | Salida | Minutos activos | Costo estimado (USD) |
 | ----- | ------ | ---------- | ------------------------------- | ---------------- | ------ | --------------- | -------------------- |
-| Sesión principal | claude-opus-5-5 | 3 | 7,594 | 1,290,392 | 6,378 | 0 | $0.42 |
-| **Total** | claude-opus-5-5 | 3 | 7,594 | 1,290,392 | 6,378 |  | $0.42 |
+| Sesión principal | claude-opus-5-5 | 22 | 43,497 | 9,917,161 | 39,543 | 10 | $2.99 |
+| **Total** | claude-opus-5-5 | 22 | 43,497 | 9,917,161 | 39,543 |  | $2.99 |
 
-**Costo estimado total:** $0.42 (precios del 2026-12-02 de `.claude/odd-precios.json`).
-<!-- odd-datos:{"tipo":"rama","rama":"spec/027-mcp-new-and-deactivation-proposals","carril":null,"version":"0.4.0","desde":"2026-12-12T21:03:16.886Z","respuestas":3,"entrada":6,"escrituraCache":7588,"lecturaCache":1290392,"salida":6378,"minutos":0,"costo":0.42360240000000005,"porModelo":{"claude-opus-5-5":{"respuestas":3,"entrada":6,"escrituraCache":7588,"lecturaCache":1290392,"salida":6378}}} -->
+**Costo estimado total:** $2.99 (precios del 2026-12-02 de `.claude/odd-precios.json`).
+<!-- odd-datos:{"tipo":"rama","rama":"spec/027-mcp-new-and-deactivation-proposals","carril":null,"version":"0.4.0","desde":"2026-12-12T21:03:16.886Z","respuestas":22,"entrada":46,"escrituraCache":43451,"lecturaCache":9917161,"salida":39543,"minutos":10,"costo":2.9917312000000003,"porModelo":{"claude-opus-5-5":{"respuestas":22,"entrada":46,"escrituraCache":43451,"lecturaCache":9917161,"salida":39543}}} -->
 <!-- /odd-consumo:rama:spec/027-mcp-new-and-deactivation-proposals -->

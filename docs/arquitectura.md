@@ -167,7 +167,7 @@ sequenceDiagram
 
 ### 4.4 Approving or rejecting a proposal (`funcionamiento.md` §6.7–6.8; S-08)
 
-Price proposals as built in spec 014 (decision 051); new products and deactivations join in spec 027. The approval service (`services/approval.ts`, data access `db/approvals.ts`) is the only proposal code that writes the catalog, and only admin routes call it (A-3).
+Price proposals as built in spec 014 (decision 051); new products and deactivations since spec 029 (decision 054): the same routes and service, with the new brand (if any), the part, its `create` audit entry and the proposal written in one batch, and deactivations guarded by the part being active. The approval service (`services/approval.ts`, data access `db/approvals.ts`) is the only proposal code that writes the catalog, and only admin routes call it (A-3).
 
 ```mermaid
 sequenceDiagram

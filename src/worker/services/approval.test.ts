@@ -134,13 +134,13 @@ test('CA-2: approving applies the price, writes one audit entry and marks the pr
 test('CA-3: a typed sell price replaces the proposed one; below the buy price is refused', async () => {
   const id = await addPart('Opresor D');
   const { ids } = await propose([{ id, precio: 'compra', porcentaje: 10 }]);
-  const low = await approveProposal(env, session, ids[0] as string, 100000);
+  const low = await approveProposal(env, session, ids[0] as string, { sellCents: 100000 });
   expect(low).toEqual({
     kind: 'error',
     error: { error: 'invalid_price', reason: 'sell_below_buy' },
   });
   expect(await part(id)).toMatchObject({ buy_cents: 123700, sell_cents: 167000 });
-  const ok = await approveProposal(env, session, ids[0] as string, 185000);
+  const ok = await approveProposal(env, session, ids[0] as string, { sellCents: 185000 });
   expect(ok.kind).toBe('ok');
   expect(await part(id)).toMatchObject({ buy_cents: 136070, margin_bp: 3596, sell_cents: 185000 });
 });
@@ -196,7 +196,9 @@ test('CA-6: a batch approves its pending rows; superseded and inactive rows are 
     .run();
   await env.DB.prepare('UPDATE parts SET active = 0 WHERE id = ?').bind(c).run();
 
-  const out = await approveBatch(env, session, lot.batch, { [lot.ids[1] as string]: 1900 * 100 });
+  const out = await approveBatch(env, session, lot.batch, {
+    sellCents: { [lot.ids[1] as string]: 1900 * 100 },
+  });
   expect(out).toEqual({
     approved: 2,
     unchanged: 0,
@@ -265,7 +267,8 @@ test('CA-6: a 200-row batch is approved with a bounded number of D1 calls', asyn
   const out = await approveBatch({ ...env, DB: counted }, session, lot.batch);
   expect(out).toEqual({ approved: 200, unchanged: 0, left: [] });
   expect(calls).toBeGreaterThanOrEqual(3);
-  expect(calls).toBeLessThanOrEqual(4);
+  // Spec 029: the batch and its three kinds are read first (6 calls, whatever the size).
+  expect(calls).toBeLessThanOrEqual(6);
   const n = await env.DB.prepare(
     'SELECT count(*) AS n FROM audit_log WHERE proposal_id IN (SELECT id FROM price_proposals WHERE batch_id = ?)',
   )

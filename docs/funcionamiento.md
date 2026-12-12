@@ -133,6 +133,7 @@ The AI never touches the database: it only calls these tools, and each one calls
 3. If the part's current value changed after the proposal was created (another approval, a manual edit, a margin change), the proposal is shown as **outdated** and its prices are recalculated from the current values before approving.
 4. Approving or rejecting twice has no further effect.
 5. **As built in spec 014** (decision 051): approving always recalculates from the part's current prices with the stored change; if the result equals the current price, the proposal is approved with no catalog change and no audit entry. A batch approves every pending row; rows of inactive parts, or whose part changed in the same instant, stay pending and are reported. An inactive part's proposal can only be rejected.
+6. **As built in spec 029** (decision 054): a new product is created with the name and buy price of the proposal; the admin picks the brand (or creates the one Claude sent; an existing name key is reused) and types the margin or the sell price. A deactivation applies while the part is active, even if its price changed. Approving a batch creates only the new products whose margin and brand come with it; the rest stay pending as "needs margin". Every approval writes its audit entry (`create`, `deactivate`) with origin "proposal".
 
 ### 6.9 Rules
 

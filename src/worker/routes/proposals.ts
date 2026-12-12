@@ -31,8 +31,9 @@ async function body<T>(
   return parsed.success ? parsed.data : null;
 }
 
-function errorStatus(e: ProposalError): 400 | 409 {
-  return e.error === 'invalid_price' ? 400 : 409;
+function errorStatus(e: ProposalError): 400 | 404 | 409 {
+  if (e.error === 'brand_not_found') return 404;
+  return ['invalid_price', 'needs_margin', 'invalid_brand'].includes(e.error) ? 400 : 409;
 }
 
 /**
@@ -53,8 +54,9 @@ export const proposalRoutes = new Hono<AppEnv>()
     const id = c.req.param('id');
     const b = await body(c.req, ApproveBody);
     if (!UUID.test(id) || !b) return c.json<ApiError>({ error: 'invalid_request' }, 400);
-    const r = await approveProposal(c.env, c.get('session'), id, b.sellCents);
+    const r = await approveProposal(c.env, c.get('session'), id, b);
     if (r.kind === 'not_found') return c.json<ApiError>({ error: 'not_found' }, 404);
+    if (r.kind === 'invalid_request') return c.json<ApiError>({ error: 'invalid_request' }, 400);
     if (r.kind === 'error') return c.json<ProposalError>(r.error, errorStatus(r.error));
     return c.json(r.value);
   })
@@ -73,7 +75,7 @@ export const proposalBatchRoutes = new Hono<AppEnv>()
     const id = c.req.param('id');
     const b = await body(c.req, BatchApproveBody);
     if (!UUID.test(id) || !b) return c.json<ApiError>({ error: 'invalid_request' }, 400);
-    const r = await approveBatch(c.env, c.get('session'), id, b.sellCents);
+    const r = await approveBatch(c.env, c.get('session'), id, b);
     if (!r) return c.json<ApiError>({ error: 'not_found' }, 404);
     return c.json<BatchApproveAnswer>(r);
   })
