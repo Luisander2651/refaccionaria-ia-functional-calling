@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type {
   DeactivationReviewRow,
@@ -507,4 +509,30 @@ describe('batch counts and messages across kinds', () => {
     expect(failureMessage({ kind: 'brand_not_found' })).toBe('Esa marca ya no existe; elige otra.');
     expect(failureMessage({ kind: 'inactive' })).toBe('La refacción está inactiva.');
   });
+});
+
+// Fix 003: every kind of proposal in a batch has its heading with the row count, and the
+// headings keep the rows' inner margin.
+test('fix 003: kind headings with counts, including "Cambios de precio"', () => {
+  const html = render({
+    list: list([withKinds([newRow(1)], [deact(1), deact(2)])]),
+    brands,
+  });
+  expect(html).toMatch(
+    /<h3 class="prop-kind">Productos nuevos <span class="badge">1<\/span><\/h3>/,
+  );
+  expect(html).toMatch(/<h3 class="prop-kind">Bajas <span class="badge">2<\/span><\/h3>/);
+  const priced = render({ list: list([batch(1, [row(1), row(2)])]) });
+  expect(priced).toMatch(
+    /<h3 class="prop-kind">Cambios de precio <span class="badge">2<\/span><\/h3>/,
+  );
+});
+
+test('fix 003: the kind heading has the same inner margin as the rows', () => {
+  const css = readFileSync(resolve(import.meta.dirname, 'admin.css'), 'utf8');
+  const rule = css.slice(
+    css.indexOf('.prop-kind {'),
+    css.indexOf('}', css.indexOf('.prop-kind {')),
+  );
+  expect(rule).toContain('padding: 16px 12px 8px');
 });

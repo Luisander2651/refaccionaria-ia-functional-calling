@@ -555,6 +555,15 @@ function DeactivationRow({ row, p }: { row: DeactivationReviewRow; p: Propuestas
   );
 }
 
+/** Fix 003: the heading of each kind of proposal in a batch, with its row count (design). */
+function KindHeading({ title, count }: { title: string; count: number }) {
+  return (
+    <h3 className="prop-kind">
+      {title} <span className="badge">{count}</span>
+    </h3>
+  );
+}
+
 function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps }) {
   const pendingTotal = pendingCount(batch);
   const approvableTotal = approvableCount(batch, p.newEdits);
@@ -618,15 +627,18 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
         ) : null}
       </div>
       {batch.rows.length > 0 ? (
-        <ul className="panel-rows">
-          {batch.rows.map((r) => (
-            <Row key={r.id} row={r} p={p} />
-          ))}
-        </ul>
+        <>
+          <KindHeading title="Cambios de precio" count={batch.rows.length} />
+          <ul className="panel-rows">
+            {batch.rows.map((r) => (
+              <Row key={r.id} row={r} p={p} />
+            ))}
+          </ul>
+        </>
       ) : null}
       {batch.newProducts.length > 0 ? (
         <>
-          <h3 className="prop-kind">Productos nuevos</h3>
+          <KindHeading title="Productos nuevos" count={batch.newProducts.length} />
           <ul className="panel-rows">
             {batch.newProducts.map((r) => (
               <NewProductRow key={r.id} row={r} p={p} />
@@ -636,7 +648,7 @@ function BatchCard({ batch, p }: { batch: ReviewBatch; p: PropuestasViewProps })
       ) : null}
       {batch.deactivations.length > 0 ? (
         <>
-          <h3 className="prop-kind">Bajas</h3>
+          <KindHeading title="Bajas" count={batch.deactivations.length} />
           <ul className="panel-rows">
             {batch.deactivations.map((r) => (
               <DeactivationRow key={r.id} row={r} p={p} />
