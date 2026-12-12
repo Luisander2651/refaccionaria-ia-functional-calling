@@ -22,7 +22,7 @@ Format:
 - **Verified in production:** catalog 200; `/api/oauth/connections` without a session 401; `POST /mcp` without a token 401; `Strict-Transport-Security` present.
 - **CA-12 of spec 019** (Mario, by hand): "raise the Toledo opresores 10 %" → one batch of two sell-price proposals ($25.00 → $30.00, the $5 rounding of decision 011 makes it +20 % on cheap parts); `listar_propuestas` lists them; catalog unchanged. The proposals wait for spec 014 (no panel screen yet).
 
-**Next:** spec 027 or 014 (Mario to choose).
+**Next:** spec 014 (Mario chose it before 027). The $5 rounding on cheap parts is recorded as pending debt P-18.
 
 ## 2026-12-12 — Spec 019: MCP price proposals (branch `spec/019-mcp-price-proposals`)
 
