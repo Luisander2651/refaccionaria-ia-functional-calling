@@ -1,6 +1,6 @@
 # Spec 025 — "Conexiones MCP": list and revoke Claude Desktop connections
 
-- **Status:** Done (PR #46, 2026-12-11; CA-7 pending by hand after the release)
+- **Status:** Done (PR #46, 2026-12-11; CA-7 checked by hand in production by Mario, 2026-12-12)
 - **Size:** L (the index said M; it is new functionality in a high-risk domain, MCP OAuth, and it touches `/mcp`, the reset script and a migration: the profile puts that in L)
 - **Branch:** `spec/025-mcp-connections`
 - **Depends on:** spec 017 (MCP base with OAuth)
@@ -101,7 +101,7 @@ Contracts in `shared/oauth.ts`. The admin id is always the session's: a grant id
 | CA-4 | `src/worker/mcp/mcp.test.ts`; `scripts/create-admin.test.ts`; `src/worker/routes/oauth.test.ts` (`connectedAt` in the props) |
 | CA-5 | `src/worker/routes/connections.test.ts` |
 | CA-6 | `src/web/admin/Conexiones.test.tsx`; `src/web/admin/AdminHome.test.tsx` (nav) |
-| CA-7 | By hand, production |
+| CA-7 | By hand, production: passed 2026-12-12 (v0.5.0) |
 
 ## Task plan
 
@@ -132,7 +132,7 @@ How a password reset ends the admin's connections: **(a)**, decision 045.
 - **Security (`/odd:seguridad`, 2026-12-11):** no critical, high or medium. Low, fixed: the all-routes 401 test didn't include `/api/oauth/*` (since 017); now it does. Low, in Pending: the reset is timed by the operator's clock. `bun audit`: only the known esbuild dev advisory. Semgrep, gitleaks and OSV-Scanner run in CI on the PR.
 - **Architecture:** respects A-1 to A-7. Routes reach KV only through `oauth/grants.ts` and D1 only through `services/auth.ts`; `src/worker/mcp/` still imports only `services/auth`.
 - **Design:** respects design system v1 (shared classes and tokens only); the new screen is the decision 045 design change.
-- **Untested:** CA-7 (production, by hand, after the release); the screen's state flow in a real browser and at 390 px (tests render static markup).
+- **Untested:** the screen's state flow in a real browser and at 390 px (tests render static markup).
 
 ### Consumo
 
