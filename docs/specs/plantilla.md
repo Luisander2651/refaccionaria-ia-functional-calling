@@ -25,6 +25,8 @@
 
 <!-- Components from docs/arquitectura.md it touches and flows it adds or changes. If it adds a component or an integration, or breaks a dependency rule (A-n), say so and cite the decision. If nothing changes, "Respects A-1 to A-n; no changes to arquitectura.md". -->
 
+**Minimum fixed:** does it add inputs (M-2), touch secrets (M-1) or the main flow (M-3)? For each yes, a criterion with its test; otherwise "doesn't touch the minimum fixed". <!-- Applies in any profile (.claude/odd.md, "Profile"). -->
+
 ## Scope
 
 ## Out of scope

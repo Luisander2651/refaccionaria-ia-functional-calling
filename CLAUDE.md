@@ -17,7 +17,7 @@ Public web catalog of spare parts for tortilla machines, with an admin panel and
 
 ## How we work (odd plugin)
 
-The project profile is in `.claude/odd.md`. Every change goes through `/odd:cambio`, which classifies it:
+The project profile is in `.claude/odd.md`. **Profile: production** (decision 056): every requirement of its "Profile" section is active, and the **minimum fixed** (secrets out of the repo, input validation, a test of the main flow, a backup before touching the remote database) always applies. Every change goes through `/odd:cambio`, which classifies it:
 
 | Lane | What goes in                                        | How                                      |
 | ---- | --------------------------------------------------- | ---------------------------------------- |
