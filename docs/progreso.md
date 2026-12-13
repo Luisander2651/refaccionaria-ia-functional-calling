@@ -16,6 +16,10 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Main-flow end-to-end test, minimum fixed M-3 (XS, branch `cambio/main-flow-test`)
+
+- `src/worker/main-flow.test.ts`: Claude finds and proposes through `/mcp` (OAuth token) → the catalog doesn't change → the admin confirms in the panel → the public catalog shows the new price and the Bitácora the change. Test only; no code changed. Goes with decision 056 (PR #68).
+
 ## 2026-12-12 — Version 0.9.2 released; CA-12 of specs 027 and 029; Dependabot (branch `docs/close-0.9`)
 
 - **Release:** tag `v0.9.2` on the merge of PR #66 (fix 004); release run 49040878014 green after Mario's approval. Restore point: D1 bookmark `00000064-00000000-0000513f-45e6b83a6235632e4bc1941ed5e87126`. No migrations. Health check passed; catalog and `/admin/propuestas` 200; `/api/admin/proposals` and `/mcp` 401 without credentials; HSTS present.
