@@ -16,6 +16,10 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — odd 0.4.0 adopted (branch `docs/odd-0.4-adopt`)
+
+- Plugin odd 0.2.0 → 0.4.0; `/odd:init adoptar`: profile production with the minimum fixed (decision 056), main flow named in `funcionamiento.md` §1.1, spec templates ask about the minimum fixed. **Next:** the end-to-end test of the main flow (M-3), in its own PR.
+
 ## 2026-12-12 — Version 0.9.2 released; CA-12 of specs 027 and 029; Dependabot (branch `docs/close-0.9`)
 
 - **Release:** tag `v0.9.2` on the merge of PR #66 (fix 004); release run 49040878014 green after Mario's approval. Restore point: D1 bookmark `00000064-00000000-0000513f-45e6b83a6235632e4bc1941ed5e87126`. No migrations. Health check passed; catalog and `/admin/propuestas` 200; `/api/admin/proposals` and `/mcp` 401 without credentials; HSTS present.

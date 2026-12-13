@@ -15,6 +15,8 @@
 
 **Design:** screen "…" of the design files and the design system sections that apply (components, skeleton) with its version, or "doesn't touch screens". <!-- If it departs from the design, say so and cite the "design change" decision. -->
 
+**Minimum fixed:** does it add inputs (M-2), touch secrets (M-1) or the main flow (M-3)? For each yes, a criterion with its test; otherwise "doesn't touch the minimum fixed". <!-- Applies in any profile (.claude/odd.md, "Profile"). -->
+
 ## Out of scope
 
 <!-- Always has something: what looks similar but doesn't go in. -->

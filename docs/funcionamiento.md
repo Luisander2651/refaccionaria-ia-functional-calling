@@ -10,6 +10,16 @@ Rules are written so they can be checked with a test: "a proposal never changes 
 
 A web catalog of spare parts for tortilla machines. Anyone can browse it without logging in. An admin maintains the catalog and, from Claude Desktop, uses an MCP server that lets Claude look up parts and propose price changes, new products and removals (for example from photos of purchase notes); the admin approves or rejects each proposal in the panel (decision 017).
 
+## 1.1 Main flow
+
+The flow the system exists for, walked end to end by an automated test (minimum fixed M-3, decision 056):
+
+1. From Claude Desktop, the admin asks for a price change; Claude finds the part (`buscar_refaccion`) and proposes it (`proponer_cambio_precio`) through `/mcp` with the admin's OAuth token.
+2. In the panel, "Propuestas por revisar", the admin confirms it.
+3. The public catalog shows the new price; the Bitácora shows the change as "Propuesta de Claude".
+
+Nothing changes in the catalog between steps 1 and 2.
+
 ## 2. Users, roles and permissions
 
 | Role              | Can                                                                 | Cannot                          |

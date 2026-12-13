@@ -24,6 +24,16 @@ List of what must be protected in Refacciones Tortilleras and how it is reviewed
 | **Medium**   | A security header is missing; an error shows internal details       | Fixed now or written down in "Pending"                          |
 | **Low**      | Hardening without a clear abuse case                                | Written down in "Pending"                                       |
 
+## Minimum fixed (Mínimo fijo)
+
+Active in any profile (`.claude/odd.md`, "Profile"; decision 056). This list was numbered before odd 0.4.0, so the minimum maps to existing threats instead of renumbering them:
+
+- **M-1 Secrets** → S-11 (secret exposure and leaky errors) and S-16 (deploy credentials); gitleaks in CI.
+- **M-2 Input validation** → zod on every input (technical rules); S-05, S-06 and S-07.
+- **M-3 Main flow tested** → `funcionamiento.md` §1.1 and its end-to-end test.
+
+**On hold (mvp profile):** none; the profile is production.
+
 ## Threats
 
 **S-01 — Panel or MCP route without a session.** OWASP A01 · ASVS V8, V4.

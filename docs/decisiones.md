@@ -730,3 +730,13 @@ Decided by: Mario Gutierrez, after seeing 0.9.1.
 - **Discarded alternatives:** making the side bar grow when the top bar leaves (needs script); a fixed top bar on phones too (takes screen space; Mario prefers it scrolling there).
 - **What changes:** `src/web/admin/admin.css`; `diseno/LEEME.md` (departures); fix 004.
 - **For non-programmers:** on the computer the black bar stays at the top and the side menu always reaches the bottom; on the phone nothing changes.
+
+## 056 — The project adopts odd 0.4.0 with the production profile (2026-12-12)
+
+Decided by: Mario Gutierrez (asked for `/odd:init adoptar` after updating the plugin).
+
+- **What was decided:** the odd plugin moves from 0.2.0 to 0.4.0. `.claude/odd.md` gains the "Profile" section: profile **production** (every requirement E-01 to E-10 active: CI, release to production, full threat list and review, architecture and design reviews that block, one test per criterion, task plans) and the **minimum fixed** (M-1 secrets, M-2 input validation, M-3 main flow tested, backup), mapped to what the project already has. `docs/funcionamiento.md` names the main flow (§1.1); the spec templates ask about the minimum fixed. `docs/seguridad.md` maps the minimum to existing threats instead of renumbering.
+- **Why:** the project already runs CI, releases to production with approval and has a real user; the mvp profile would only relax rules already in place. The main flow had no single end-to-end test.
+- **Discarded alternatives:** the mvp profile; renumbering the threat list to the template's S-01 to S-03.
+- **What changes:** `.claude/odd.md`, `CLAUDE.md`, `docs/funcionamiento.md` §1.1, `docs/seguridad.md`, `docs/specs/plantilla*.md`. The end-to-end test of the main flow comes in its own change.
+- **For non-programmers:** the way of working stays as strict as it was; it now says so in one place, and the most important flow will have a test that checks it from start to end.
