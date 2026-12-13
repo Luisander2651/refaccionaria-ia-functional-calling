@@ -4,6 +4,34 @@ The odd skills (`explorar`, `cambio`, `spec`, `fix`, `seguridad`, `publicar`, `d
 
 > **Language note:** this project works in English. File paths (`docs/decisiones.md`, `docs/specs/LEEME.md`…) and the section names below keep the Spanish name the odd skills look for, in parentheses.
 
+## Profile (Perfil)
+
+How much rigor the flow asks for. The skills read this section before each step: a requirement **on hold** is skipped and said in one line ("on hold by mvp profile"); an **active** one is met as each skill says. A project moves from mvp to production with `/odd:endurecer`, one requirement at a time. Added when adopting odd 0.4.0 (decision 056).
+
+- **Profile (Perfil):** production
+
+### Minimum fixed (Mínimo fijo; active in any profile, never on hold)
+
+- **M-1 Secrets:** no secrets in the repo; `.dev.vars` (Wrangler's local secrets) and `.env*` in `.gitignore`, `.dev.vars.example` with empty keys; deploy secrets live in the GitHub environment `production` and as Worker secrets (decision 021). Threat S-11.
+- **M-2 Input validation:** every input (body, query, params, MCP tool arguments) is validated with zod on the server before use (technical rules; S-05, S-06, S-07).
+- **M-3 Main flow tested:** `docs/funcionamiento.md` names the main flow ("Main flow") and an automated test walks it end to end with `bun test`. If it fails, no PR opens and nothing is released.
+- **Backup:** nothing against the remote database without a restore point first (the release workflow's D1 Time Travel bookmark, decision 021; "Remote database" below).
+
+### Requirements (Exigencias)
+
+| Id   | Requirement | mvp | production | State |
+| ---- | ----------- | --- | ---------- | ----- |
+| E-01 | Base spec **CI for quality and security** (workflow per PR, scanner, Dependabot) | On hold | Active | Active (spec 015) |
+| E-02 | Base spec **Release to production** (environment, approval, secrets) | On hold | Active | Active (spec 016) |
+| E-03 | Full threat list in `docs/seguridad.md` | S-01 to S-03 only | Active | Active |
+| E-04 | Full security review before the PR (`/odd:seguridad`) | Minimum only | Full | Active |
+| E-05 | "Security" section in L specs | Only if it touches M-1 to M-3 | Always | Active |
+| E-06 | Architecture review (rules A-n) before the PR | Warning | Blocks | Active |
+| E-07 | Design-system review before the PR | Warning | Blocks | Active |
+| E-08 | Release to production with backward-compatible migrations and verification | On hold | Active | Active |
+| E-09 | One test per acceptance criterion | Main flow and M-1 to M-3 | All | Active |
+| E-10 | Task plan and delegation in L specs | No | As in "Models and delegation" | Active |
+
 ## Project (Proyecto)
 
 - **Name:** Refacciones Tortilleras
@@ -94,6 +122,10 @@ Measured automatically by the plugin's hooks; nothing has to be run.
 ## Additional rules per skill (Reglas adicionales por skill)
 
 Project-specific rules that do not fit above. Each skill reads its subsection and follows it in addition to its steps; if it clashes with the skill, this wins.
+
+### endurecer
+
+- The profile is already production (every requirement active); nothing to harden.
 
 ### all skills
 
