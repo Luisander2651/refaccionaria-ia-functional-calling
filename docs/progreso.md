@@ -16,6 +16,10 @@ Format:
 **Next:** …
 ```
 
+## 2026-12-12 — Main-flow end-to-end test, minimum fixed M-3 (XS, branch `cambio/main-flow-test`)
+
+- `src/worker/main-flow.test.ts`: Claude finds and proposes through `/mcp` (OAuth token) → the catalog doesn't change → the admin confirms in the panel → the public catalog shows the new price and the Bitácora the change. Test only; no code changed. Goes with decision 056 (PR #68).
+
 ## 2026-12-12 — odd 0.4.0 adopted (branch `docs/odd-0.4-adopt`)
 
 - Plugin odd 0.2.0 → 0.4.0; `/odd:init adoptar`: profile production with the minimum fixed (decision 056), main flow named in `funcionamiento.md` §1.1, spec templates ask about the minimum fixed. **Next:** the end-to-end test of the main flow (M-3), in its own PR.
